@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050000">
+<title>Radar Infernal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#050000;color:#ff4a3d;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;user-select:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:18px 16px 22px}
+.topo{width:100%;max-width:520px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;opacity:.75}
+h1{margin-top:14px;font-size:clamp(18px,5.4vw,26px);letter-spacing:.18em;text-align:center;text-shadow:0 0 12px #ff1a0a}
+.sub{font-size:11px;letter-spacing:.3em;opacity:.6;margin-top:6px}
+#wrap{position:relative;width:min(92vw,62vh,520px);aspect-ratio:1;margin-top:18px}
+canvas{width:100%;height:100%;display:block}
+.painel{width:100%;max-width:520px;margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1px solid #ff2a1a55;background:#1a020288;border-radius:10px;padding:10px 12px}
+.box small{display:block;font-size:10px;letter-spacing:.2em;opacity:.6}
+.box b{display:block;font-size:24px;margin-top:4px;text-shadow:0 0 10px #ff1a0a}
+.barra{grid-column:1/3}
+.trilho{height:10px;border-radius:6px;background:#2a0505;overflow:hidden;margin-top:8px}
+#nivel{height:100%;width:0;background:linear-gradient(90deg,#ff8a00,#ff1a0a,#ff0055);box-shadow:0 0 12px #ff1a0a}
+#status{grid-column:1/3;text-align:center;font-size:13px;letter-spacing:.14em;min-height:18px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#050000;z-index:5;text-align:center;padding:24px}
+#start button{font:inherit;font-size:16px;letter-spacing:.2em;padding:18px 34px;border-radius:12px;border:2px solid #ff2a1a;background:#2a0404;color:#ff6a5a;box-shadow:0 0 24px #ff1a0a66}
+#start p{font-size:12px;opacity:.6;letter-spacing:.12em;max-width:320px;line-height:1.6}
+#flash{position:fixed;inset:0;background:#ff0000;opacity:0;pointer-events:none;z-index:4;mix-blend-mode:screen}
+#alerta{position:fixed;left:0;right:0;top:38%;text-align:center;font-size:clamp(26px,8vw,46px);font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 0 20px #f00,0 0 40px #f00;opacity:0;z-index:6;pointer-events:none;padding:0 16px}
+.tremer{animation:tr .08s infinite}
+@keyframes tr{0%{transform:translate(2px,-1px)}25%{transform:translate(-3px,2px)}50%{transform:translate(1px,3px)}75%{transform:translate(-2px,-2px)}}
+</style></head><body>
+<div id="app">
+  <div class="topo"><span id="hora">--:--:--</span><span>SENSOR PSICOFÔNICO v6.6.6</span><span id="bat">🔋 66%</span></div>
+  <h1>RADAR DE PRESENÇA<br>DEMONÍACA</h1>
+  <div class="sub" id="alvo">ALVO: BELZEBU</div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div class="painel">
+    <div class="box"><small>ENTIDADES</small><b id="qtd">0</b></div>
+    <div class="box"><small>DISTÂNCIA</small><b id="dist">-- m</b></div>
+    <div class="box barra"><small>NÍVEL DE AMEAÇA</small><div class="trilho"><div id="nivel"></div></div></div>
+    <div id="status">CALIBRANDO SENSOR…</div>
+  </div>
+</div>
+<div id="flash"></div>
+<div id="alerta"></div>
+<div id="start">
+  <div style="font-size:64px">⛧</div>
+  <h1>RADAR DE PRESENÇA<br>DEMONÍACA</h1>
+  <button id="btn">INICIAR VARREDURA</button>
+  <p>Aponte o celular para o ambiente. Aumente o volume. Não desligue durante a leitura.</p>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let W, R, t0 = 0, rodando = false, ac, master, drone, droneGain, ultimoBip = 0, ang = 0, fim = false;
+const DUR = 75;
+const blips = [];
+function tam() { const r = cv.getBoundingClientRect(); const d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; W = cv.width; R = W / 2 - 4 * d; }
+addEventListener('resize', tam); tam();
+function relogio() { const d = new Date(); $('hora').textContent = d.toTimeString().slice(0, 8); }
+setInterval(relogio, 1000); relogio();
+
+function audio() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+  drone = ac.createOscillator(); drone.type = 'sawtooth'; drone.frequency.value = 42;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
+  droneGain = ac.createGain(); droneGain.gain.value = 0;
+  drone.connect(lp); lp.connect(droneGain); droneGain.connect(master); drone.start();
+  const lfo = ac.createOscillator(); lfo.frequency.value = .3; const lg = ac.createGain(); lg.gain.value = 6; lfo.connect(lg); lg.connect(drone.frequency); lfo.start();
+}
+function bip(freq, dur = .09, vol = .35, tipo = 'sine') {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.value = freq;
+  const n = ac.currentTime; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(vol, n + .005); g.gain.exponentialRampToValueAtTime(.001, n + dur);
+  o.connect(g); g.connect(master); o.start(n); o.stop(n + dur + .02);
+}
+function sussurro(dur = 1.2, vol = .25) {
+  const len = ac.sampleRate * dur, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+  const s = ac.createBufferSource(); s.buffer = buf; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 1400; bp.Q.value = 6;
+  const g = ac.createGain(); g.gain.value = vol; s.connect(bp); bp.connect(g); g.connect(master); s.start();
+}
+function grito() {
+  const n = ac.currentTime;
+  for (const f of [180, 233, 311]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * .45, n + 1.6); g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(.35, n + .05); g.gain.exponentialRampToValueAtTime(.001, n + 1.8); o.connect(g); g.connect(master); o.start(n); o.stop(n + 1.9); }
+  sussurro(1.8, .6);
+}
+
+function novoBlip(t, forca) {
+  const a = Math.random() * Math.PI * 2, d = .25 + Math.random() * .7 * (1 - forca * .55);
+  blips.push({ a, d, nasc: t, vx: (Math.random() - .5) * .02, vy: (Math.random() - .5) * .02, grande: forca > .7 && Math.random() < .25 });
+}
+function texto(msg, ms = 1600) { const a = $('alerta'); a.textContent = msg; a.style.transition = 'none'; a.style.opacity = 1; setTimeout(() => { a.style.transition = 'opacity .6s'; a.style.opacity = 0; }, ms); }
+const FRASES = [[.15, 'ATIVIDADE DETECTADA'], [.3, 'ASSINATURA NÃO HUMANA'], [.45, 'TEMPERATURA CAINDO: 11°C'], [.6, 'MÚLTIPLAS ENTIDADES'], [.75, 'ELE SABE O SEU NOME'], [.88, 'APROXIMAÇÃO RÁPIDA'], [.96, 'NÃO OLHE PRA TRÁS']];
+let fraseIdx = 0;
+
+function quadro(now) {
+  const t = Math.max(0, (now - t0) / 1000), p = Math.min(1, t / DUR), F = Math.pow(p, 1.6);
+  const d = devicePixelRatio || 1, c = W / 2;
+  ctx.clearRect(0, 0, W, W);
+  const g = ctx.createRadialGradient(c, c, 0, c, c, R); g.addColorStop(0, '#2a0303'); g.addColorStop(1, '#0a0000'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ff2a1a55'; ctx.lineWidth = 1.2 * d;
+  for (let i = 1; i <= 4; i++) { ctx.beginPath(); ctx.arc(c, c, R * i / 4, 0, 7); ctx.stroke(); }
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); ctx.stroke(); }
+  ctx.save(); ctx.translate(c, c); ctx.strokeStyle = '#ff2a1a33'; ctx.lineWidth = 2 * d; ctx.beginPath();
+  for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 4 * Math.PI / 5, r = R * .22; k ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  ctx.closePath(); ctx.stroke(); ctx.restore();
+  const vel = 1.6 + F * 3.5; ang = (ang + vel * 0.016) % (Math.PI * 2);
+  for (let i = 0; i < 40; i++) { const a = ang - i * .02; ctx.strokeStyle = `rgba(255,40,20,${.5 * (1 - i / 40)})`; ctx.lineWidth = 3 * d; ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); ctx.stroke(); }
+  if (rodando && !fim) {
+    const alvo = Math.floor(1 + F * 38 + (p > .3 ? 2 : 0));
+    while (blips.length < alvo) novoBlip(t, F);
+    for (const b of blips) { b.d = Math.max(.06, b.d - (.0004 + F * .0028) * (b.grande ? 1.6 : 1)); b.a += b.vx * (1 + F * 3); }
+  }
+  for (const b of blips) {
+    let da = (ang - b.a) % (Math.PI * 2); if (da < 0) da += Math.PI * 2;
+    const vis = Math.max(.12, 1 - da / (Math.PI * 1.6));
+    const x = c + Math.cos(b.a) * b.d * R, y = c + Math.sin(b.a) * b.d * R, r = (b.grande ? 11 : 6) * d * (1 + .25 * Math.sin(now / 120 + b.a * 9));
+    ctx.fillStyle = `rgba(255,${b.grande ? 0 : 60},${b.grande ? 40 : 30},${vis})`; ctx.shadowColor = '#ff1a0a'; ctx.shadowBlur = 18 * d * vis;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    if (b.grande && vis > .5) { ctx.font = `${12 * d}px monospace`; ctx.fillStyle = `rgba(255,120,100,${vis})`; ctx.fillText('??', x + 12 * d, y - 10 * d); }
+  }
+  ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(c, c, 5 * d, 0, 7); ctx.fill();
+
+  if (rodando && !fim) {
+    const minD = blips.reduce((m, b) => Math.min(m, b.d), 1);
+    $('qtd').textContent = blips.length + (p > .8 ? '+' : '');
+    $('dist').textContent = (minD * 15).toFixed(1) + ' m';
+    $('nivel').style.width = (F * 100).toFixed(1) + '%';
+    $('bat').textContent = '🔋 ' + Math.max(6, Math.round(66 - p * 60)) + '%';
+    $('status').textContent = p < .12 ? 'CALIBRANDO SENSOR…' : p < .4 ? 'SINAL FRACO · MONITORANDO' : p < .7 ? '⚠ PRESENÇA CONFIRMADA' : '⛧ PERIGO EXTREMO ⛧';
+    const intervalo = 1.4 - F * 1.28;
+    if (t - ultimoBip > intervalo) { ultimoBip = t; bip(700 + F * 900, .08, .25 + F * .3, F > .6 ? 'square' : 'sine'); if (F > .5 && navigator.vibrate) navigator.vibrate(30 + F * 60); }
+    droneGain.gain.value = F * .5;
+    if (Math.random() < .002 + F * .02) sussurro(.6 + Math.random(), .08 + F * .3);
+    if (fraseIdx < FRASES.length && p > FRASES[fraseIdx][0]) { texto(FRASES[fraseIdx][1]); bip(220, .5, .4, 'triangle'); fraseIdx++; }
+    $('flash').style.opacity = F > .6 && Math.random() < F * .08 ? .25 : 0;
+    document.body.classList.toggle('tremer', F > .85);
+    if (p >= 1) climax();
+  }
+  requestAnimationFrame(quadro);
+}
+function climax() {
+  fim = true; grito(); if (navigator.vibrate) navigator.vibrate([300, 80, 300, 80, 600]);
+  $('flash').style.transition = 'none'; $('flash').style.opacity = .9;
+  $('alerta').style.transition = 'none'; $('alerta').innerHTML = 'ELE ESTÁ<br>ATRÁS DE VOCÊ'; $('alerta').style.opacity = 1;
+  $('qtd').textContent = '666'; $('dist').textContent = '0.0 m'; $('status').textContent = '⛧ CONTATO ⛧';
+  let k = 0; const it = setInterval(() => { $('flash').style.opacity = k % 2 ? .9 : .1; k++; if (k > 9) { clearInterval(it); $('flash').style.transition = 'opacity 1.5s'; $('flash').style.opacity = 0; droneGain.gain.value = 0; document.body.classList.remove('tremer'); } }, 110);
+  setTimeout(() => { $('alerta').style.transition = 'opacity 1s'; $('alerta').style.opacity = 0; $('status').textContent = 'TOQUE 3x PRA RECOMEÇAR'; }, 4500);
+}
+let toques = [];
+addEventListener('pointerdown', () => { if (!fim) return; const n = performance.now(); toques = toques.filter(x => n - x < 800); toques.push(n); if (toques.length >= 3) reiniciar(); });
+function reiniciar() { blips.length = 0; fraseIdx = 0; fim = false; t0 = performance.now(); ultimoBip = 0; toques = []; }
+$('btn').onclick = () => { audio(); $('start').style.display = 'none'; rodando = true; t0 = performance.now(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) { } };
+requestAnimationFrame(quadro);
+</script>
+</body></html>
