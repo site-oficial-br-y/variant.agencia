@@ -10,6 +10,7 @@ import type { User } from '@supabase/supabase-js'
 import { QuizOverlay } from '@/components/QuizOverlay'
 import { SearchResults } from '@/components/SearchResults'
 import { DemoResults } from '@/components/DemoResults'
+import { AmostraResults } from '@/components/AmostraResults'
 import { SEGMENT_NAMES, SERVICE_META } from '@/lib/search'
 
 interface Profile { id: string; email: string; plan: Plan; searches_today: number; searches_reset_at: string; team_owner_id?: string | null; honk_coins?: number }
@@ -438,7 +439,7 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
               </button>
             </div>
             {plan === 'free' && !((profile?.honk_coins ?? 0) > 0)
-              ? <DemoResults key={JSON.stringify(searchParams)} params={searchParams} logado />
+              ? <AmostraResults key={JSON.stringify(searchParams)} params={searchParams} />
               : <SearchResults key={JSON.stringify(searchParams)} params={searchParams} userId={user.id} plan={plan} onLimitReached={() => setLimitMsg(true)} />}
           </div>
         )}

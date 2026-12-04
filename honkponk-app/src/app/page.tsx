@@ -8,6 +8,7 @@ import type { Plan } from '@/lib/plans'
 import { QuizOverlay } from '@/components/QuizOverlay'
 import { SearchResults } from '@/components/SearchResults'
 import { DemoResults } from '@/components/DemoResults'
+import { AmostraResults } from '@/components/AmostraResults'
 import { PricingSection } from '@/components/PricingSection'
 import { Navbar } from '@/components/Navbar'
 
@@ -170,7 +171,7 @@ export default function HomePage() {
             )}
             {userId && (userPlan !== 'free' || userCoins > 0)
               ? <SearchResults params={searchParams} userId={userId} plan={userPlan} onLimitReached={() => setLimitMsg(true)} />
-              : <DemoResults params={searchParams} logado={!!userId} />}
+              : userId ? <AmostraResults params={searchParams} /> : <DemoResults params={searchParams} logado={false} />}
           </div>
         </section>
       )}
