@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "mcp__Windsor_ai"
+      "mcp__Windsor_ai",
+      "mcp__Supabase__execute_sql",
+      "mcp__Supabase__list_tables",
+      "mcp__Supabase__list_projects"
     ]
   }
 }
