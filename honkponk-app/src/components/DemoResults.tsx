@@ -66,7 +66,7 @@ export function DemoResults({ params, logado = false }: { params: DemoParams; lo
           {achados} leads encontrados
         </div>
         <span style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.35)' }}>{meta.filterLabel} · {local}</span>
-        <span style={{ fontSize: '.72rem', fontWeight: 700, color: '#fbbf24', background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.2)', borderRadius: 6, padding: '3px 8px' }}>DEMONSTRAÇÃO</span>
+        <span style={{ fontSize: '.72rem', fontWeight: 700, color: '#fbbf24', background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.2)', borderRadius: 6, padding: '3px 8px' }}>EXEMPLO</span>
       </div>
 
       <div style={{ position: 'relative' }}>
@@ -107,23 +107,22 @@ export function DemoResults({ params, logado = false }: { params: DemoParams; lo
           }}>
             <div style={{ fontSize: '2rem', marginBottom: 8 }}>🔒</div>
             <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: 8, letterSpacing: -.5 }}>
-              É assim que seus leads aparecem
+              Esses nomes são só um exemplo
             </h3>
             <p style={{ color: 'rgba(255,255,255,.6)', fontSize: '.92rem', maxWidth: 420, marginBottom: 20, lineHeight: 1.6 }}>
-              {logado
-                ? `Isto é uma demonstração. Assine pra buscar ${segmento.toLowerCase()} de verdade em ${local}, com WhatsApp, Instagram e telefone.`
-                : 'Isto é uma demonstração. Crie sua conta e escolha um plano pra ver os leads de verdade, com WhatsApp, Instagram e telefone.'}
+              {`Assinando, a busca traz ${segmento.toLowerCase()} reais de ${local}, com WhatsApp, Instagram e telefone liberados.`}
             </p>
-            <Link href={logado ? '/#precos' : '/signup'} style={{
+            <Link href={logado ? '/checkout/freelancer' : '/signup'} style={{
               background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff',
               borderRadius: 14, padding: '15px 34px', fontSize: '1rem', fontWeight: 700,
               textDecoration: 'none', boxShadow: '0 8px 30px rgba(232,121,160,.4)',
             }}>
-              {logado ? 'Ver planos e liberar os leads →' : 'Criar conta e ver os planos →'}
+              {logado ? 'Liberar leads reais por R$ 19,90/mês →' : 'Criar conta e liberar os leads →'}
             </Link>
             <p style={{ color: 'rgba(255,255,255,.35)', fontSize: '.78rem', marginTop: 14 }}>
-              Freelancer por R$ 19,90/mês · 10 buscas por dia
+              Plano Freelancer · 10 buscas por dia
             </p>
+            <Link href="/#precos" style={{ color: 'rgba(255,255,255,.45)', fontSize: '.78rem', marginTop: 8, textDecoration: 'underline' }}>ver outros planos</Link>
           </div>
         )}
       </div>
