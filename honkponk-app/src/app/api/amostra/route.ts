@@ -29,12 +29,16 @@ export async function POST(req: NextRequest) {
   const { segment, service } = await req.json().catch(() => ({}))
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Faça login para ver a amostra.' }, { status: 401 })
   if (!cache) return NextResponse.json({ error: 'indisponivel' }, { status: 404 })
+  const hoje = inicioDoDiaBrasilia()
 
-  const { count } = await supabase.from('search_logs').select('id', { count: 'exact', head: true })
-    .eq('user_id', user.id).eq('location', 'Amostra grátis').gte('created_at', inicioDoDiaBrasilia())
-  if ((count ?? 0) >= 1) {
+  // Visitante sem conta também vê a amostra (vem do cache, custo zero). O limite
+  // diário dele é por cookie; quem tem conta continua limitado pelo histórico.
+  if (user) {
+    const { count } = await supabase.from('search_logs').select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id).eq('location', 'Amostra grátis').gte('created_at', hoje)
+    if ((count ?? 0) >= 1) return NextResponse.json({ error: 'amostra_usada' }, { status: 429 })
+  } else if (req.cookies.get('hp_amostra')?.value === hoje) {
     return NextResponse.json({ error: 'amostra_usada' }, { status: 429 })
   }
 
@@ -70,14 +74,23 @@ export async function POST(req: NextRequest) {
   const resto = unicos.filter(p => !liberados.includes(p))
   if (!liberados.length) return NextResponse.json({ error: 'sem_cache' }, { status: 404 })
 
-  await supabase.from('search_logs').insert({
-    user_id: user.id, email: user.email, segment, service: service || null,
-    all_brazil: true, location: 'Amostra grátis',
-  })
+  if (user) {
+    await supabase.from('search_logs').insert({
+      user_id: user.id, email: user.email, segment, service: service || null,
+      all_brazil: true, location: 'Amostra grátis',
+    })
+  } else {
+    await cache.from('search_logs').insert({
+      user_id: null, email: null, segment, service: service || null,
+      all_brazil: true, location: 'Amostra grátis (visitante)',
+    })
+  }
 
-  return NextResponse.json({
+  const resposta = NextResponse.json({
     total: unicos.length,
     leads: liberados,
     bloqueados: resto.slice(0, BLOQUEADOS).map(p => ({ name: p.name, cidade: p.cidade, rating: p.rating, reviews: p.reviews })),
   })
+  if (!user) resposta.cookies.set('hp_amostra', hoje, { maxAge: 60 * 60 * 24, path: '/', sameSite: 'lax', httpOnly: true })
+  return resposta
 }

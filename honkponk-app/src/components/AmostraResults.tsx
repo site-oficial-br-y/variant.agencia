@@ -11,7 +11,7 @@ interface Bloqueado { name: string; cidade: string; rating: number; reviews: num
 
 const tag = (cor: string, fundo: string) => ({ fontSize: '.72rem', fontWeight: 700, color: cor, background: fundo, borderRadius: 6, padding: '3px 8px' })
 
-export function AmostraResults({ params }: { params: Params }) {
+export function AmostraResults({ params, logado = true }: { params: Params; logado?: boolean }) {
   const router = useRouter()
   const [estado, setEstado] = useState<'carregando' | 'ok' | 'limite' | 'demo' | 'erro'>('carregando')
   const [msg, setMsg] = useState('')
@@ -26,7 +26,7 @@ export function AmostraResults({ params }: { params: Params }) {
         const d = await r.json().catch(() => ({}))
         if (!vivo) return
         if (r.ok) { setDados(d); setEstado('ok') }
-        else if (r.status === 429) { setEstado('limite'); router.push('/checkout/freelancer') }
+        else if (r.status === 429) { setEstado('limite'); router.push(logado ? '/checkout/freelancer' : '/signup') }
         else if (r.status === 404) setEstado('demo')
         else { setMsg(d.error || 'Não deu pra carregar a amostra agora.'); setEstado('erro') }
       })
@@ -36,14 +36,14 @@ export function AmostraResults({ params }: { params: Params }) {
 
   const cta = (
     <div style={{ textAlign: 'center', padding: '28px 20px 8px' }}>
-      <Link href="/checkout/freelancer" style={{ display: 'inline-block', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 14, padding: '15px 34px', fontSize: '1rem', fontWeight: 700, textDecoration: 'none', boxShadow: '0 8px 30px rgba(232,121,160,.4)' }}>
-        Buscar ao vivo {params.allBrazil || !params.city ? 'na sua cidade' : `em ${params.city}`} por R$ 19,90/mês →
+      <Link href={logado ? '/checkout/freelancer' : '/signup'} style={{ display: 'inline-block', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 14, padding: '15px 34px', fontSize: '1rem', fontWeight: 700, textDecoration: 'none', boxShadow: '0 8px 30px rgba(232,121,160,.4)' }}>
+        {logado ? `Buscar ao vivo ${params.allBrazil || !params.city ? 'na sua cidade' : `em ${params.city}`} por R$ 19,90/mês →` : 'Criar conta e liberar todas →'}
       </Link>
       <p style={{ color: 'rgba(255,255,255,.35)', fontSize: '.78rem', marginTop: 12 }}>Plano Freelancer · 10 buscas por dia · resultados ilimitados</p>
     </div>
   )
 
-  if (estado === 'demo') return <DemoResults params={params} logado />
+  if (estado === 'demo') return <DemoResults params={params} logado={logado} />
   if (estado === 'carregando') return (
     <div style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(248,182,200,.12)', borderRadius: 20, padding: '48px 28px', textAlign: 'center' }}>
       <div style={{ fontSize: '2.4rem', marginBottom: 10, animation: 'pageIn .6s ease infinite alternate' }}>🐽</div>
