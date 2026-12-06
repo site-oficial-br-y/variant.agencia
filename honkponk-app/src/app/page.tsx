@@ -235,22 +235,13 @@ export default function HomePage() {
         .hp-step b{font-size:.82rem}
         .hp-step-cta{margin-top:auto;text-align:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#e879a0,#c2185b);font-weight:800;font-size:.82rem}
         .hp-mapa{position:relative;min-height:440px;background:#100e19;overflow:hidden}
-        .hp-mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+        .hp-mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity .35s,filter .35s}
         .hp-mapa-gl.on{opacity:1}
+        .hp-mapa-gl.on.veu{opacity:.12;filter:blur(8px)}
         .hp-mapa-vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(16,14,25,.85)),linear-gradient(to top,rgba(16,14,25,.7),transparent 30%)}
         .hp-mapa .maplibregl-ctrl-attrib{background:rgba(16,14,25,.6)!important;font-size:9px}
         .hp-mapa .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.4)!important}
         .hp-mapa .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.4}
-        .hp-cap{width:12px;height:12px}
-        .hp-cap i,.hp-lp b i{position:absolute;inset:0;border-radius:50%;background:#e879a0;box-shadow:0 0 12px #e879a0}
-        .hp-cap span,.hp-lp b span{position:absolute;inset:0;border-radius:50%;border:2px solid #e879a0;animation:hpPulso 2.2s ease-out infinite}
-        @keyframes hpPulso{from{transform:scale(1);opacity:.9}to{transform:scale(4.5);opacity:0}}
-        .hp-lp{width:14px;height:14px}
-        .hp-lp b{position:absolute;inset:0;animation:hpCai .45s cubic-bezier(.2,1.6,.4,1) both}
-        .hp-lp b i{background:#fff;border:3px solid #e879a0}
-        .hp-lp-on b i{background:#4ade80;border-color:#fff;box-shadow:0 0 18px #4ade80}
-        .hp-lp-on b span{border-color:#4ade80}
-        @keyframes hpCai{from{transform:translateY(-26px) scale(.4);opacity:0}to{transform:none;opacity:1}}
         .hp-lead-card{position:absolute;left:14px;right:14px;bottom:30px;z-index:2;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,16,30,.92);border:1px solid rgba(232,121,160,.3);font-size:.78rem;}
         .hp-lead-card.on{opacity:1;transform:none}
         .hp-lead-card small{display:block;color:#fb923c;font-size:.66rem;font-weight:700}

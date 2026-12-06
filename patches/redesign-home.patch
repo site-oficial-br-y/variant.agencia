@@ -540,7 +540,7 @@ index 8e88e08..dd5ce20 100644
      "react": "^18",
      "react-dom": "^18",
 diff --git a/honkponk-app/src/app/page.tsx b/honkponk-app/src/app/page.tsx
-index a92105f..ae90ab9 100644
+index a92105f..f18bf03 100644
 --- a/honkponk-app/src/app/page.tsx
 +++ b/honkponk-app/src/app/page.tsx
 @@ -10,6 +10,7 @@ import { SearchResults } from '@/components/SearchResults'
@@ -828,7 +828,7 @@ index a92105f..ae90ab9 100644
        {/* Newsletter */}
        <section style={{ padding: '80px 24px', background: '#0f0f1a' }}>
          <div className="reveal" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
-@@ -303,6 +205,104 @@ export default function HomePage() {
+@@ -303,6 +205,95 @@ export default function HomePage() {
          @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
          .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
          .reveal.visible { opacity: 1; transform: translateY(0); }
@@ -862,22 +862,13 @@ index a92105f..ae90ab9 100644
 +        .hp-step b{font-size:.82rem}
 +        .hp-step-cta{margin-top:auto;text-align:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#e879a0,#c2185b);font-weight:800;font-size:.82rem}
 +        .hp-mapa{position:relative;min-height:440px;background:#100e19;overflow:hidden}
-+        .hp-mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity 1s}
++        .hp-mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity .35s,filter .35s}
 +        .hp-mapa-gl.on{opacity:1}
++        .hp-mapa-gl.on.veu{opacity:.12;filter:blur(8px)}
 +        .hp-mapa-vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(16,14,25,.85)),linear-gradient(to top,rgba(16,14,25,.7),transparent 30%)}
 +        .hp-mapa .maplibregl-ctrl-attrib{background:rgba(16,14,25,.6)!important;font-size:9px}
 +        .hp-mapa .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.4)!important}
 +        .hp-mapa .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.4}
-+        .hp-cap{width:12px;height:12px}
-+        .hp-cap i,.hp-lp b i{position:absolute;inset:0;border-radius:50%;background:#e879a0;box-shadow:0 0 12px #e879a0}
-+        .hp-cap span,.hp-lp b span{position:absolute;inset:0;border-radius:50%;border:2px solid #e879a0;animation:hpPulso 2.2s ease-out infinite}
-+        @keyframes hpPulso{from{transform:scale(1);opacity:.9}to{transform:scale(4.5);opacity:0}}
-+        .hp-lp{width:14px;height:14px}
-+        .hp-lp b{position:absolute;inset:0;animation:hpCai .45s cubic-bezier(.2,1.6,.4,1) both}
-+        .hp-lp b i{background:#fff;border:3px solid #e879a0}
-+        .hp-lp-on b i{background:#4ade80;border-color:#fff;box-shadow:0 0 18px #4ade80}
-+        .hp-lp-on b span{border-color:#4ade80}
-+        @keyframes hpCai{from{transform:translateY(-26px) scale(.4);opacity:0}to{transform:none;opacity:1}}
 +        .hp-lead-card{position:absolute;left:14px;right:14px;bottom:30px;z-index:2;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,16,30,.92);border:1px solid rgba(232,121,160,.3);font-size:.78rem;}
 +        .hp-lead-card.on{opacity:1;transform:none}
 +        .hp-lead-card small{display:block;color:#fb923c;font-size:.66rem;font-weight:700}
@@ -935,10 +926,10 @@ index a92105f..ae90ab9 100644
      </>
 diff --git a/honkponk-app/src/components/RadarHero.tsx b/honkponk-app/src/components/RadarHero.tsx
 new file mode 100644
-index 0000000..b02778a
+index 0000000..5f64940
 --- /dev/null
 +++ b/honkponk-app/src/components/RadarHero.tsx
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,208 @@
 +'use client'
 +import { useEffect, useRef, useState } from 'react'
 +import 'maplibre-gl/dist/maplibre-gl.css'
@@ -958,19 +949,35 @@ index 0000000..b02778a
 +
 +const OFFSETS = [[-.0019, .0004], [.0016, .0012], [.0007, -.0011], [-.0012, -.0007], [.0024, -.0002], [-.0004, .0017], [.0019, .0021], [-.0023, .0013]]
 +const BRASIL = { center: [-50.5, -14.5] as [number, number], zoom: 2.55, pitch: 0, bearing: 0 }
++const VAZIO = { type: 'FeatureCollection', features: [] as any[] }
++
++function circulo(lng: number, lat: number, metros: number, props: any) {
++  const pts: number[][] = []
++  const dLat = metros / 111320
++  const dLng = metros / (111320 * Math.cos(lat * Math.PI / 180))
++  for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI * 2; pts.push([lng + Math.cos(a) * dLng, lat + Math.sin(a) * dLat]) }
++  return { type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [pts] } }
++}
 +
 +export function RadarHero() {
 +  const box = useRef<HTMLDivElement>(null)
 +  const [idx, setIdx] = useState(0)
 +  const [fase, setFase] = useState<'brasil' | 'cidade'>('brasil')
 +  const [pronto, setPronto] = useState(false)
++  const [veu, setVeu] = useState(false)
 +
 +  useEffect(() => {
 +    let vivo = true
 +    let map: any
-+    let timers: any[] = []
-+    let marcadores: any[] = []
-+    const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches
++    let raf = 0
++
++    const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
++    const ocioso = (max = 6000) => new Promise<void>(r => {
++      if (!map || (map.loaded() && map.areTilesLoaded())) return r()
++      const t = setTimeout(r, max)
++      map.once('idle', () => { clearTimeout(t); r() })
++    })
++    const movimento = (fn: () => void) => new Promise<void>(r => { map.once('moveend', () => r()); fn() })
 +
 +    ;(async () => {
 +      const maplibregl = (await import('maplibre-gl')).default
@@ -982,14 +989,8 @@ index 0000000..b02778a
 +        interactive: false,
 +        attributionControl: { compact: true },
 +        fadeDuration: 0,
++        maxTileCacheSize: 400,
 +      })
-+
-+      const pino = (cls: string) => {
-+        const el = document.createElement('div')
-+        el.className = cls
-+        el.innerHTML = cls.startsWith('hp-lp') ? '<b><span></span><i></i></b>' : '<span></span><i></i>'
-+        return el
-+      }
 +
 +      map.on('style.load', () => {
 +        const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
@@ -1017,42 +1018,102 @@ index 0000000..b02778a
 +            },
 +          })
 +        } catch {}
-+        CIDADES.forEach(c => marcadores.push(new maplibregl.Marker({ element: pino('hp-cap') }).setLngLat(c.c as any).addTo(map)))
++
++        map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: CIDADES.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.c } })) } })
++        map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 14, 'circle-color': '#e879a0', 'circle-opacity': .18, 'circle-blur': .6 } })
++        map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
++
++        map.addSource('chao', { type: 'geojson', data: VAZIO })
++        map.addSource('pinos', { type: 'geojson', data: VAZIO })
++        map.addLayer({ id: 'chao-onda', type: 'circle', source: 'chao', paint: { 'circle-pitch-alignment': 'map', 'circle-radius': ['get', 'r'], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2, 'circle-stroke-color': ['case', ['get', 'on'], '#4ade80', '#e879a0'], 'circle-stroke-opacity': ['get', 'o'] } })
++        map.addLayer({ id: 'chao-base', type: 'circle', source: 'chao', paint: { 'circle-pitch-alignment': 'map', 'circle-radius': 9, 'circle-color': ['case', ['get', 'on'], '#4ade80', '#e879a0'], 'circle-opacity': .55, 'circle-blur': .5 } })
++        map.addLayer({
++          id: 'pinos-3d', type: 'fill-extrusion', source: 'pinos',
++          paint: {
++            'fill-extrusion-color': ['case', ['get', 'on'], '#4ade80', ['get', 'topo'], '#ffd1e0', '#e879a0'],
++            'fill-extrusion-height': ['get', 'h'],
++            'fill-extrusion-base': ['get', 'b'],
++            'fill-extrusion-opacity': .95,
++          },
++        })
 +      })
 +
-+      map.once('idle', () => { if (vivo) setPronto(true) })
++      const pinos = (cid: typeof CIDADES[number], cresc: number[], onda: number) => {
++        const feats: any[] = []
++        const chao: any[] = []
++        OFFSETS.forEach(([dx, dy], k) => {
++          const g = cresc[k] ?? 0
++          if (g <= 0) return
++          const on = k === 0
++          const lng = cid.c[0] + dx, lat = cid.c[1] + dy
++          const alto = (on ? 210 : 150) * g
++          feats.push(circulo(lng, lat, on ? 7 : 5, { h: alto, b: 0, on, topo: false }))
++          feats.push(circulo(lng, lat, on ? 17 : 13, { h: alto + 22 * g, b: alto, on, topo: true }))
++          const fasek = (onda + k * .13) % 1
++          chao.push({ type: 'Feature', properties: { on, r: 8 + fasek * 46, o: (1 - fasek) * g }, geometry: { type: 'Point', coordinates: [lng, lat] } })
++        })
++        map.getSource('pinos')?.setData({ type: 'FeatureCollection', features: feats })
++        map.getSource('chao')?.setData({ type: 'FeatureCollection', features: chao })
++      }
 +
-+      if (reduz) return
-+      let i = 0
-+      const limpa = () => { marcadores.filter(m => m._element.classList.contains('hp-lp')).forEach(m => m.remove()); marcadores = marcadores.filter(m => !m._element.classList.contains('hp-lp')) }
-+      const ciclo = () => {
++      let cidadeAtual: typeof CIDADES[number] | null = null
++      let inicioPinos = 0
++      const anima = (agora: number) => {
 +        if (!vivo) return
++        if (cidadeAtual && map.getSource('pinos')) {
++          const t = (agora - inicioPinos) / 1000
++          const cresc = OFFSETS.map((_, k) => { const x = Math.min(1, Math.max(0, (t - k * .18) / .55)); return 1 - Math.pow(1 - x, 3) })
++          pinos(cidadeAtual, cresc, (agora / 2200) % 1)
++        }
++        raf = requestAnimationFrame(anima)
++      }
++
++      await new Promise<void>(r => map.once('load', () => r()))
++      await ocioso(8000)
++      if (!vivo) return
++      setPronto(true)
++      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
++      raf = requestAnimationFrame(anima)
++      await espera(1500)
++
++      for (let i = 0; vivo; i++) {
 +        const cid = CIDADES[i % CIDADES.length]
 +        setIdx(i % CIDADES.length)
 +        setFase('brasil')
-+        map.flyTo({ center: cid.c, zoom: 15.6, pitch: 62, bearing: -20 + (i % 3) * 25, duration: 4200, essential: true, curve: 1.5 })
-+        timers.push(setTimeout(() => {
-+          if (!vivo) return
-+          setFase('cidade')
-+          OFFSETS.forEach(([dx, dy], k) => timers.push(setTimeout(() => {
-+            if (!vivo) return
-+            const el = pino('hp-lp' + (k === 0 ? ' hp-lp-on' : ''))
-+            marcadores.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([cid.c[0] + dx, cid.c[1] + dy]).addTo(map))
-+          }, k * 160)))
-+          map.easeTo({ bearing: map.getBearing() + 30, duration: 6500, easing: (t: number) => t })
-+        }, 4300))
-+        timers.push(setTimeout(() => {
-+          if (!vivo) return
-+          limpa()
-+          setFase('brasil')
-+          map.flyTo({ ...BRASIL, center: [-48 + (i % 2) * -4, -14.5], zoom: 2.7, duration: 3200, essential: true })
-+        }, 11200))
-+        timers.push(setTimeout(() => { i++; ciclo() }, 15200))
++
++        await movimento(() => map.flyTo({ center: cid.c, zoom: 8, pitch: 20, bearing: 0, duration: 2600, essential: true, curve: 1.3 }))
++        if (!vivo) return
++        setVeu(true)
++        await espera(350)
++        map.jumpTo({ center: cid.c, zoom: 14.2, pitch: 52, bearing: -25 + (i % 3) * 25 })
++        await ocioso(7000)
++        if (!vivo) return
++        setVeu(false)
++        await movimento(() => map.easeTo({ zoom: 15.4, pitch: 62, bearing: map.getBearing() + 12, duration: 2200, easing: (t: number) => 1 - Math.pow(1 - t, 3) }))
++        if (!vivo) return
++
++        setFase('cidade')
++        cidadeAtual = cid
++        inicioPinos = performance.now()
++        await movimento(() => map.easeTo({ bearing: map.getBearing() + 30, duration: 6000, easing: (t: number) => t }))
++        if (!vivo) return
++
++        setFase('brasil')
++        cidadeAtual = null
++        pinos(cid, [], 0)
++        setVeu(true)
++        await espera(350)
++        map.jumpTo({ center: cid.c, zoom: 7.5, pitch: 20, bearing: 0 })
++        await ocioso(4000)
++        if (!vivo) return
++        setVeu(false)
++        await movimento(() => map.flyTo({ ...BRASIL, zoom: 2.8, duration: 2400, essential: true }))
++        await ocioso(3000)
++        await espera(1200)
 +      }
-+      map.once('idle', () => timers.push(setTimeout(ciclo, 1200)))
 +    })()
 +
-+    return () => { vivo = false; timers.forEach(clearTimeout); map?.remove() }
++    return () => { vivo = false; cancelAnimationFrame(raf); map?.remove() }
 +  }, [])
 +
 +  const cid = CIDADES[idx]
@@ -1065,7 +1126,7 @@ index 0000000..b02778a
 +        <div className="hp-step-cta">Farejar clientes →</div>
 +      </div>
 +      <div className="hp-mapa">
-+        <div ref={box} className={'hp-mapa-gl' + (pronto ? ' on' : '')} />
++        <div ref={box} className={'hp-mapa-gl' + (pronto ? ' on' : '') + (veu ? ' veu' : '')} />
 +        <div className="hp-mapa-vinheta" />
 +        <div className={'hp-count' + (fase === 'cidade' ? ' on' : '')}><b>{fase === 'cidade' ? cid.n : '10'}</b><span>{fase === 'cidade' ? 'empresas sem site' : 'capitais no radar'}</span></div>
 +        <div className={'hp-lead-card' + (fase === 'cidade' ? ' on' : '')}>
