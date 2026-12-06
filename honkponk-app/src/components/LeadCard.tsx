@@ -42,7 +42,7 @@ export function LeadCard({ lead, indice, waLink, quente, ideal, local, style }: 
   const cor = tom(lead.name)
   const endereco = lead.address || local
   return (
-    <div className="hp-lc" style={style}>
+    <div className={'hp-lc' + (quente ? ' quente' : ideal ? ' ideal' : '')} style={style}>
       <div className="hp-lc-av" style={{ color: cor, background: `${cor}1f`, borderColor: `${cor}40` }}>
         {iniciais(lead.name)}
         {indice !== undefined && <i>{indice}</i>}
@@ -75,15 +75,20 @@ export function LeadCard({ lead, indice, waLink, quente, ideal, local, style }: 
 }
 
 export const LEAD_CARD_CSS = `
-.hp-lc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);transition:border-color .2s,background .2s,transform .2s}
-.hp-lc:hover{border-color:rgba(232,121,160,.35);background:rgba(255,255,255,.045)}
+.hp-lc{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,rgba(232,121,160,.045),rgba(255,255,255,.015));border:1px solid rgba(232,121,160,.22);box-shadow:0 0 0 1px rgba(232,121,160,.04),0 0 22px rgba(232,121,160,.07),inset 0 1px 0 rgba(255,255,255,.04);transition:border-color .25s,box-shadow .25s,transform .25s;animation:fadeUp .4s ease both}
+.hp-lc:hover{border-color:rgba(232,121,160,.55);box-shadow:0 0 0 1px rgba(232,121,160,.15),0 0 30px rgba(232,121,160,.22),inset 0 1px 0 rgba(255,255,255,.06);transform:translateY(-1px)}
+.hp-lc.quente{background:linear-gradient(180deg,rgba(251,191,36,.08),rgba(251,146,60,.02));border-color:rgba(251,191,36,.55);box-shadow:0 0 0 1px rgba(251,191,36,.12),0 0 26px rgba(251,191,36,.16),inset 0 1px 0 rgba(255,255,255,.05);animation-name:fadeUp,hpQuente;animation-duration:.4s,3.2s;animation-iteration-count:1,infinite;animation-timing-function:ease,ease-in-out;animation-fill-mode:both,none}
+.hp-lc.quente:hover{border-color:#fbbf24;box-shadow:0 0 0 1px rgba(251,191,36,.3),0 0 36px rgba(251,191,36,.3),inset 0 1px 0 rgba(255,255,255,.06)}
+.hp-lc.quente:before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#fde68a,#f59e0b);box-shadow:0 0 12px #fbbf24}
+@keyframes hpQuente{0%,100%{box-shadow:0 0 0 1px rgba(251,191,36,.12),0 0 22px rgba(251,191,36,.12),inset 0 1px 0 rgba(255,255,255,.05)}50%{box-shadow:0 0 0 1px rgba(251,191,36,.22),0 0 34px rgba(251,191,36,.26),inset 0 1px 0 rgba(255,255,255,.05)}}
+.hp-lc.ideal{border-color:rgba(232,121,160,.5);box-shadow:0 0 0 1px rgba(232,121,160,.12),0 0 28px rgba(232,121,160,.16),inset 0 1px 0 rgba(255,255,255,.05)}
 .hp-lc-av{position:relative;width:42px;height:42px;flex:none;border-radius:12px;border:1px solid;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;letter-spacing:.02em}
 .hp-lc-av i{position:absolute;right:-6px;bottom:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#1b1828;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-style:normal;font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center}
 .hp-lc-corpo{flex:1;min-width:0}
 .hp-lc-topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hp-lc-topo b{font-size:.95rem;font-weight:700;letter-spacing:-.01em}
 .hp-lc-selo{font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:.02em}
-.hp-lc-selo.quente{color:#fbbf24;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25)}
+.hp-lc-selo.quente{color:#1a1206;background:linear-gradient(135deg,#fde68a,#f59e0b);border:none;box-shadow:0 0 12px rgba(251,191,36,.45)}
 .hp-lc-selo.ideal{color:#f8b6c8;background:rgba(232,121,160,.1);border:1px solid rgba(232,121,160,.3)}
 .hp-lc-end{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:.76rem;color:rgba(255,255,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hp-lc-end svg{flex:none}

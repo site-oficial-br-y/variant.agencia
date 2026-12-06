@@ -463,7 +463,7 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
               quente={isHotLead(place)}
               ideal={place.idealMatch}
               waLink={place.phone ? `https://wa.me/55${place.phone.replace(/\D/g, '')}?text=${generateWaMsg(place, params.service)}` : undefined}
-              style={{ animation: `fadeUp .4s ease ${Math.min(n * 0.05, 0.4)}s both` }}
+              style={{ animationDelay: `${Math.min(n * 0.05, 0.4)}s` }}
             />
           ))}
         </div>

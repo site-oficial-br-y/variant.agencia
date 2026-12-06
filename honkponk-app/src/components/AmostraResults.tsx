@@ -78,7 +78,7 @@ export function AmostraResults({ params, logado = true }: { params: Params; loga
         {d.leads.map((p, i) => (
           <LeadCard key={p.name + p.address} lead={p} local={p.cidade}
             waLink={p.phone ? `https://wa.me/55${p.phone.replace(/\D/g, '')}?text=${encodeURIComponent(meta.waMsg(p.name))}` : undefined}
-            style={{ animation: `fadeUp .35s ease ${i * 0.05}s both` }} />
+            style={{ animationDelay: `${i * 0.05}s` }} />
         ))}
       </div>
       {d.bloqueados.length > 0 && (
