@@ -428,9 +428,9 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
             <option value="relevancia">Mais relevantes</option>
             <option value="nota">Melhor avaliados</option>
           </select>
-          <button onClick={() => runSearch()} className="hp-sr-btn-sec">Atualizar</button>
+          <button onClick={() => runSearch()} className="hp-sr-btn-sec quadrado" title="Atualizar busca" aria-label="Atualizar busca"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" /></svg></button>
           {results.length > 0 && canExport && (
-            <button onClick={handleExport} className={'hp-sr-btn-sec' + (exported ? ' ok' : '')}>{exported ? 'Exportado ✓' : 'Exportar Excel'}</button>
+            <button onClick={handleExport} className={'hp-sr-btn-sec' + (exported ? ' ok' : '')}>{exported ? 'Exportado ✓' : 'Excel'}</button>
           )}
           {results.length > 0 && !canExport && (
             <Link href="/#precos" className="hp-sr-btn-sec travado">Excel · Agência</Link>
@@ -494,27 +494,28 @@ const SR_CSS = `
 .hp-sr-pronta-acao{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px;border-radius:16px;background:linear-gradient(135deg,rgba(232,121,160,.1),rgba(255,255,255,.02));border:1px solid rgba(232,121,160,.22)}
 .hp-sr-pronta-acao p{font-size:.88rem;color:rgba(255,255,255,.6);max-width:420px;margin:0}
 .hp-sr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(232,121,160,.3),inset 0 1px 0 rgba(255,255,255,.2)}
-.hp-sr-btn-sec{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
+.hp-sr-btn-sec{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
 .hp-sr-btn-sec:hover{border-color:rgba(232,121,160,.4);color:#fff}
+.hp-sr-btn-sec.quadrado{width:34px;padding:0;justify-content:center}
 .hp-sr-btn-sec.ok{color:#4ade80;border-color:rgba(74,222,128,.35)}
 .hp-sr-btn-sec.travado{color:rgba(255,255,255,.35)}
 .hp-sr-btn-sec.grande{height:46px;padding:0 24px;font-size:.88rem;border-color:rgba(232,121,160,.35)}
 .hp-sr-erro{text-align:center;padding:48px 24px;border-radius:18px;background:rgba(251,146,60,.05);border:1px solid rgba(251,146,60,.2)}
 .hp-sr-erro-ic{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;background:rgba(251,146,60,.15);color:#fb923c;display:flex;align-items:center;justify-content:center;font-weight:900}
 .hp-sr-erro p{color:#fdba74;font-weight:600;margin-bottom:18px}
-.hp-sr-stats{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.hp-sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .hp-sr-stats div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
 .hp-sr-stats div.destaque{background:linear-gradient(135deg,rgba(232,121,160,.16),rgba(194,24,91,.06));border-color:rgba(232,121,160,.3)}
 .hp-sr-stats b{display:block;font-size:1.5rem;font-weight:900;letter-spacing:-.03em;line-height:1.1}
 .hp-sr-stats span{font-size:.72rem;color:rgba(255,255,255,.45)}
-.hp-sr-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.hp-sr-filtros{display:flex;gap:6px;flex-wrap:wrap}
-.hp-sr-filtros button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:99px;background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.hp-sr-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.hp-sr-filtros{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+.hp-sr-filtros button{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:99px;background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
 .hp-sr-filtros button em{font-style:normal;font-size:.66rem;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.5)}
 .hp-sr-filtros button.on{background:#fff;color:#14111d;border-color:#fff}
 .hp-sr-filtros button.on em{background:#14111d;color:#fff}
-.hp-sr-acoes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.hp-sr-acoes select{height:36px;padding:0 10px;border-radius:10px;background:#15121e;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:600;font-family:inherit}
+.hp-sr-acoes{display:flex;gap:5px;align-items:center;flex:none}
+.hp-sr-acoes select{height:34px;padding:0 10px;border-radius:10px;background:#15121e;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:600;font-family:inherit}
 .hp-sr-vazio{text-align:center;padding:48px 24px;border-radius:16px;border:1px dashed rgba(255,255,255,.12);color:rgba(255,255,255,.45)}
 .hp-sr-vazio.pequeno{padding:22px}
 .hp-sr-vazio b{display:block;color:#fff;margin-bottom:6px}
@@ -527,5 +528,6 @@ const SR_CSS = `
   .hp-sr-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hp-sr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hp-sr-barra{flex-direction:column;align-items:stretch}
+  .hp-sr-acoes{justify-content:flex-end}
 }
 `

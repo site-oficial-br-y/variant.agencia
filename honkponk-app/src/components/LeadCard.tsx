@@ -62,11 +62,13 @@ export function LeadCard({ lead, indice, waLink, quente, ideal, local, style }: 
         </div>
       </div>
       <div className="hp-lc-acoes">
-        {lead.phone && waLink && (
-          <a className="hp-lc-zap" href={waLink} target="_blank" rel="noopener noreferrer"><IconeZap />WhatsApp</a>
-        )}
+        {lead.phone && waLink
+          ? <a className="hp-lc-zap" href={waLink} target="_blank" rel="noopener noreferrer"><IconeZap />WhatsApp</a>
+          : <span className="hp-lc-zap off">Sem telefone</span>}
         <a className="hp-lc-ic" title="Instagram" href={`https://www.google.com/search?q=${encodeURIComponent(lead.name + ' instagram')}`} target="_blank" rel="noopener noreferrer"><IconeInsta /></a>
-        {lead.website && <a className="hp-lc-ic" title="Site" href={lead.website} target="_blank" rel="noopener noreferrer"><IconeSite /></a>}
+        {lead.website
+          ? <a className="hp-lc-ic" title="Site" href={lead.website} target="_blank" rel="noopener noreferrer"><IconeSite /></a>
+          : <span className="hp-lc-ic off" title="Sem site"><IconeSite /></span>}
       </div>
     </div>
   )
@@ -92,15 +94,16 @@ export const LEAD_CARD_CSS = `
 .hp-lc-meta em{font-style:normal;color:rgba(255,255,255,.35);font-weight:500;margin-left:2px}
 .hp-lc-meta .rosa{color:#f08fb3}
 .hp-lc-meta .ok{color:#4ade80}
-.hp-lc-acoes{display:flex;align-items:center;gap:6px;flex:none}
-.hp-lc-zap{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:11px;background:#1fae55;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;transition:background .2s}
+.hp-lc-acoes{display:grid;grid-template-columns:124px 38px 38px;gap:6px;flex:none}
+.hp-lc-zap{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 12px;border-radius:11px;background:#1fae55;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;transition:background .2s}
 .hp-lc-zap:hover{background:#25d366}
+.hp-lc-zap.off{background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.1);color:rgba(255,255,255,.3);font-weight:600;font-size:.74rem}
 .hp-lc-ic{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.65);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:color .2s,border-color .2s}
 .hp-lc-ic:hover{color:#fff;border-color:rgba(232,121,160,.4)}
+.hp-lc-ic.off{opacity:.25;pointer-events:none}
 @media (max-width:600px){
   .hp-lc{flex-wrap:wrap;align-items:flex-start}
   .hp-lc-corpo{flex-basis:calc(100% - 56px)}
-  .hp-lc-acoes{width:100%;padding-left:56px}
-  .hp-lc-zap{flex:1;justify-content:center}
+  .hp-lc-acoes{width:100%;padding-left:56px;grid-template-columns:minmax(0,1fr) 38px 38px}
 }
 `

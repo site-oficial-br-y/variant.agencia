@@ -1421,10 +1421,10 @@ index 49c5247..943e986 100644
  }
 diff --git a/honkponk-app/src/components/LeadCard.tsx b/honkponk-app/src/components/LeadCard.tsx
 new file mode 100644
-index 0000000..21365a6
+index 0000000..ea15998
 --- /dev/null
 +++ b/honkponk-app/src/components/LeadCard.tsx
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,109 @@
 +'use client'
 +
 +export interface LeadCardData {
@@ -1489,11 +1489,13 @@ index 0000000..21365a6
 +        </div>
 +      </div>
 +      <div className="hp-lc-acoes">
-+        {lead.phone && waLink && (
-+          <a className="hp-lc-zap" href={waLink} target="_blank" rel="noopener noreferrer"><IconeZap />WhatsApp</a>
-+        )}
++        {lead.phone && waLink
++          ? <a className="hp-lc-zap" href={waLink} target="_blank" rel="noopener noreferrer"><IconeZap />WhatsApp</a>
++          : <span className="hp-lc-zap off">Sem telefone</span>}
 +        <a className="hp-lc-ic" title="Instagram" href={`https://www.google.com/search?q=${encodeURIComponent(lead.name + ' instagram')}`} target="_blank" rel="noopener noreferrer"><IconeInsta /></a>
-+        {lead.website && <a className="hp-lc-ic" title="Site" href={lead.website} target="_blank" rel="noopener noreferrer"><IconeSite /></a>}
++        {lead.website
++          ? <a className="hp-lc-ic" title="Site" href={lead.website} target="_blank" rel="noopener noreferrer"><IconeSite /></a>
++          : <span className="hp-lc-ic off" title="Sem site"><IconeSite /></span>}
 +      </div>
 +    </div>
 +  )
@@ -1519,16 +1521,17 @@ index 0000000..21365a6
 +.hp-lc-meta em{font-style:normal;color:rgba(255,255,255,.35);font-weight:500;margin-left:2px}
 +.hp-lc-meta .rosa{color:#f08fb3}
 +.hp-lc-meta .ok{color:#4ade80}
-+.hp-lc-acoes{display:flex;align-items:center;gap:6px;flex:none}
-+.hp-lc-zap{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:11px;background:#1fae55;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;transition:background .2s}
++.hp-lc-acoes{display:grid;grid-template-columns:124px 38px 38px;gap:6px;flex:none}
++.hp-lc-zap{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 12px;border-radius:11px;background:#1fae55;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;transition:background .2s}
 +.hp-lc-zap:hover{background:#25d366}
++.hp-lc-zap.off{background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.1);color:rgba(255,255,255,.3);font-weight:600;font-size:.74rem}
 +.hp-lc-ic{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.65);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:color .2s,border-color .2s}
 +.hp-lc-ic:hover{color:#fff;border-color:rgba(232,121,160,.4)}
++.hp-lc-ic.off{opacity:.25;pointer-events:none}
 +@media (max-width:600px){
 +  .hp-lc{flex-wrap:wrap;align-items:flex-start}
 +  .hp-lc-corpo{flex-basis:calc(100% - 56px)}
-+  .hp-lc-acoes{width:100%;padding-left:56px}
-+  .hp-lc-zap{flex:1;justify-content:center}
++  .hp-lc-acoes{width:100%;padding-left:56px;grid-template-columns:minmax(0,1fr) 38px 38px}
 +}
 +`
 diff --git a/honkponk-app/src/components/QuizOverlay.tsx b/honkponk-app/src/components/QuizOverlay.tsx
@@ -2028,7 +2031,7 @@ index 0000000..807f655
 +  )
 +}
 diff --git a/honkponk-app/src/components/SearchResults.tsx b/honkponk-app/src/components/SearchResults.tsx
-index c1146b5..6b4ca30 100644
+index c1146b5..196d73e 100644
 --- a/honkponk-app/src/components/SearchResults.tsx
 +++ b/honkponk-app/src/components/SearchResults.tsx
 @@ -1,7 +1,9 @@
@@ -2069,7 +2072,7 @@ index c1146b5..6b4ca30 100644
        }
  
        // Ilimitado usa até 3 palavras-chave (variedade); planos limitados usam 1 (economia de API)
-@@ -334,214 +342,190 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
+@@ -334,214 +342,192 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
      setExported(true)
    }
  
@@ -2219,12 +2222,12 @@ index c1146b5..6b4ca30 100644
 +            <option value="relevancia">Mais relevantes</option>
 +            <option value="nota">Melhor avaliados</option>
 +          </select>
-+          <button onClick={() => runSearch()} className="hp-sr-btn-sec">Atualizar</button>
++          <button onClick={() => runSearch()} className="hp-sr-btn-sec quadrado" title="Atualizar busca" aria-label="Atualizar busca"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" /></svg></button>
            {results.length > 0 && canExport && (
 -            <button onClick={handleExport} style={{ background: exported ? 'rgba(74,222,128,.12)' : 'rgba(255,255,255,.05)', color: exported ? '#4ade80' : 'rgba(255,255,255,.6)', border: `1px solid ${exported ? 'rgba(74,222,128,.25)' : 'rgba(255,255,255,.1)'}`, borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
 -              {exported ? '✓ Exportado' : '⬇ Excel'}
 -            </button>
-+            <button onClick={handleExport} className={'hp-sr-btn-sec' + (exported ? ' ok' : '')}>{exported ? 'Exportado ✓' : 'Exportar Excel'}</button>
++            <button onClick={handleExport} className={'hp-sr-btn-sec' + (exported ? ' ok' : '')}>{exported ? 'Exportado ✓' : 'Excel'}</button>
            )}
            {results.length > 0 && !canExport && (
 -            <Link href="/#precos" style={{ background: 'rgba(255,255,255,.04)', color: 'rgba(255,255,255,.3)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
@@ -2386,27 +2389,28 @@ index c1146b5..6b4ca30 100644
 +.hp-sr-pronta-acao{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px;border-radius:16px;background:linear-gradient(135deg,rgba(232,121,160,.1),rgba(255,255,255,.02));border:1px solid rgba(232,121,160,.22)}
 +.hp-sr-pronta-acao p{font-size:.88rem;color:rgba(255,255,255,.6);max-width:420px;margin:0}
 +.hp-sr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(232,121,160,.3),inset 0 1px 0 rgba(255,255,255,.2)}
-+.hp-sr-btn-sec{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
++.hp-sr-btn-sec{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
 +.hp-sr-btn-sec:hover{border-color:rgba(232,121,160,.4);color:#fff}
++.hp-sr-btn-sec.quadrado{width:34px;padding:0;justify-content:center}
 +.hp-sr-btn-sec.ok{color:#4ade80;border-color:rgba(74,222,128,.35)}
 +.hp-sr-btn-sec.travado{color:rgba(255,255,255,.35)}
 +.hp-sr-btn-sec.grande{height:46px;padding:0 24px;font-size:.88rem;border-color:rgba(232,121,160,.35)}
 +.hp-sr-erro{text-align:center;padding:48px 24px;border-radius:18px;background:rgba(251,146,60,.05);border:1px solid rgba(251,146,60,.2)}
 +.hp-sr-erro-ic{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;background:rgba(251,146,60,.15);color:#fb923c;display:flex;align-items:center;justify-content:center;font-weight:900}
 +.hp-sr-erro p{color:#fdba74;font-weight:600;margin-bottom:18px}
-+.hp-sr-stats{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
++.hp-sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 +.hp-sr-stats div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
 +.hp-sr-stats div.destaque{background:linear-gradient(135deg,rgba(232,121,160,.16),rgba(194,24,91,.06));border-color:rgba(232,121,160,.3)}
 +.hp-sr-stats b{display:block;font-size:1.5rem;font-weight:900;letter-spacing:-.03em;line-height:1.1}
 +.hp-sr-stats span{font-size:.72rem;color:rgba(255,255,255,.45)}
-+.hp-sr-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-+.hp-sr-filtros{display:flex;gap:6px;flex-wrap:wrap}
-+.hp-sr-filtros button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:99px;background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
++.hp-sr-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
++.hp-sr-filtros{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
++.hp-sr-filtros button{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:99px;background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
 +.hp-sr-filtros button em{font-style:normal;font-size:.66rem;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.5)}
 +.hp-sr-filtros button.on{background:#fff;color:#14111d;border-color:#fff}
 +.hp-sr-filtros button.on em{background:#14111d;color:#fff}
-+.hp-sr-acoes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-+.hp-sr-acoes select{height:36px;padding:0 10px;border-radius:10px;background:#15121e;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:600;font-family:inherit}
++.hp-sr-acoes{display:flex;gap:5px;align-items:center;flex:none}
++.hp-sr-acoes select{height:34px;padding:0 10px;border-radius:10px;background:#15121e;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:600;font-family:inherit}
 +.hp-sr-vazio{text-align:center;padding:48px 24px;border-radius:16px;border:1px dashed rgba(255,255,255,.12);color:rgba(255,255,255,.45)}
 +.hp-sr-vazio.pequeno{padding:22px}
 +.hp-sr-vazio b{display:block;color:#fff;margin-bottom:6px}
@@ -2419,6 +2423,7 @@ index c1146b5..6b4ca30 100644
 +  .hp-sr-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
 +  .hp-sr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 +  .hp-sr-barra{flex-direction:column;align-items:stretch}
++  .hp-sr-acoes{justify-content:flex-end}
 +}
 +`
 diff --git a/honkponk-app/src/lib/mapa.ts b/honkponk-app/src/lib/mapa.ts
