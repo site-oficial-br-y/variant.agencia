@@ -29,15 +29,15 @@ body {
 
 .hero-grid, .topografia {
   position: absolute;
-  inset: -4%;
+  inset: -10%;
   background: url(/topografia.svg) center / cover no-repeat;
   pointer-events: none;
   mask-image: radial-gradient(ellipse 90% 85% at 50% 20%, #000 45%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 20%, #000 45%, transparent 100%);
-  animation: topoDeriva 60s ease-in-out infinite alternate;
+  animation: topoDeriva 45s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes topoDeriva { from { transform: translate3d(-1.5%, -1%, 0) scale(1.02) } to { transform: translate3d(1.5%, 1%, 0) scale(1.06) } }
+@keyframes topoDeriva { from { transform: translate3d(-5%, -3%, 0) rotate(-1.5deg) scale(1.02) } to { transform: translate3d(5%, 3%, 0) rotate(1.5deg) scale(1.08) } }
 @media (prefers-reduced-motion: reduce) { .hero-grid, .topografia { animation: none } }
 
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }

@@ -36,6 +36,6 @@ for (const c of cs) for (const poly of c.coordinates) for (const ring of poly) {
   const simp = pts.filter((p, k) => k % 3 === 0 || k === pts.length - 1)
   d += 'M' + simp.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join('L')
 }
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><path d="${d}" fill="none" stroke="#9aa0b4" stroke-opacity=".16" stroke-width="1.1" stroke-linejoin="round"/></svg>`
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><path d="${d}" fill="none" stroke="#9aa0b4" stroke-opacity=".09" stroke-width="1.1" stroke-linejoin="round"/></svg>`
 fs.writeFileSync(process.argv[2], svg)
 console.log((svg.length / 1024).toFixed(0) + ' KB')
