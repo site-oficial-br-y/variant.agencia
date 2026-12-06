@@ -1,0 +1,998 @@
+diff --git a/honkponk-app/package-lock.json b/honkponk-app/package-lock.json
+index 33b1355..a3359ee 100644
+--- a/honkponk-app/package-lock.json
++++ b/honkponk-app/package-lock.json
+@@ -10,6 +10,7 @@
+       "dependencies": {
+         "@supabase/ssr": "^0.5.1",
+         "@supabase/supabase-js": "^2.45.4",
++        "maplibre-gl": "^4.7.1",
+         "next": "14.2.5",
+         "react": "^18",
+         "react-dom": "^18",
+@@ -77,6 +78,90 @@
+         "@jridgewell/sourcemap-codec": "^1.4.14"
+       }
+     },
++    "node_modules/@mapbox/geojson-rewind": {
++      "version": "0.5.2",
++      "resolved": "https://registry.npmjs.org/@mapbox/geojson-rewind/-/geojson-rewind-0.5.2.tgz",
++      "integrity": "sha512-tJaT+RbYGJYStt7wI3cq4Nl4SXxG8W7JDG5DMJu97V25RnbNg3QtQtf+KD+VLjNpWKYsRvXDNmNrBgEETr1ifA==",
++      "license": "ISC",
++      "dependencies": {
++        "get-stream": "^6.0.1",
++        "minimist": "^1.2.6"
++      },
++      "bin": {
++        "geojson-rewind": "geojson-rewind"
++      }
++    },
++    "node_modules/@mapbox/jsonlint-lines-primitives": {
++      "version": "2.0.3",
++      "resolved": "https://registry.npmjs.org/@mapbox/jsonlint-lines-primitives/-/jsonlint-lines-primitives-2.0.3.tgz",
++      "integrity": "sha512-0SElaV0uMxEnxzBhhX9WTuPyUeMsAN/SS0i16tjuba4/mio63MG9khjC1a0JAiPGXAwvwm4UfHJURCN7nyudQg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">= 22"
++      }
++    },
++    "node_modules/@mapbox/point-geometry": {
++      "version": "0.1.0",
++      "resolved": "https://registry.npmjs.org/@mapbox/point-geometry/-/point-geometry-0.1.0.tgz",
++      "integrity": "sha512-6j56HdLTwWGO0fJPlrZtdU/B13q8Uwmo18Ck2GnGgN9PCFyKTZ3UbXeEdRFh18i9XQ92eH2VdtpJHpBD3aripQ==",
++      "license": "ISC"
++    },
++    "node_modules/@mapbox/tiny-sdf": {
++      "version": "2.3.0",
++      "resolved": "https://registry.npmjs.org/@mapbox/tiny-sdf/-/tiny-sdf-2.3.0.tgz",
++      "integrity": "sha512-gBvcNDBBB66bgQYvnaJ6Jk+VCaMmVq5+IZR2kWPisT88Z8s0kBQt6hfVi8QgRW8Vpg0UWZzBA4ZSyzHHC+VeRA==",
++      "license": "BSD-2-Clause"
++    },
++    "node_modules/@mapbox/unitbezier": {
++      "version": "0.0.1",
++      "resolved": "https://registry.npmjs.org/@mapbox/unitbezier/-/unitbezier-0.0.1.tgz",
++      "integrity": "sha512-nMkuDXFv60aBr9soUG5q+GvZYL+2KZHVvsqFCzqnkGEf46U2fvmytHaEVc1/YZbiLn8X+eR3QzX1+dwDO1lxlw==",
++      "license": "BSD-2-Clause"
++    },
++    "node_modules/@mapbox/vector-tile": {
++      "version": "1.3.1",
++      "resolved": "https://registry.npmjs.org/@mapbox/vector-tile/-/vector-tile-1.3.1.tgz",
++      "integrity": "sha512-MCEddb8u44/xfQ3oD+Srl/tNcQoqTw3goGk2oLsrFxOTc3dUp+kAnby3PvAeeBYSMSjSPD1nd1AJA6W49WnoUw==",
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "@mapbox/point-geometry": "~0.1.0"
++      }
++    },
++    "node_modules/@mapbox/whoots-js": {
++      "version": "3.1.0",
++      "resolved": "https://registry.npmjs.org/@mapbox/whoots-js/-/whoots-js-3.1.0.tgz",
++      "integrity": "sha512-Es6WcD0nO5l+2BOQS4uLfNPYQaNDfbot3X1XUoloz+x0mPDS3eeORZJl06HXjwBG1fOGwCRnzK88LMdxKRrd6Q==",
++      "license": "ISC",
++      "engines": {
++        "node": ">=6.0.0"
++      }
++    },
++    "node_modules/@maplibre/maplibre-gl-style-spec": {
++      "version": "20.4.0",
++      "resolved": "https://registry.npmjs.org/@maplibre/maplibre-gl-style-spec/-/maplibre-gl-style-spec-20.4.0.tgz",
++      "integrity": "sha512-AzBy3095fTFPjDjmWpR2w6HVRAZJ6hQZUCwk5Plz6EyfnfuQW1odeW5i2Ai47Y6TBA2hQnC+azscjBSALpaWgw==",
++      "license": "ISC",
++      "dependencies": {
++        "@mapbox/jsonlint-lines-primitives": "~2.0.2",
++        "@mapbox/unitbezier": "^0.0.1",
++        "json-stringify-pretty-compact": "^4.0.0",
++        "minimist": "^1.2.8",
++        "quickselect": "^2.0.0",
++        "rw": "^1.3.3",
++        "tinyqueue": "^3.0.0"
++      },
++      "bin": {
++        "gl-style-format": "dist/gl-style-format.mjs",
++        "gl-style-migrate": "dist/gl-style-migrate.mjs",
++        "gl-style-validate": "dist/gl-style-validate.mjs"
++      }
++    },
++    "node_modules/@maplibre/maplibre-gl-style-spec/node_modules/quickselect": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/quickselect/-/quickselect-2.0.0.tgz",
++      "integrity": "sha512-RKJ22hX8mHe3Y6wH/N3wCM6BWtjaxIyyUIkpHOvfFnxdI4yD4tBXEBKSbriGujF6jnSVkJrffuo6vxACiSSxIw==",
++      "license": "ISC"
++    },
+     "node_modules/@next/env": {
+       "version": "14.2.5",
+       "resolved": "https://registry.npmjs.org/@next/env/-/env-14.2.5.tgz",
+@@ -384,6 +469,38 @@
+       "integrity": "sha512-4Kh9a6B2bQciAhf7FSuMRRkUWecJgJu9nPnx3yzpsfXX/c50REIqpHY4C82bXP90qrLtXtkDxTZosYO3UpOwlA==",
+       "license": "MIT"
+     },
++    "node_modules/@types/geojson": {
++      "version": "7946.0.16",
++      "resolved": "https://registry.npmjs.org/@types/geojson/-/geojson-7946.0.16.tgz",
++      "integrity": "sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==",
++      "license": "MIT"
++    },
++    "node_modules/@types/geojson-vt": {
++      "version": "3.2.5",
++      "resolved": "https://registry.npmjs.org/@types/geojson-vt/-/geojson-vt-3.2.5.tgz",
++      "integrity": "sha512-qDO7wqtprzlpe8FfQ//ClPV9xiuoh2nkIgiouIptON9w5jvD/fA4szvP9GBlDVdJ5dldAl0kX/sy3URbWwLx0g==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/geojson": "*"
++      }
++    },
++    "node_modules/@types/mapbox__point-geometry": {
++      "version": "0.1.4",
++      "resolved": "https://registry.npmjs.org/@types/mapbox__point-geometry/-/mapbox__point-geometry-0.1.4.tgz",
++      "integrity": "sha512-mUWlSxAmYLfwnRBmgYV86tgYmMIICX4kza8YnE/eIlywGe2XoOxlpVnXWwir92xRLjwyarqwpu2EJKD2pk0IUA==",
++      "license": "MIT"
++    },
++    "node_modules/@types/mapbox__vector-tile": {
++      "version": "1.3.4",
++      "resolved": "https://registry.npmjs.org/@types/mapbox__vector-tile/-/mapbox__vector-tile-1.3.4.tgz",
++      "integrity": "sha512-bpd8dRn9pr6xKvuEBQup8pwQfD4VUyqO/2deGjfpe6AwC8YRlyEipvefyRJUSiCJTZuCb8Pl1ciVV5ekqJ96Bg==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/geojson": "*",
++        "@types/mapbox__point-geometry": "*",
++        "@types/pbf": "*"
++      }
++    },
+     "node_modules/@types/node": {
+       "version": "20.19.41",
+       "resolved": "https://registry.npmjs.org/@types/node/-/node-20.19.41.tgz",
+@@ -394,6 +511,12 @@
+         "undici-types": "~6.21.0"
+       }
+     },
++    "node_modules/@types/pbf": {
++      "version": "3.0.5",
++      "resolved": "https://registry.npmjs.org/@types/pbf/-/pbf-3.0.5.tgz",
++      "integrity": "sha512-j3pOPiEcWZ34R6a6mN07mUkM4o4Lwf6hPNt8eilOeZhTFbxFXmKhvXl9Y28jotFPaI1bpPDJsbCprUoNke6OrA==",
++      "license": "MIT"
++    },
+     "node_modules/@types/prop-types": {
+       "version": "15.7.15",
+       "resolved": "https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.15.tgz",
+@@ -422,6 +545,15 @@
+         "@types/react": "^18.0.0"
+       }
+     },
++    "node_modules/@types/supercluster": {
++      "version": "7.1.3",
++      "resolved": "https://registry.npmjs.org/@types/supercluster/-/supercluster-7.1.3.tgz",
++      "integrity": "sha512-Z0pOY34GDFl3Q6hUFYf3HkTwKEE02e7QgtJppBt+beEAxnyOpJua+voGFvxINBHa06GwLFFym7gRPY2SiKIfIA==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/geojson": "*"
++      }
++    },
+     "node_modules/adler-32": {
+       "version": "1.3.1",
+       "resolved": "https://registry.npmjs.org/adler-32/-/adler-32-1.3.1.tgz",
+@@ -741,6 +873,12 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/earcut": {
++      "version": "3.2.4",
++      "resolved": "https://registry.npmjs.org/earcut/-/earcut-3.2.4.tgz",
++      "integrity": "sha512-FHc6yNpnTORB0tM5kmZ03iD2mDuNakDE2lvf4Hw1XkfxtEHIGVi01B/GqUSwx+NcC1WGjidAfpTXzeALtPtfpg==",
++      "license": "ISC"
++    },
+     "node_modules/electron-to-chromium": {
+       "version": "1.5.364",
+       "resolved": "https://registry.npmjs.org/electron-to-chromium/-/electron-to-chromium-1.5.364.tgz",
+@@ -869,6 +1007,30 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/geojson-vt": {
++      "version": "4.0.3",
++      "resolved": "https://registry.npmjs.org/geojson-vt/-/geojson-vt-4.0.3.tgz",
++      "integrity": "sha512-jR1MwkLaZGa8Zftct9ZFruyWFrdl9ZyD2OliXNy9Qq5bBPeg5wHVpBQF9p5GjnicSDQqvBVpysxTPKmWdsfWMA==",
++      "license": "ISC"
++    },
++    "node_modules/get-stream": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/get-stream/-/get-stream-6.0.1.tgz",
++      "integrity": "sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/gl-matrix": {
++      "version": "3.4.4",
++      "resolved": "https://registry.npmjs.org/gl-matrix/-/gl-matrix-3.4.4.tgz",
++      "integrity": "sha512-latSnyDNt/8zYUB6VIJ6PCh2jBjJX6gnDsoCZ7LyW7GkqrD51EWwa9qCoGixj8YqBtETQK/xY7OmpTF8xz1DdQ==",
++      "license": "MIT"
++    },
+     "node_modules/glob-parent": {
+       "version": "6.0.2",
+       "resolved": "https://registry.npmjs.org/glob-parent/-/glob-parent-6.0.2.tgz",
+@@ -882,6 +1044,20 @@
+         "node": ">=10.13.0"
+       }
+     },
++    "node_modules/global-prefix": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/global-prefix/-/global-prefix-4.0.0.tgz",
++      "integrity": "sha512-w0Uf9Y9/nyHinEk5vMJKRie+wa4kR5hmDbEhGGds/kG1PwGLLHKRoNMeJOyCQjjBkANlnScqgzcFwGHgmgLkVA==",
++      "license": "MIT",
++      "dependencies": {
++        "ini": "^4.1.3",
++        "kind-of": "^6.0.3",
++        "which": "^4.0.0"
++      },
++      "engines": {
++        "node": ">=16"
++      }
++    },
+     "node_modules/graceful-fs": {
+       "version": "4.2.11",
+       "resolved": "https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.11.tgz",
+@@ -910,6 +1086,35 @@
+         "node": ">=20.0.0"
+       }
+     },
++    "node_modules/ieee754": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
++      "integrity": "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/feross"
++        },
++        {
++          "type": "patreon",
++          "url": "https://www.patreon.com/feross"
++        },
++        {
++          "type": "consulting",
++          "url": "https://feross.org/support"
++        }
++      ],
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/ini": {
++      "version": "4.1.3",
++      "resolved": "https://registry.npmjs.org/ini/-/ini-4.1.3.tgz",
++      "integrity": "sha512-X7rqawQBvfdjS10YU1y1YVreA3SsLrW9dX2CewP2EbBJM4ypVNLDkO5y04gejPwKIY9lR+7r9gn3rFPt/kmWFg==",
++      "license": "ISC",
++      "engines": {
++        "node": "^14.17.0 || ^16.13.0 || >=18.0.0"
++      }
++    },
+     "node_modules/is-binary-path": {
+       "version": "2.1.0",
+       "resolved": "https://registry.npmjs.org/is-binary-path/-/is-binary-path-2.1.0.tgz",
+@@ -972,6 +1177,15 @@
+         "node": ">=0.12.0"
+       }
+     },
++    "node_modules/isexe": {
++      "version": "3.1.5",
++      "resolved": "https://registry.npmjs.org/isexe/-/isexe-3.1.5.tgz",
++      "integrity": "sha512-6B3tLtFqtQS4ekarvLVMZ+X+VlvQekbe4taUkf/rhVO3d/h0M2rfARm/pXLcPEsjjMsFgrFgSrhQIxcSVrBz8w==",
++      "license": "BlueOak-1.0.0",
++      "engines": {
++        "node": ">=18"
++      }
++    },
+     "node_modules/jiti": {
+       "version": "1.21.7",
+       "resolved": "https://registry.npmjs.org/jiti/-/jiti-1.21.7.tgz",
+@@ -988,6 +1202,27 @@
+       "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==",
+       "license": "MIT"
+     },
++    "node_modules/json-stringify-pretty-compact": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/json-stringify-pretty-compact/-/json-stringify-pretty-compact-4.0.0.tgz",
++      "integrity": "sha512-3CNZ2DnrpByG9Nqj6Xo8vqbjT4F6N+tb4Gb28ESAZjYZ5yqvmc56J+/kuIwkaAMOyblTQhUW7PxMkUb8Q36N3Q==",
++      "license": "MIT"
++    },
++    "node_modules/kdbush": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/kdbush/-/kdbush-4.1.0.tgz",
++      "integrity": "sha512-e9vurzrXJQrFX6ckpHP3bvj5l+9CnYzkxDNnNQ1h2QTqdWsUAJgXiKdGNcOa1EY85dU8KbQ+z/FdQdB7P+9yfQ==",
++      "license": "ISC"
++    },
++    "node_modules/kind-of": {
++      "version": "6.0.3",
++      "resolved": "https://registry.npmjs.org/kind-of/-/kind-of-6.0.3.tgz",
++      "integrity": "sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/lilconfig": {
+       "version": "3.1.3",
+       "resolved": "https://registry.npmjs.org/lilconfig/-/lilconfig-3.1.3.tgz",
+@@ -1020,6 +1255,47 @@
+         "loose-envify": "cli.js"
+       }
+     },
++    "node_modules/maplibre-gl": {
++      "version": "4.7.1",
++      "resolved": "https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-4.7.1.tgz",
++      "integrity": "sha512-lgL7XpIwsgICiL82ITplfS7IGwrB1OJIw/pCvprDp2dhmSSEBgmPzYRvwYYYvJGJD7fxUv1Tvpih4nZ6VrLuaA==",
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "@mapbox/geojson-rewind": "^0.5.2",
++        "@mapbox/jsonlint-lines-primitives": "^2.0.2",
++        "@mapbox/point-geometry": "^0.1.0",
++        "@mapbox/tiny-sdf": "^2.0.6",
++        "@mapbox/unitbezier": "^0.0.1",
++        "@mapbox/vector-tile": "^1.3.1",
++        "@mapbox/whoots-js": "^3.1.0",
++        "@maplibre/maplibre-gl-style-spec": "^20.3.1",
++        "@types/geojson": "^7946.0.14",
++        "@types/geojson-vt": "3.2.5",
++        "@types/mapbox__point-geometry": "^0.1.4",
++        "@types/mapbox__vector-tile": "^1.3.4",
++        "@types/pbf": "^3.0.5",
++        "@types/supercluster": "^7.1.3",
++        "earcut": "^3.0.0",
++        "geojson-vt": "^4.0.2",
++        "gl-matrix": "^3.4.3",
++        "global-prefix": "^4.0.0",
++        "kdbush": "^4.0.2",
++        "murmurhash-js": "^1.0.0",
++        "pbf": "^3.3.0",
++        "potpack": "^2.0.0",
++        "quickselect": "^3.0.0",
++        "supercluster": "^8.0.1",
++        "tinyqueue": "^3.0.0",
++        "vt-pbf": "^3.1.3"
++      },
++      "engines": {
++        "node": ">=16.14.0",
++        "npm": ">=8.1.0"
++      },
++      "funding": {
++        "url": "https://github.com/maplibre/maplibre-gl-js?sponsor=1"
++      }
++    },
+     "node_modules/merge2": {
+       "version": "1.4.1",
+       "resolved": "https://registry.npmjs.org/merge2/-/merge2-1.4.1.tgz",
+@@ -1044,6 +1320,21 @@
+         "node": ">=8.6"
+       }
+     },
++    "node_modules/minimist": {
++      "version": "1.2.8",
++      "resolved": "https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz",
++      "integrity": "sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==",
++      "license": "MIT",
++      "funding": {
++        "url": "https://github.com/sponsors/ljharb"
++      }
++    },
++    "node_modules/murmurhash-js": {
++      "version": "1.0.0",
++      "resolved": "https://registry.npmjs.org/murmurhash-js/-/murmurhash-js-1.0.0.tgz",
++      "integrity": "sha512-TvmkNhkv8yct0SVBSy+o8wYzXjE4Zz3PCesbfs8HiCXXdcTuocApFv11UWlNFWKYsP2okqrhb7JNlSm9InBhIw==",
++      "license": "MIT"
++    },
+     "node_modules/mz": {
+       "version": "2.7.0",
+       "resolved": "https://registry.npmjs.org/mz/-/mz-2.7.0.tgz",
+@@ -1200,6 +1491,19 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/pbf": {
++      "version": "3.3.0",
++      "resolved": "https://registry.npmjs.org/pbf/-/pbf-3.3.0.tgz",
++      "integrity": "sha512-XDF38WCH3z5OV/OVa8GKUNtLAyneuzbCisx7QUCF8Q6Nutx0WnJrQe5O+kOtBlLfRNUws98Y58Lblp+NJG5T4Q==",
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "ieee754": "^1.1.12",
++        "resolve-protobuf-schema": "^2.1.0"
++      },
++      "bin": {
++        "pbf": "bin/pbf"
++      }
++    },
+     "node_modules/picocolors": {
+       "version": "1.1.1",
+       "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+@@ -1402,6 +1706,18 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/potpack": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/potpack/-/potpack-2.1.0.tgz",
++      "integrity": "sha512-pcaShQc1Shq0y+E7GqJqvZj8DTthWV1KeHGdi0Z6IAin2Oi3JnLCOfwnCo84qc+HAp52wT9nK9H7FAJp5a44GQ==",
++      "license": "ISC"
++    },
++    "node_modules/protocol-buffers-schema": {
++      "version": "3.6.1",
++      "resolved": "https://registry.npmjs.org/protocol-buffers-schema/-/protocol-buffers-schema-3.6.1.tgz",
++      "integrity": "sha512-VG2K63Igkiv9p76tk1lilczEK1cT+kCjKtkdhw1dQZV3k3IXJbd3o6Ho8b9zJZaHSnT2hKe4I+ObmX9w6m5SmQ==",
++      "license": "MIT"
++    },
+     "node_modules/queue-microtask": {
+       "version": "1.2.3",
+       "resolved": "https://registry.npmjs.org/queue-microtask/-/queue-microtask-1.2.3.tgz",
+@@ -1423,6 +1739,12 @@
+       ],
+       "license": "MIT"
+     },
++    "node_modules/quickselect": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/quickselect/-/quickselect-3.0.0.tgz",
++      "integrity": "sha512-XdjUArbK4Bm5fLLvlm5KpTFOiOThgfWWI4axAZDWg4E/0mKdZyI9tNEfds27qCi1ze/vwTR16kvmmGhRra3c2g==",
++      "license": "ISC"
++    },
+     "node_modules/react": {
+       "version": "18.3.1",
+       "resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+@@ -1493,6 +1815,15 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/resolve-protobuf-schema": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/resolve-protobuf-schema/-/resolve-protobuf-schema-2.1.0.tgz",
++      "integrity": "sha512-kI5ffTiZWmJaS/huM8wZfEMer1eRd7oJQhDuxeCLe3t7N7mX3z94CN0xPxBQxFYQTSNz9T0i+v6inKqSdK8xrQ==",
++      "license": "MIT",
++      "dependencies": {
++        "protocol-buffers-schema": "^3.3.1"
++      }
++    },
+     "node_modules/reusify": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
+@@ -1528,6 +1859,12 @@
+         "queue-microtask": "^1.2.2"
+       }
+     },
++    "node_modules/rw": {
++      "version": "1.3.3",
++      "resolved": "https://registry.npmjs.org/rw/-/rw-1.3.3.tgz",
++      "integrity": "sha512-PdhdWy89SiZogBLaw42zdeqtRJ//zFd2PgQavcICDUgJT5oW10QCRKbJ6bg4r0/UY2M6BWd5tkxuGFRvCkgfHQ==",
++      "license": "BSD-3-Clause"
++    },
+     "node_modules/scheduler": {
+       "version": "0.23.2",
+       "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.23.2.tgz",
+@@ -1612,6 +1949,15 @@
+         "node": ">=16 || 14 >=14.17"
+       }
+     },
++    "node_modules/supercluster": {
++      "version": "8.0.1",
++      "resolved": "https://registry.npmjs.org/supercluster/-/supercluster-8.0.1.tgz",
++      "integrity": "sha512-IiOea5kJ9iqzD2t7QJq/cREyLHTtSmUT6gQsweojg9WH2sYJqZK9SswTu6jrscO6D1G5v5vYZ9ru/eq85lXeZQ==",
++      "license": "ISC",
++      "dependencies": {
++        "kdbush": "^4.0.2"
++      }
++    },
+     "node_modules/supports-preserve-symlinks-flag": {
+       "version": "1.0.0",
+       "resolved": "https://registry.npmjs.org/supports-preserve-symlinks-flag/-/supports-preserve-symlinks-flag-1.0.0.tgz",
+@@ -1734,6 +2080,12 @@
+         "url": "https://github.com/sponsors/jonschlinkert"
+       }
+     },
++    "node_modules/tinyqueue": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/tinyqueue/-/tinyqueue-3.0.0.tgz",
++      "integrity": "sha512-gRa9gwYU3ECmQYv3lslts5hxuIa90veaEcxDYuu3QGOIAEM2mOZkVHp48ANJuu1CURtRdHKUBY5Lm1tHV+sD4g==",
++      "license": "ISC"
++    },
+     "node_modules/to-regex-range": {
+       "version": "5.0.1",
+       "resolved": "https://registry.npmjs.org/to-regex-range/-/to-regex-range-5.0.1.tgz",
+@@ -1819,6 +2171,32 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/vt-pbf": {
++      "version": "3.1.3",
++      "resolved": "https://registry.npmjs.org/vt-pbf/-/vt-pbf-3.1.3.tgz",
++      "integrity": "sha512-2LzDFzt0mZKZ9IpVF2r69G9bXaP2Q2sArJCmcCgvfTdCCZzSyz4aCLoQyUilu37Ll56tCblIZrXFIjNUpGIlmA==",
++      "license": "MIT",
++      "dependencies": {
++        "@mapbox/point-geometry": "0.1.0",
++        "@mapbox/vector-tile": "^1.3.1",
++        "pbf": "^3.2.1"
++      }
++    },
++    "node_modules/which": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/which/-/which-4.0.0.tgz",
++      "integrity": "sha512-GlaYyEb07DPxYCKhKzplCWBJtvxZcZMrL+4UkrTSJHHPyZU4mYYTv3qaOe77H7EODLSSopAUFAc6W8U4yqvscg==",
++      "license": "ISC",
++      "dependencies": {
++        "isexe": "^3.1.1"
++      },
++      "bin": {
++        "node-which": "bin/which.js"
++      },
++      "engines": {
++        "node": "^16.13.0 || >=18.0.0"
++      }
++    },
+     "node_modules/wmf": {
+       "version": "1.0.2",
+       "resolved": "https://registry.npmjs.org/wmf/-/wmf-1.0.2.tgz",
+diff --git a/honkponk-app/package.json b/honkponk-app/package.json
+index 8e88e08..dd5ce20 100644
+--- a/honkponk-app/package.json
++++ b/honkponk-app/package.json
+@@ -11,6 +11,7 @@
+   "dependencies": {
+     "@supabase/ssr": "^0.5.1",
+     "@supabase/supabase-js": "^2.45.4",
++    "maplibre-gl": "^4.7.1",
+     "next": "14.2.5",
+     "react": "^18",
+     "react-dom": "^18",
+diff --git a/honkponk-app/src/app/page.tsx b/honkponk-app/src/app/page.tsx
+index a92105f..a2ea67f 100644
+--- a/honkponk-app/src/app/page.tsx
++++ b/honkponk-app/src/app/page.tsx
+@@ -10,6 +10,7 @@ import { SearchResults } from '@/components/SearchResults'
+ import { AmostraResults } from '@/components/AmostraResults'
+ import { PricingSection } from '@/components/PricingSection'
+ import { Navbar } from '@/components/Navbar'
++import { RadarHero } from '@/components/RadarHero'
+ 
+ interface QuizData { service: string; city: string; segment: string; allBrazil: boolean }
+ 
+@@ -98,61 +99,8 @@ export default function HomePage() {
+             </div>
+           </div>
+ 
+-          {/* Monitor flutuante */}
+-          <div className="animate-float reveal" style={{ position: 'relative' }}>
+-            <div style={{ position: 'absolute', top: -18, right: 20, animation: 'float 4.5s 1s ease-in-out infinite', background: 'rgba(22,22,42,.95)', border: '1px solid rgba(248,182,200,.2)', borderRadius: 12, padding: '10px 14px', boxShadow: '0 20px 50px rgba(0,0,0,.5)', fontSize: '.72rem', whiteSpace: 'nowrap', zIndex: 10 }}>
+-              <div style={{ color: 'rgba(255,255,255,.4)', fontSize: '.62rem', marginBottom: 3 }}>Novo lead encontrado</div>
+-              <div style={{ fontWeight: 700, color: '#f8b6c8', fontSize: '.85rem' }}>Clínica Bella Vida</div>
+-              <div style={{ color: '#4ade80', fontSize: '.65rem' }}>↑ Score 98 · Santos/SP · sem site</div>
+-            </div>
+-            <div style={{ background: 'rgba(22,22,42,.95)', border: '1px solid rgba(248,182,200,.15)', borderRadius: 20, overflow: 'hidden', boxShadow: '0 40px 100px rgba(0,0,0,.6)' }}>
+-              <div style={{ background: 'rgba(30,30,53,.8)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid rgba(248,182,200,.1)' }}>
+-                {['#ff5f57','#febc2e','#28c840'].map(c => <div key={c} style={{ width: 10, height: 10, borderRadius: '50%', background: c }} />)}
+-                <div style={{ flex: 1, background: 'rgba(255,255,255,.05)', borderRadius: 6, padding: '4px 10px', fontSize: '.72rem', color: 'rgba(255,255,255,.3)', margin: '0 12px' }}>
+-                  🔒 app.honkponk.com.br/dashboard
+-                </div>
+-              </div>
+-              <div style={{ padding: 16 }}>
+-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+-                  <span style={{ fontSize: '.8rem', fontWeight: 700 }}>Painel de Prospecção</span>
+-                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '.68rem', color: '#4ade80', fontWeight: 600 }}>
+-                    <span style={{ width: 6, height: 6, background: '#4ade80', borderRadius: '50%', display: 'inline-block', animation: 'blink 2s ease-in-out infinite' }} />
+-                    exemplo ilustrativo
+-                  </span>
+-                </div>
+-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, marginBottom: 12 }}>
+-                  {[['2.800','Usuários','+18%'],['5.000','Buscas','+7%'],['20 mil','Locais','+31%']].map(([val,lbl,delta]) => (
+-                    <div key={lbl} style={{ background: 'rgba(255,255,255,.05)', borderRadius: 10, padding: '10px 12px' }}>
+-                      <div style={{ fontSize: '1.1rem', fontWeight: 800 }}>{val}</div>
+-                      <div style={{ fontSize: '.62rem', color: 'rgba(255,255,255,.4)', margin: '2px 0' }}>{lbl}</div>
+-                      <div style={{ fontSize: '.62rem', color: '#4ade80' }}>↑ {delta}</div>
+-                    </div>
+-                  ))}
+-                </div>
+-                <div style={{ background: 'rgba(255,255,255,.04)', borderRadius: 10, padding: '10px 12px', marginBottom: 10, display: 'flex', alignItems: 'flex-end', gap: 3, height: 60 }}>
+-                  {[30,45,28,60,42,75,55,80,48,65,35,70,58,85,62,78,40,90,55,68].map((h, i) => (
+-                    <div key={i} style={{ flex: 1, background: 'rgba(232,121,160,.5)', borderRadius: 2, height: `${h}%` }} />
+-                  ))}
+-                </div>
+-                {[['Restaurante Sabor Caseiro','Sem site','97'],['Auto Center Silva','Sem site','91']].map(([name,tag,score]) => (
+-                  <div key={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 0', borderTop: '1px solid rgba(255,255,255,.05)', fontSize: '.72rem' }}>
+-                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#e879a0', display: 'inline-block' }} />
+-                      {name}
+-                    </span>
+-                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+-                      <span style={{ background: 'rgba(74,222,128,.1)', color: '#4ade80', borderRadius: 4, padding: '2px 6px', fontSize: '.62rem' }}>{tag} ✓</span>
+-                      <span style={{ fontWeight: 700 }}>{score}</span>
+-                    </span>
+-                  </div>
+-                ))}
+-                <div style={{ background: 'rgba(232,121,160,.08)', border: '1px solid rgba(232,121,160,.2)', borderRadius: 8, padding: '8px 10px', marginTop: 8, fontSize: '.68rem' }}>
+-                  <div style={{ color: 'rgba(255,255,255,.4)', marginBottom: 2 }}>Filtro ativo</div>
+-                  <div style={{ fontWeight: 700, color: '#f8b6c8', fontSize: '.78rem' }}>Criação de Sites</div>
+-                  <div style={{ color: 'rgba(255,255,255,.4)', marginTop: 1 }}>Só leads sem site cadastrado</div>
+-                </div>
+-              </div>
+-            </div>
++          <div className="reveal hp-radar-wrap" aria-hidden>
++            <RadarHero />
+           </div>
+         </div>
+ 
+@@ -176,93 +124,63 @@ export default function HomePage() {
+       )}
+ 
+       {/* Como funciona */}
+-      <section id="como-funciona" style={{ padding: '90px 24px', background: '#0f0f1a', position: 'relative', overflow: 'hidden' }}>
+-        <div className="hero-grid" style={{ opacity: 0.5 }} />
+-        <div style={{ maxWidth: 1000, margin: '0 auto', position: 'relative', zIndex: 1 }}>
+-          <div className="reveal" style={{ textAlign: 'center', marginBottom: 60 }}>
+-            <span style={{ display: 'inline-block', background: 'rgba(248,182,200,.1)', border: '1px solid rgba(248,182,200,.2)', borderRadius: 100, padding: '4px 14px', fontSize: '.75rem', fontWeight: 700, color: '#f8b6c8', marginBottom: 16, letterSpacing: '.5px', textTransform: 'uppercase' as const }}>Como funciona</span>
+-            <h2 style={{ fontSize: 'clamp(1.8rem,4vw,2.8rem)', fontWeight: 800, letterSpacing: -1.5 }}>3 passos para encontrar clientes.</h2>
++      <section id="como-funciona" className="hp-sec">
++        <div className="hp-wrap">
++          <div className="reveal hp-sec-head">
++            <span className="hp-label">Como funciona</span>
++            <h2 className="hp-h2">Do zero ao primeiro contato<br /><span className="hp-rosa">em menos de um minuto.</span></h2>
+           </div>
+-          <div className="stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 24 }}>
++          <div className="hp-linha">
+             {[
+-              { n: '01', icon: '🎯', title: 'Diga o que você oferece', desc: 'Selecione seu serviço — criação de sites, marketing, design, e mais.' },
+-              { n: '02', icon: '📍', title: 'Escolha a cidade e o nicho', desc: 'Filtramos pelo segmento certo: restaurantes, clínicas, oficinas...' },
+-              { n: '03', icon: '💬', title: 'Contate na hora', desc: 'Abra o WhatsApp com mensagem personalizada já preenchida.' },
++              { n: '01', t: 'Diga o que você vende', d: 'Sites, tráfego, design, foto, sistema. O filtro muda conforme o serviço.' },
++              { n: '02', t: 'Escolha cidade e nicho', d: 'Restaurante, clínica, oficina, barbearia… ou o Brasil inteiro.' },
++              { n: '03', t: 'Chame com 1 toque', d: 'O WhatsApp abre com a mensagem de abordagem já escrita.' },
+             ].map(s => (
+-              <div key={s.n} className="reveal card-passo" style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(248,182,200,0.18)', borderRadius: 20, padding: 28 }}>
+-                <div className="passo-n" style={{ fontSize: '.72rem', fontWeight: 800, color: '#e879a0', letterSpacing: 2, marginBottom: 16 }}>{s.n}</div>
+-                <div className="passo-ico" style={{ fontSize: '2rem', marginBottom: 12 }}>{s.icon}</div>
+-                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 8 }}>{s.title}</h3>
+-                <p style={{ fontSize: '.85rem', color: 'rgba(255,255,255,.5)', lineHeight: 1.6 }}>{s.desc}</p>
+-              </div>
++              <div key={s.n} className="reveal hp-passo"><em>{s.n}</em><h3>{s.t}</h3><p>{s.d}</p></div>
+             ))}
+           </div>
+         </div>
+       </section>
+ 
+-      {/* Features */}
+-      <section id="recursos" style={{ padding: '90px 24px', background: '#16162a', position: 'relative', overflow: 'hidden' }}>
+-        {/* O fundo aqui era chapado. Estas manchas se deslocam devagar e dão
+-            profundidade sem competir com o conteúdo. */}
+-        <div className="manchas" aria-hidden><i /><i /><i /></div>
+-        <span className="emenda-topo" style={{ background: 'linear-gradient(to bottom, #0f0f1a, rgba(15,15,26,.55) 45%, transparent)' }} aria-hidden />
+-        <div style={{ maxWidth: 1000, margin: '0 auto', position: 'relative', zIndex: 1 }}>
+-          <div className="reveal" style={{ textAlign: 'center', marginBottom: 60 }}>
+-            <h2 style={{ fontSize: 'clamp(1.8rem,4vw,2.8rem)', fontWeight: 800, letterSpacing: -1.5 }}>Tudo que você precisa para prospectar.</h2>
++      {/* Recursos */}
++      <section id="recursos" className="hp-sec hp-sec-alt">
++        <div className="hp-wrap">
++          <div className="reveal hp-sec-head">
++            <span className="hp-label">Recursos</span>
++            <h2 className="hp-h2">Feito pra quem vive<br /><span className="hp-rosa">de fechar cliente.</span></h2>
+           </div>
+-          <div className="stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 20 }}>
+-            {[
+-              { icon: '🗺️', title: 'Google Maps real', desc: 'Dados atualizados diretamente do Google Places.' },
+-              { icon: '🎯', title: 'Filtros inteligentes', desc: 'Só aparecem empresas que precisam do seu serviço.' },
+-              { icon: '💬', title: 'WhatsApp com 1 clique', desc: 'Mensagem personalizada gerada automaticamente.' },
+-              { icon: '📊', title: 'Export para Excel', desc: 'Baixe todos os leads em planilha com um clique.' },
+-              { icon: '🔒', title: 'Seguro e privado', desc: 'Seus dados protegidos com Supabase + RLS.' },
+-              { icon: '⚡', title: 'Resultados na hora', desc: 'Sem espera. Resultados em segundos.' },
+-            ].map(f => (
+-              <div key={f.title} className="reveal card-recurso" style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(248,182,200,0.14)', borderRadius: 16, padding: 22 }}>
+-                <div className="icone-recurso" style={{ fontSize: '1.8rem', marginBottom: 10 }}>{f.icon}</div>
+-                <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
+-                <p style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.45)', lineHeight: 1.5 }}>{f.desc}</p>
+-              </div>
+-            ))}
++          <div className="hp-bento">
++            <div className="reveal hp-b hp-b1">
++              <small>Filtro inteligente</small>
++              <h3>Só aparece quem precisa do seu serviço.</h3>
++              <p>Vende site? Some quem já tem. Vende tráfego? Aparece quem tem pouca presença online.</p>
++              <div className="hp-tags"><span className="on">sem site</span><span>poucas avaliações</span><span>presença fraca</span></div>
++            </div>
++            <div className="reveal hp-b hp-b2">
++              <small>Contato pronto</small>
++              <h3>WhatsApp, Instagram e telefone.</h3>
++              <div className="hp-zap">Oi! Vi que a barbearia ainda não tem site. Posso te mostrar uma ideia? 🙂</div>
++            </div>
++            <div className="reveal hp-b hp-b3"><small>Dados reais</small><h3>Negócios de verdade, atualizados.</h3></div>
++            <div className="reveal hp-b hp-b4"><small>Agência</small><h3>Exporta tudo pra Excel.</h3></div>
++            <div className="reveal hp-b hp-b5"><small>Velocidade</small><h3>Resultado em segundos.</h3></div>
+           </div>
+         </div>
+-        <span className="emenda" style={{ background: 'linear-gradient(to bottom, transparent, #0f0f1a)' }} aria-hidden />
+       </section>
+ 
+-      {/* Testimonials */}
+-      <section style={{ padding: '90px 24px', background: '#0f0f1a', position: 'relative', overflow: 'hidden' }}>
+-        {/* Céu ao fundo. As duas bordas são dissolvidas por degradê para a seção
+-            emendar nas vizinhas sem linha de corte. */}
+-        <div className="ceu" aria-hidden>
+-          <img src="/ceu.jpg" alt="" />
+-          <span className="ceu-topo" />
+-          <span className="ceu-base" />
+-        </div>
+-        <div className="hero-grid" style={{ opacity: 0.25 }} />
+-        <div style={{ maxWidth: 1040, margin: '0 auto', position: 'relative', zIndex: 1 }}>
+-          <div className="reveal" style={{ textAlign: 'center', marginBottom: 60 }}>
+-            <h2 style={{ fontSize: 'clamp(1.8rem,4vw,2.6rem)', fontWeight: 800, letterSpacing: -1.5 }}>Quem já usa, aprova.</h2>
+-          </div>
+-          <div className="stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 20 }}>
++      {/* Depoimentos */}
++      <section className="hp-sec">
++        <div className="hp-wrap">
++          <div className="reveal hp-sec-head"><span className="hp-label">Quem usa</span><h2 className="hp-h2">Resultado de verdade,<br /><span className="hp-rosa">nos comentários.</span></h2></div>
++          <div className="hp-depo">
+             {[
+-              { name: 'Tunico', role: 'Comentário no TikTok', avatar: 'T', color: '#e879a0', text: 'valeu mn salvou já vendi 3 sites de 100 hj', stars: 5, ago: '19 curtidas' },
+-            { name: 'vemobabado', role: 'Comentário no Instagram', avatar: 'V', color: '#f59e0b', text: 'mano incrível fui testar e no primeiro restaurante já vendi um site por 120 reais com domínio', stars: 5, ago: 'há 1 dia' },
+-            { name: 'Usuário do plano Freelancer', role: 'Avaliação dentro da plataforma', avatar: 'F', color: '#a855f7', text: 'Super bom. Muito fácil de fechar vendas.', stars: 5, ago: 'há 2 semanas' },
+-          ].map(t => (
+-              <div key={t.name} className="reveal" style={{ background: '#16162a', border: '1px solid rgba(248,182,200,0.18)', borderRadius: 20, padding: 28, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 20px 50px rgba(0,0,0,.45)' }}>
+-                <div style={{ display: 'flex', gap: 4 }}>
+-                  {[1,2,3,4,5].map(i => <span key={i} style={{ color: i <= t.stars ? '#fbbf24' : 'rgba(255,255,255,.15)', fontSize: '1rem' }}>★</span>)}
+-                </div>
+-                <p style={{ fontSize: '.88rem', color: 'rgba(255,255,255,.75)', lineHeight: 1.75, flex: 1 }}>"{t.text}"</p>
+-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderTop: '1px solid rgba(255,255,255,.06)', paddingTop: 16 }}>
+-                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: t.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{t.avatar}</div>
+-                  <div>
+-                    <div style={{ fontWeight: 700, fontSize: '.88rem' }}>{t.name}</div>
+-                    <div style={{ fontSize: '.72rem', color: 'rgba(255,255,255,.4)' }}>{t.role}</div>
+-                  </div>
+-                  <div style={{ marginLeft: 'auto', fontSize: '.68rem', color: 'rgba(255,255,255,.25)' }}>{t.ago}</div>
+-                </div>
++              { name: 'Tunico', role: 'comentário no TikTok', color: '#e879a0', text: 'valeu mn salvou já vendi 3 sites de 100 hj', ago: '19 curtidas' },
++              { name: 'vemobabado', role: 'comentário no Instagram', color: '#f59e0b', text: 'mano incrível fui testar e no primeiro restaurante já vendi um site por 120 reais com domínio', ago: 'há 1 dia' },
++              { name: 'Usuário Freelancer', role: 'avaliação na plataforma', color: '#a855f7', text: 'Super bom. Muito fácil de fechar vendas.', ago: 'há 2 semanas' },
++            ].map(t => (
++              <div key={t.name} className="reveal hp-com">
++                <div className="hp-av" style={{ background: t.color }}>{t.name[0].toUpperCase()}</div>
++                <div><div className="hp-com-h"><b>{t.name}</b><span>{t.role}</span></div><p>{t.text}</p><small>{t.ago} · ★★★★★</small></div>
+               </div>
+             ))}
+           </div>
+@@ -271,6 +189,16 @@ export default function HomePage() {
+ 
+       <PricingSection onGetStarted={() => setQuizOpen(true)} />
+ 
++      {/* Chamada final */}
++      <section className="hp-final">
++        <div className="reveal hp-wrap" style={{ textAlign: 'center' }}>
++          <img src="/logo.png" alt="" width={72} height={72} style={{ margin: '0 auto 18px' }} />
++          <h2 className="hp-h2" style={{ marginBottom: 14 }}>Seu próximo cliente<br /><span className="hp-rosa">já existe. Só falta achar.</span></h2>
++          <p className="hp-lead" style={{ margin: '0 auto 28px' }}>Faça uma busca grátis e veja empresas reais agora.</p>
++          <button onClick={() => setQuizOpen(true)} className="btn-primary hp-cta">Farejar clientes grátis →</button>
++        </div>
++      </section>
++
+       {/* Newsletter */}
+       <section style={{ padding: '80px 24px', background: '#0f0f1a' }}>
+         <div className="reveal" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
+@@ -303,6 +231,73 @@ export default function HomePage() {
+         @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+         .reveal.visible { opacity: 1; transform: translateY(0); }
++
++        .hp-wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
++        .hp-dot{width:7px;height:7px;border-radius:50%;background:#e879a0;display:inline-block;box-shadow:0 0 0 4px rgba(232,121,160,.18);animation:blink 2s ease-in-out infinite}
++        .hp-rosa{background:linear-gradient(135deg,#f8b6c8,#e879a0 45%,#c2185b);-webkit-background-clip:text;background-clip:text;color:transparent}
++        .hp-cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:14px;padding:16px 28px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(232,121,160,.35),inset 0 1px 0 rgba(255,255,255,.25)}
++        .hp-radar-wrap{position:relative}
++        .hp-radar{position:relative;height:470px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(232,121,160,.14),transparent 70%),#14111f;border:1px solid rgba(248,182,200,.18);box-shadow:0 40px 100px rgba(0,0,0,.55)}
++        .hp-radar-map{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
++        .hp-radar.pronto .hp-radar-map.frente{opacity:1;z-index:1;transform:none}
++        .hp-radar-map.sai-a{transform:scale(1.35)}
++        .hp-radar-map.sai-b{transform:scale(.94)}
++        .hp-radar-vinheta{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 60%,rgba(20,17,31,.75)),linear-gradient(to bottom,rgba(20,17,31,.55),transparent 22%)}
++        .hp-radar-chip{position:absolute;top:16px;left:16px;z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:rgba(20,17,31,.82);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;backdrop-filter:blur(6px)}
++        .hp-radar-cred{position:absolute;right:12px;bottom:8px;z-index:3;font-size:.6rem;color:rgba(255,255,255,.3)}
++        .hp-pino{width:30px;height:40px}
++        .hp-pino-svg{animation:hpCai .55s cubic-bezier(.25,1.5,.45,1) var(--d) both;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
++        .hp-pino-svg svg{display:block}
++        .hp-pino-sombra{position:absolute;left:50%;bottom:-4px;width:16px;height:6px;margin-left:-8px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(2px);animation:hpSombra .55s ease var(--d) both}
++        .hp-pino-on .hp-pino-svg svg{transform:scale(1.25);transform-origin:50% 100%}
++        @keyframes hpCai{from{transform:translateY(-60px);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
++        @keyframes hpSombra{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
++        .hp-balao{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(20,17,31,.94);border:1px solid rgba(232,121,160,.35);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:hpBalao .45s cubic-bezier(.2,1.3,.4,1) .45s both}
++        .hp-balao:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:rgba(20,17,31,.94);border-right:1px solid rgba(232,121,160,.35);border-bottom:1px solid rgba(232,121,160,.35);transform:rotate(45deg)}
++        .hp-balao b{font-size:.8rem;color:#fff}
++        .hp-balao span{grid-column:1;font-size:.66rem;color:#fbbf24;font-weight:600}
++        .hp-balao i{grid-column:2;grid-row:1/3;font-style:normal;font-size:.68rem;font-weight:800;color:#fff;background:#25d366;border-radius:99px;padding:6px 10px}
++        @keyframes hpBalao{from{opacity:0;transform:translate(-50%,8px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
++        .hp-sec{padding:110px 24px;background:#0f0f1a;position:relative}
++        .hp-sec-alt{background:linear-gradient(180deg,#0f0f1a,#14111f 40%,#0f0f1a)}
++        .hp-sec-head{margin-bottom:56px;max-width:720px}
++        .hp-label{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e879a0;margin-bottom:16px}
++        .hp-h2{font-size:clamp(2rem,4.4vw,3.2rem);font-weight:900;letter-spacing:-.04em;line-height:1.05}
++        .hp-linha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.1)}
++        .hp-passo{padding:34px 30px 10px 0;position:relative}
++        .hp-passo:before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:#e879a0;box-shadow:0 0 0 6px rgba(232,121,160,.15)}
++        .hp-passo em{font-style:normal;font-size:3.4rem;font-weight:900;letter-spacing:-.05em;color:rgba(232,121,160,.25);line-height:1}
++        .hp-passo h3{font-size:1.2rem;font-weight:800;margin:14px 0 8px;letter-spacing:-.02em}
++        .hp-passo p{font-size:.92rem;color:rgba(255,255,255,.5);line-height:1.65;max-width:300px}
++        .hp-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
++        .hp-b{border-radius:24px;padding:28px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:transform .25s,border-color .25s}
++        .hp-b:hover{transform:translateY(-3px);border-color:rgba(232,121,160,.35)}
++        .hp-b small{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#e879a0}
++        .hp-b h3{font-size:1.35rem;font-weight:900;letter-spacing:-.03em;margin:12px 0 10px;line-height:1.15}
++        .hp-b p{font-size:.9rem;color:rgba(255,255,255,.5);line-height:1.6}
++        .hp-b1{grid-column:span 4;background:linear-gradient(135deg,rgba(232,121,160,.14),rgba(255,255,255,.03))}
++        .hp-b2{grid-column:span 2;grid-row:span 2}
++        .hp-b3,.hp-b4{grid-column:span 2}
++        .hp-b5{grid-column:span 6}
++        .hp-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
++        .hp-tags span{font-size:.75rem;font-weight:700;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.55)}
++        .hp-tags span.on{background:#e879a0;color:#fff}
++        .hp-zap{margin-top:18px;background:#005c4b;border-radius:18px 18px 18px 4px;padding:14px 16px;font-size:.88rem;line-height:1.5}
++        .hp-depo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
++        .hp-com{display:flex;gap:14px;padding:22px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
++        .hp-av{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900}
++        .hp-com-h b{font-size:.9rem;margin-right:8px}
++        .hp-com-h span{font-size:.72rem;color:rgba(255,255,255,.4)}
++        .hp-com p{font-size:.95rem;line-height:1.55;margin:6px 0 8px;color:rgba(255,255,255,.85)}
++        .hp-com small{font-size:.72rem;color:#fbbf24}
++        .hp-final{padding:110px 24px;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgba(232,121,160,.18),transparent 70%),#0f0f1a}
++        @media (max-width:900px){
++          .hp-radar{height:380px}
++          .hp-linha,.hp-depo{grid-template-columns:minmax(0,1fr)}
++          .hp-passo{padding:30px 0 10px}
++          .hp-bento{grid-template-columns:minmax(0,1fr)}
++          .hp-b1,.hp-b2,.hp-b3,.hp-b4,.hp-b5{grid-column:auto;grid-row:auto}
++        }
+       `}</style>
+ 
+     </>
+diff --git a/honkponk-app/src/components/RadarHero.tsx b/honkponk-app/src/components/RadarHero.tsx
+new file mode 100644
+index 0000000..6916b78
+--- /dev/null
++++ b/honkponk-app/src/components/RadarHero.tsx
+@@ -0,0 +1,147 @@
++'use client'
++import { useEffect, useRef, useState } from 'react'
++import 'maplibre-gl/dist/maplibre-gl.css'
++
++const CIDADES = [
++  { nome: 'São Paulo, SP', c: [-46.6565, -23.5614], lead: ['Barbearia Navalha', 4.9, 312] },
++  { nome: 'Rio de Janeiro, RJ', c: [-43.1808, -22.9083], lead: ['Clínica Sorriso Leme', 4.8, 187] },
++  { nome: 'Belo Horizonte, MG', c: [-43.9378, -19.9227], lead: ['Doce Ateliê da Ju', 4.9, 96] },
++  { nome: 'Porto Alegre, RS', c: [-51.2287, -30.0318], lead: ['Auto Center Gaúcho', 4.7, 141] },
++  { nome: 'Salvador, BA', c: [-38.5108, -12.9714], lead: ['Studio Nail Bahia', 4.9, 88] },
++  { nome: 'Fortaleza, CE', c: [-38.5267, -3.7319], lead: ['Churrascaria Fogo Bom', 4.6, 402] },
++  { nome: 'Recife, PE', c: [-34.8813, -8.0576], lead: ['Academia Ponto Fit', 4.8, 230] },
++  { nome: 'Brasília, DF', c: [-47.8828, -15.7939], lead: ['Pet Shop Amigão', 4.9, 158] },
++  { nome: 'Belém, PA', c: [-48.4902, -1.4558], lead: ['Pizzaria Forno Velho', 4.7, 119] },
++  { nome: 'Manaus, AM', c: [-60.0217, -3.119], lead: ['Salão Bela Flor', 4.8, 74] },
++] as const
++type Cidade = typeof CIDADES[number]
++const LL = (c: readonly number[]) => [c[0], c[1]] as [number, number]
++
++const OFFSETS = [[0, 0], [.0034, .0021], [.0019, -.0024], [-.0031, -.0017], [.0052, -.0004], [-.0012, .0033], [-.0047, .0016], [.0041, -.0036]]
++const BRASIL = { center: [-52, -15] as [number, number], zoom: 3.3, pitch: 0, bearing: 0 }
++const PINO = '<svg viewBox="0 0 30 40" width="30" height="40"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08fb3"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M15 39C15 39 2 24.5 2 14.5a13 13 0 0 1 26 0C28 24.5 15 39 15 39z" fill="url(#g)" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>'
++
++function estilo(map: any) {
++  const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
++  const some = (id: string) => { try { map.setLayoutProperty(id, 'visibility', 'none') } catch {} }
++  pinta('background', 'background-color', '#121019')
++  pinta('water', 'fill-color', '#0c1222')
++  pinta('landuse_residential', 'fill-color', '#15121d')
++  pinta('landuse_park', 'fill-color', '#141a1b')
++  pinta('landcover_wood', 'fill-color', '#151d1c')
++  ;['highway_minor', 'highway_path'].forEach(id => { pinta(id, 'line-color', '#2a2334'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 12, .4, 15, 1.4, 17, 3]) })
++  ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => { pinta(id, 'line-color', '#5c2b4d'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 12, 1, 15, 2.4, 17, 5]) })
++  ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => { pinta(id, 'line-color', '#d0578a'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 5, .6, 9, 1.2, 15, 3, 17, 6]) })
++  ;['boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(id => pinta(id, 'line-color', 'rgba(232,121,160,.35)'))
++  ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state', 'place_town', 'place_city', 'railway', 'railway_dashline', 'railway_transit', 'railway_transit_dashline', 'railway_minor', 'railway_minor_dashline'].forEach(some)
++  ;['place_city_large'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.6)'); pinta(id, 'text-halo-color', '#14111f') })
++  pinta('building', 'fill-color', '#1d1828')
++  pinta('building', 'fill-outline-color', '#2a2236')
++  map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: CIDADES.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.c } })) } })
++  map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 13, 'circle-color': '#e879a0', 'circle-opacity': .2, 'circle-blur': .7 } })
++  map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 4.5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
++}
++
++export function RadarHero() {
++  const boxA = useRef<HTMLDivElement>(null)
++  const boxB = useRef<HTMLDivElement>(null)
++  const [frente, setFrente] = useState<'A' | 'B'>('A')
++  const [pronto, setPronto] = useState(false)
++  const [cidade, setCidade] = useState<string>('Brasil')
++  const [buscando, setBuscando] = useState(false)
++
++  useEffect(() => {
++    let vivo = true
++    const maps: any[] = []
++    let marcadores: any[] = []
++
++    const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
++    const carregado = async (map: any, max = 15000) => {
++      const t0 = Date.now()
++      while (vivo && Date.now() - t0 < max) {
++        if (map.loaded() && map.areTilesLoaded()) { await espera(150); if (map.areTilesLoaded()) return true }
++        await new Promise<void>(r => { const t = setTimeout(r, 400); map.once('idle', () => { clearTimeout(t); r() }) })
++      }
++      return false
++    }
++    const movimento = (map: any, fn: () => void) => new Promise<void>(r => { map.once('moveend', () => r()); fn() })
++
++    ;(async () => {
++      const maplibregl = (await import('maplibre-gl')).default
++      if (!vivo || !boxA.current || !boxB.current) return
++      const cria = (el: HTMLDivElement, opts: any) => {
++        const m = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, ...opts })
++        m.on('style.load', () => estilo(m))
++        maps.push(m)
++        return m
++      }
++      const A = cria(boxA.current, BRASIL)
++      const B = cria(boxB.current, { center: LL(CIDADES[0].c), zoom: 14.4, pitch: 0, bearing: 0 })
++
++      const limpa = () => { marcadores.forEach(m => m.remove()); marcadores = [] }
++      const solta = (cid: Cidade) => {
++        OFFSETS.forEach(([dx, dy], k) => setTimeout(() => {
++          if (!vivo) return
++          const el = document.createElement('div')
++          el.className = 'hp-pino' + (k === 0 ? ' hp-pino-on' : '')
++          el.style.setProperty('--d', `${k * 0.14}s`)
++          el.innerHTML = (k === 0
++            ? `<div class="hp-balao"><b>${cid.lead[0]}</b><span>sem site · ★ ${cid.lead[1]} (${cid.lead[2]})</span><i>WhatsApp</i></div>`
++            : '') + `<div class="hp-pino-svg">${PINO}</div><div class="hp-pino-sombra"></div>`
++          marcadores.push(new maplibregl.Marker({ element: el, anchor: 'bottom', pitchAlignment: 'viewport', rotationAlignment: 'viewport' }).setLngLat([cid.c[0] + dx, cid.c[1] + dy]).addTo(B))
++        }, k === 0 ? 900 : k * 140))
++      }
++
++      await new Promise<void>(r => A.once('load', () => r()))
++      await carregado(A)
++      if (!vivo) return
++      setPronto(true)
++      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
++
++      for (let i = 0; vivo; i++) {
++        const cid = CIDADES[i % CIDADES.length]
++        const rumo = -30 + (i % 4) * 20
++
++        B.jumpTo({ center: LL(cid.c), zoom: 13.7, pitch: 0, bearing: 0 })
++        const [pre] = await Promise.all([carregado(B), espera(2600)])
++        if (!vivo) return
++        if (!pre) await carregado(B, 20000)
++
++        setCidade(cid.nome)
++        setBuscando(true)
++        await movimento(A, () => A.flyTo({ center: LL(cid.c), zoom: 7, pitch: 0, bearing: 0, duration: 2200, curve: 1.2, essential: true }))
++        if (!vivo) return
++
++        setFrente('B')
++        B.easeTo({ zoom: 14.7, pitch: 20, bearing: rumo * .25, duration: 2600, easing: (t: number) => 1 - Math.pow(1 - t, 3) })
++        await espera(1700)
++        setBuscando(false)
++        solta(cid)
++        await espera(900)
++        await movimento(B, () => B.easeTo({ zoom: 14.95, bearing: B.getBearing() + 6, duration: 6500, easing: (t: number) => t }))
++        if (!vivo) return
++
++        A.jumpTo({ center: LL(cid.c), zoom: 7, pitch: 0, bearing: 0 })
++        await carregado(A, 8000)
++        if (!vivo) return
++        setFrente('A')
++        setCidade('Brasil')
++        await espera(500)
++        limpa()
++        await movimento(A, () => A.flyTo({ ...BRASIL, duration: 2200, essential: true }))
++      }
++    })()
++
++    return () => { vivo = false; marcadores.forEach(m => m.remove()); maps.forEach(m => m.remove()) }
++  }, [])
++
++  return (
++    <div className={'hp-radar' + (pronto ? ' pronto' : '')}>
++      <div ref={boxA} className={'hp-radar-map' + (frente === 'A' ? ' frente' : ' sai-a')} />
++      <div ref={boxB} className={'hp-radar-map' + (frente === 'B' ? ' frente' : ' sai-b')} />
++      <div className="hp-radar-vinheta" />
++      <div className="hp-radar-chip"><span className="hp-dot" />{buscando ? `Buscando em ${cidade}…` : cidade === 'Brasil' ? 'Radar Brasil' : cidade}</div>
++      <div className="hp-radar-cred">OpenFreeMap © OpenMapTiles © OpenStreetMap</div>
++    </div>
++  )
++}

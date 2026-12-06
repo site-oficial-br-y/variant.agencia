@@ -17,37 +17,26 @@ const CIDADES = [
 type Cidade = typeof CIDADES[number]
 const LL = (c: readonly number[]) => [c[0], c[1]] as [number, number]
 
-const OFFSETS = [[0, 0], [.0016, .0012], [.0009, -.0011], [-.0014, -.0008], [.0024, -.0001], [-.0006, .0016], [-.0022, .0009]]
-const BRASIL = { center: [-50.5, -14.5] as [number, number], zoom: 2.6, pitch: 0, bearing: 0 }
+const OFFSETS = [[0, 0], [.0034, .0021], [.0019, -.0024], [-.0031, -.0017], [.0052, -.0004], [-.0012, .0033], [-.0047, .0016], [.0041, -.0036]]
+const BRASIL = { center: [-52, -15] as [number, number], zoom: 3.3, pitch: 0, bearing: 0 }
 const PINO = '<svg viewBox="0 0 30 40" width="30" height="40"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08fb3"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M15 39C15 39 2 24.5 2 14.5a13 13 0 0 1 26 0C28 24.5 15 39 15 39z" fill="url(#g)" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>'
 
 function estilo(map: any) {
   const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
   const some = (id: string) => { try { map.setLayoutProperty(id, 'visibility', 'none') } catch {} }
-  pinta('background', 'background-color', '#14111f')
-  pinta('water', 'fill-color', '#0e1830')
-  pinta('landuse_residential', 'fill-color', '#1a1625')
-  pinta('landuse_park', 'fill-color', '#16201f')
+  pinta('background', 'background-color', '#121019')
+  pinta('water', 'fill-color', '#0c1222')
+  pinta('landuse_residential', 'fill-color', '#15121d')
+  pinta('landuse_park', 'fill-color', '#141a1b')
   pinta('landcover_wood', 'fill-color', '#151d1c')
-  ;['highway_minor', 'highway_path'].forEach(id => pinta(id, 'line-color', '#352a42'))
-  ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => pinta(id, 'line-color', '#6e3558'))
-  ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => pinta(id, 'line-color', '#b0275f'))
+  ;['highway_minor', 'highway_path'].forEach(id => { pinta(id, 'line-color', '#2a2334'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 12, .4, 15, 1.4, 17, 3]) })
+  ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => { pinta(id, 'line-color', '#5c2b4d'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 12, 1, 15, 2.4, 17, 5]) })
+  ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => { pinta(id, 'line-color', '#d0578a'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 5, .6, 9, 1.2, 15, 3, 17, 6]) })
   ;['boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(id => pinta(id, 'line-color', 'rgba(232,121,160,.35)'))
-  ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state'].forEach(some)
-  ;['place_city', 'place_city_large', 'place_town'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.6)'); pinta(id, 'text-halo-color', '#14111f') })
-  some('building')
-  try {
-    map.addLayer({
-      id: 'predios-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
-      paint: {
-        'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#221c2e', 30, '#2c2238', 80, '#3e2844', 160, '#5a2c52'],
-        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-        'fill-extrusion-opacity': .9,
-        'fill-extrusion-vertical-gradient': true,
-      },
-    })
-  } catch {}
+  ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state', 'place_town', 'place_city', 'railway', 'railway_dashline', 'railway_transit', 'railway_transit_dashline', 'railway_minor', 'railway_minor_dashline'].forEach(some)
+  ;['place_city_large'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.6)'); pinta(id, 'text-halo-color', '#14111f') })
+  pinta('building', 'fill-color', '#1d1828')
+  pinta('building', 'fill-outline-color', '#2a2236')
   map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: CIDADES.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.c } })) } })
   map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 13, 'circle-color': '#e879a0', 'circle-opacity': .2, 'circle-blur': .7 } })
   map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 4.5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
@@ -87,7 +76,7 @@ export function RadarHero() {
         return m
       }
       const A = cria(boxA.current, BRASIL)
-      const B = cria(boxB.current, { center: LL(CIDADES[0].c), zoom: 15, pitch: 60, bearing: -20 })
+      const B = cria(boxB.current, { center: LL(CIDADES[0].c), zoom: 14.4, pitch: 0, bearing: 0 })
 
       const limpa = () => { marcadores.forEach(m => m.remove()); marcadores = [] }
       const solta = (cid: Cidade) => {
@@ -113,26 +102,26 @@ export function RadarHero() {
         const cid = CIDADES[i % CIDADES.length]
         const rumo = -30 + (i % 4) * 20
 
-        B.jumpTo({ center: LL(cid.c), zoom: 14.6, pitch: 58, bearing: rumo })
+        B.jumpTo({ center: LL(cid.c), zoom: 13.7, pitch: 0, bearing: 0 })
         const [pre] = await Promise.all([carregado(B), espera(2600)])
         if (!vivo) return
         if (!pre) await carregado(B, 20000)
 
         setCidade(cid.nome)
         setBuscando(true)
-        await movimento(A, () => A.flyTo({ center: LL(cid.c), zoom: 6.5, pitch: 25, bearing: 0, duration: 2200, curve: 1.2, essential: true }))
+        await movimento(A, () => A.flyTo({ center: LL(cid.c), zoom: 7, pitch: 0, bearing: 0, duration: 2200, curve: 1.2, essential: true }))
         if (!vivo) return
 
         setFrente('B')
-        B.easeTo({ zoom: 15.6, pitch: 62, bearing: rumo + 10, duration: 2600, easing: (t: number) => 1 - Math.pow(1 - t, 3) })
+        B.easeTo({ zoom: 14.7, pitch: 20, bearing: rumo * .25, duration: 2600, easing: (t: number) => 1 - Math.pow(1 - t, 3) })
         await espera(1700)
         setBuscando(false)
         solta(cid)
         await espera(900)
-        await movimento(B, () => B.easeTo({ bearing: B.getBearing() + 22, duration: 6500, easing: (t: number) => t }))
+        await movimento(B, () => B.easeTo({ zoom: 14.95, bearing: B.getBearing() + 6, duration: 6500, easing: (t: number) => t }))
         if (!vivo) return
 
-        A.jumpTo({ center: LL(cid.c), zoom: 6.5, pitch: 25, bearing: 0 })
+        A.jumpTo({ center: LL(cid.c), zoom: 7, pitch: 0, bearing: 0 })
         await carregado(A, 8000)
         if (!vivo) return
         setFrente('A')
