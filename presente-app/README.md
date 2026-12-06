@@ -12,7 +12,7 @@ Retrospectiva de presente: fotos, música do YouTube, contador e mensagem, em fo
 npm install
 npx wrangler d1 execute retrospectiva --local --file schema.sql
 echo "MODO_TESTE=1" > .dev.vars
-npm run build && npx wrangler pages dev dist --port 8788
+npm run build && npx wrangler dev --port 8788
 ```
 
 ## Variáveis no painel da Cloudflare (nunca no código)
