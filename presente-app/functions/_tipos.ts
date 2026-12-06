@@ -1,6 +1,5 @@
 export interface Env {
   DB: D1Database
-  FOTOS: R2Bucket
   MP_ACCESS_TOKEN?: string
   YOUTUBE_API_KEY?: string
   MODO_TESTE?: string

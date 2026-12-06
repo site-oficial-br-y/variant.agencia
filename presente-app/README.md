@@ -5,7 +5,7 @@ Retrospectiva de presente: fotos, música do YouTube, contador e mensagem, em fo
 - Front: Vite + React (`src/`)
 - Back: Cloudflare Pages Functions (`functions/api/`)
 - Banco: Cloudflare D1 (`schema.sql`)
-- Fotos: Cloudflare R2
+- Fotos: guardadas no próprio D1 (tabela `fotos`)
 
 ## Rodar local
 ```

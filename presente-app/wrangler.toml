@@ -6,7 +6,3 @@ pages_build_output_dir = "dist"
 binding = "DB"
 database_name = "retrospectiva"
 database_id = "TROCAR_PELO_ID_DO_D1"
-
-[[r2_buckets]]
-binding = "FOTOS"
-bucket_name = "retrospectiva-fotos"
