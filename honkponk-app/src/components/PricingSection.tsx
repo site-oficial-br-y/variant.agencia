@@ -16,7 +16,7 @@ export function PricingSection({ onGetStarted }: { onGetStarted?: () => void }) 
 
   return (
     <section id="precos" style={{ padding: '90px 24px', background: '#0f0f1a', position: 'relative', overflow: 'hidden' }}>
-      <div className="hero-grid" style={{ opacity: 0.4 }} />
+      <div className="hero-grid" style={{ opacity: 0.7 }} />
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 40% at 50% 100%, rgba(232,121,160,.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
       <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 1 }}>
         <div className="reveal" style={{ textAlign: 'center', marginBottom: 60 }}>

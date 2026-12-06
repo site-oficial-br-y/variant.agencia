@@ -1,7 +1,9 @@
 'use client'
 import { useState, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { SEGMENT_QUERIES, SERVICE_META } from '@/lib/search'
+import { SEGMENT_QUERIES, SERVICE_META, SEGMENT_NAMES } from '@/lib/search'
+import { LeadCard, LEAD_CARD_CSS } from '@/components/LeadCard'
+import { RadarBusca } from '@/components/RadarBusca'
 import type { PlaceResult } from '@/lib/search'
 import { PLANS } from '@/lib/plans'
 import type { Plan } from '@/lib/plans'
@@ -159,6 +161,9 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
   // true depois de uma busca profunda: evita oferecer o botão de novo, já que o
   // Google não entrega mais que três páginas por palavra-chave.
   const [deepUsed, setDeepUsed] = useState(false)
+  const [area, setArea] = useState<{ lat: number; lng: number } | null>(null)
+  const [vista, setVista] = useState<'todos' | 'semSite' | 'zap' | 'quentes'>('todos')
+  const [ordem, setOrdem] = useState<'relevancia' | 'nota'>('relevancia')
 
   const meta = SERVICE_META[params.service] || SERVICE_META.outros
   const segQueries: string[] = Array.isArray(SEGMENT_QUERIES[params.segment])
@@ -187,6 +192,8 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
     setProgressDone(0)
     setAiFiltering(false)
     setShowingOutsideFilter(false)
+    setArea(null)
+    setVista('todos')
 
     try {
       const limitRes = await fetch('/api/search', {
@@ -206,6 +213,7 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
       if (!params.allBrazil && params.city) {
         const loc = await geocodeCity(params.city)
         lat = loc.lat; lng = loc.lng
+        setArea({ lat, lng })
       }
 
       // Ilimitado usa até 3 palavras-chave (variedade); planos limitados usam 1 (economia de API)
@@ -334,214 +342,192 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
     setExported(true)
   }
 
+  const segmentoNome = SEGMENT_NAMES[params.segment] || params.segment
+  const localNome = params.allBrazil || !params.city ? 'Todo o Brasil' : params.city
+  const resumo = (
+    <div className="hp-sr-resumo">
+      <div><small>Serviço</small><b>{meta.name}</b></div>
+      <div><small>Segmento</small><b>{segmentoNome}</b></div>
+      <div><small>Onde</small><b>{localNome}</b></div>
+      <div><small>Filtro</small><b>{meta.filterLabel}</b></div>
+    </div>
+  )
+
   if (!searched && !loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '60px 24px' }}>
-        <div style={{ fontSize: '3rem', marginBottom: 16 }}>{meta.icon}</div>
-        <h3 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: 8 }}>{meta.name}</h3>
-        <p style={{ color: 'rgba(255,255,255,.5)', marginBottom: 28, maxWidth: 420, margin: '0 auto 28px' }}>{meta.filterLabel}</p>
-        <button onClick={() => runSearch()} style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 14, padding: '16px 36px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.35)' }}>
-          🔍 Buscar leads agora
-        </button>
+      <div className="hp-sr-pronta">
+        {resumo}
+        <div className="hp-sr-pronta-acao">
+          <p>Tudo certo. A busca roda na hora e traz os contatos prontos pra abordar.</p>
+          <button onClick={() => runSearch()} className="hp-sr-btn">Iniciar busca <span aria-hidden>→</span></button>
+        </div>
+        <style>{SR_CSS}</style>
       </div>
     )
   }
 
   if (loading) {
-    const totalCities = BRAZIL_CITIES.length
-    const pct = params.allBrazil ? Math.round((progressDone / totalCities) * 100) : 60
     return (
-      <div style={{ padding: '40px 0' }}>
-        <div style={{ marginBottom: 28, padding: '20px 24px', background: 'rgba(232,121,160,.06)', border: '1px solid rgba(232,121,160,.15)', borderRadius: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div className="spinner" style={{ margin: 0 }} />
-              <span style={{ fontWeight: 700, fontSize: '.95rem' }}>{aiFiltering ? '🤖 IA filtrando os clientes ideais…' : 'Buscando leads…'}</span>
-            </div>
-            {params.allBrazil && (
-              <span style={{ fontSize: '.75rem', color: '#e879a0', fontWeight: 700 }}>{progressDone}/{totalCities} cidades</span>
-            )}
-          </div>
-          {/* Progress bar */}
-          <div style={{ height: 6, background: 'rgba(255,255,255,.08)', borderRadius: 4, overflow: 'hidden', marginBottom: 10 }}>
-            <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#e879a0,#c2185b)', borderRadius: 4, transition: 'width .4s ease' }} />
-          </div>
-          <div style={{ fontSize: '.75rem', color: 'rgba(255,255,255,.4)' }}>
-            {params.allBrazil
-              ? (progressCity ? `✓ ${progressCity}` : 'Iniciando varredura…')
-              : `Pesquisando em ${params.city}…`}
-          </div>
-        </div>
-        {[1,2,3].map(i => (
-          <div key={i} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.07)', borderRadius: 16, padding: '18px 22px', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, opacity: 1 - i * 0.22 }}>
-            <div style={{ flex: 1 }}>
-              <div style={{ height: 14, width: '55%', background: 'rgba(255,255,255,.07)', borderRadius: 6, marginBottom: 10, animation: 'pulse 1.5s ease-in-out infinite' }} />
-              <div style={{ height: 11, width: '75%', background: 'rgba(255,255,255,.05)', borderRadius: 6, marginBottom: 10 }} />
-              <div style={{ display: 'flex', gap: 6 }}>
-                <div style={{ height: 20, width: 60, background: 'rgba(255,255,255,.05)', borderRadius: 6 }} />
-                <div style={{ height: 20, width: 50, background: 'rgba(255,255,255,.05)', borderRadius: 6 }} />
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <div style={{ height: 34, width: 90, background: 'rgba(255,255,255,.05)', borderRadius: 10 }} />
-              <div style={{ height: 34, width: 80, background: 'rgba(255,255,255,.05)', borderRadius: 10 }} />
-            </div>
-          </div>
-        ))}
-        <style>{`@keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }`}</style>
+      <div style={{ padding: '8px 0 20px' }}>
+        <RadarBusca
+          centro={area}
+          todoBrasil={params.allBrazil}
+          cidades={BRAZIL_CITIES}
+          feitas={progressDone}
+          etapa={aiFiltering ? 'filtrando' : (!params.allBrazil && !area) || (params.allBrazil && progressDone === 0) ? 'localizando' : 'varrendo'}
+          local={localNome}
+          segmento={segmentoNome}
+          servico={meta.name}
+        />
       </div>
     )
   }
 
   if (error) {
     return (
-      <div style={{ textAlign: 'center', padding: '60px 24px', background: 'rgba(251,146,60,.05)', border: '1px solid rgba(251,146,60,.15)', borderRadius: 16 }}>
-        <div style={{ fontSize: '2rem', marginBottom: 12 }}>⚠️</div>
-        <p style={{ color: '#fb923c', marginBottom: 20, fontWeight: 600 }}>{error}</p>
-        <button onClick={() => runSearch()} style={{ background: 'rgba(255,255,255,.08)', color: '#fff', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, padding: '12px 24px', fontSize: '.9rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Tentar novamente</button>
+      <div className="hp-sr-erro">
+        <div className="hp-sr-erro-ic">!</div>
+        <p>{error}</p>
+        <button onClick={() => runSearch()} className="hp-sr-btn-sec">Tentar novamente</button>
+        <style>{SR_CSS}</style>
       </div>
     )
   }
 
+  const semSite = results.filter(r => !r.website).length
+  const comZap = results.filter(r => r.phone).length
+  const quentes = results.filter(isHotLead).length
+  const FILTROS: { k: typeof vista; t: string; n: number }[] = [
+    { k: 'todos', t: 'Todos', n: results.length },
+    { k: 'semSite', t: 'Sem site', n: semSite },
+    { k: 'zap', t: 'Com telefone', n: comZap },
+    { k: 'quentes', t: 'Leads quentes', n: quentes },
+  ]
+  const visiveis = results
+    .map((place, i) => ({ place, i }))
+    .filter(({ place }) => vista === 'todos' || (vista === 'semSite' ? !place.website : vista === 'zap' ? !!place.phone : isHotLead(place)))
+    .sort((a, b) => ordem === 'nota' ? (b.place.rating - a.place.rating) || (b.place.reviews - a.place.reviews) : a.i - b.i)
+
   return (
     <div>
-      {/* Results header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', borderRadius: 8, padding: '6px 14px', fontSize: '.82rem', fontWeight: 800, letterSpacing: .5, minWidth: 80, textAlign: 'center' }}>
-            {displayCount} leads
-          </div>
-          <span style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.35)' }}>{meta.filterLabel}</span>
+      <div className="hp-sr-stats">
+        <div className="destaque"><b>{displayCount}</b><span>leads encontrados</span></div>
+        <div><b>{semSite}</b><span>sem site</span></div>
+        <div><b>{comZap}</b><span>com telefone</span></div>
+        <div><b>{quentes}</b><span>leads quentes</span></div>
+      </div>
+
+      <div className="hp-sr-barra">
+        <div className="hp-sr-filtros">
+          {FILTROS.map(f => (
+            <button key={f.k} onClick={() => setVista(f.k)} className={vista === f.k ? 'on' : ''}>{f.t}<em>{f.n}</em></button>
+          ))}
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => runSearch()} style={{ background: 'rgba(255,255,255,.05)', color: 'rgba(255,255,255,.6)', border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>↻ Atualizar</button>
+        <div className="hp-sr-acoes">
+          <select value={ordem} onChange={e => setOrdem(e.target.value as typeof ordem)} aria-label="Ordenar">
+            <option value="relevancia">Mais relevantes</option>
+            <option value="nota">Melhor avaliados</option>
+          </select>
+          <button onClick={() => runSearch()} className="hp-sr-btn-sec quadrado" title="Atualizar busca" aria-label="Atualizar busca"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" /></svg></button>
           {results.length > 0 && canExport && (
-            <button onClick={handleExport} style={{ background: exported ? 'rgba(74,222,128,.12)' : 'rgba(255,255,255,.05)', color: exported ? '#4ade80' : 'rgba(255,255,255,.6)', border: `1px solid ${exported ? 'rgba(74,222,128,.25)' : 'rgba(255,255,255,.1)'}`, borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              {exported ? '✓ Exportado' : '⬇ Excel'}
-            </button>
+            <button onClick={handleExport} className={'hp-sr-btn-sec' + (exported ? ' ok' : '')}>{exported ? 'Exportado ✓' : 'Excel'}</button>
           )}
           {results.length > 0 && !canExport && (
-            <Link href="/#precos" style={{ background: 'rgba(255,255,255,.04)', color: 'rgba(255,255,255,.3)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              🔒 Excel
-            </Link>
+            <Link href="/#precos" className="hp-sr-btn-sec travado">Excel · Agência</Link>
           )}
         </div>
       </div>
 
       {results.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 24px', background: 'rgba(255,255,255,.02)', border: '1px dashed rgba(255,255,255,.1)', borderRadius: 16, color: 'rgba(255,255,255,.4)' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🔍</div>
-          <p style={{ fontWeight: 600, marginBottom: 6 }}>Nenhum lead encontrado</p>
-          {/* Explicita que é o filtro do serviço, não falha do sistema: desde que a busca parou
-              de completar a lista com quem não bate no filtro, cair em zero ficou mais comum. */}
-          <p style={{ fontSize: '.82rem', maxWidth: 420, margin: '0 auto', lineHeight: 1.6 }}>
-            Nenhuma empresa dessa região bate com o filtro <strong style={{ color: 'rgba(255,255,255,.6)' }}>{meta.filterLabel.toLowerCase()}</strong>.
+        <div className="hp-sr-vazio">
+          <b>Nenhum lead encontrado</b>
+          <p>
+            Nenhuma empresa dessa região bate com o filtro <strong>{meta.filterLabel.toLowerCase()}</strong>.
             {' '}Tente outra cidade, outro segmento ou outro tipo de serviço.
           </p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {showingOutsideFilter && (
-            <div style={{ background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.25)', borderRadius: 12, padding: '12px 16px', marginBottom: 6, fontSize: '.82rem', color: 'rgba(255,255,255,.65)', lineHeight: 1.6 }}>
-              ⚠️ Nenhuma empresa dessa região bate com o filtro <strong style={{ color: '#fbbf24' }}>{meta.filterLabel.toLowerCase()}</strong>.
-              {' '}Mostrando os outros negócios da região — eles <strong>não</strong> têm o perfil ideal pro seu serviço, mas o contato está aqui caso queira abordar mesmo assim.
+            <div className="hp-sr-aviso">
+              Nenhuma empresa dessa região bate com o filtro <strong>{meta.filterLabel.toLowerCase()}</strong>.
+              {' '}Mostrando os outros negócios da região. Eles <strong>não</strong> têm o perfil ideal pro seu serviço, mas o contato está aqui caso queira abordar mesmo assim.
             </div>
           )}
-          {results.map((place, i) => {
-            const hot = isHotLead(place)
-            return (
-              <div key={i} className="lead-card" style={{
-                background: hot ? 'rgba(251,191,36,.04)' : 'rgba(255,255,255,.03)',
-                border: `1px solid ${hot ? 'rgba(251,191,36,.25)' : 'rgba(248,182,200,.1)'}`,
-                borderRadius: 16, padding: '16px 20px',
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap',
-                transition: 'border-color .2s, background .2s',
-                animation: `fadeUp .4s ease ${Math.min(i * 0.06, 0.4)}s both`,
-                position: 'relative',
-              }}>
-                {hot && (
-                  <div style={{ position: 'absolute', top: -10, right: 16, background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#000', borderRadius: 20, padding: '2px 10px', fontSize: '.65rem', fontWeight: 800, letterSpacing: .5 }}>
-                    🔥 LEAD QUENTE
-                  </div>
-                )}
-                {place.idealMatch && (
-                  <div style={{ position: 'absolute', top: -10, left: 16, background: 'linear-gradient(135deg,#a78bfa,#7c3aed)', color: '#fff', borderRadius: 20, padding: '2px 10px', fontSize: '.65rem', fontWeight: 800, letterSpacing: .5 }}>
-                    ✨ CLIENTE IDEAL
-                  </div>
-                )}
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, flex: 1, minWidth: 200 }}>
-                  <div style={{ width: 32, height: 32, borderRadius: 10, background: hot ? 'rgba(251,191,36,.15)' : 'rgba(232,121,160,.1)', border: `1px solid ${hot ? 'rgba(251,191,36,.3)' : 'rgba(232,121,160,.2)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.72rem', fontWeight: 800, color: hot ? '#fbbf24' : '#e879a0', flexShrink: 0 }}>
-                    {i + 1}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: '.95rem', marginBottom: 4 }}>{place.name}</div>
-                    {place.address && <div style={{ fontSize: '.75rem', color: 'rgba(255,255,255,.35)', marginBottom: 8 }}>{place.address}</div>}
-                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                      {place.rating > 0 && (
-                        <span style={{ fontSize: '.68rem', background: 'rgba(251,191,36,.1)', color: '#fbbf24', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>⭐ {place.rating} ({place.reviews})</span>
-                      )}
-                      {!place.website
-                        ? <span style={{ fontSize: '.68rem', background: 'rgba(232,121,160,.12)', color: '#e879a0', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>Sem site</span>
-                        : <span style={{ fontSize: '.68rem', background: 'rgba(74,222,128,.1)', color: '#4ade80', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>Tem site</span>
-                      }
-                      {place.isOpen === true && <span style={{ fontSize: '.68rem', background: 'rgba(74,222,128,.1)', color: '#4ade80', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>Aberto agora</span>}
-                      {place.phone && <span style={{ fontSize: '.68rem', background: 'rgba(255,255,255,.06)', color: 'rgba(255,255,255,.5)', borderRadius: 6, padding: '3px 8px' }}>{place.phone}</span>}
-                    </div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 7, flexShrink: 0, flexWrap: 'wrap' }}>
-                  {place.phone && (
-                    <a href={`https://wa.me/55${place.phone.replace(/\D/g,'')}?text=${generateWaMsg(place, params.service)}`} target="_blank" rel="noopener noreferrer"
-                      style={{ background: 'rgba(37,211,102,.12)', color: '#25d366', border: '1px solid rgba(37,211,102,.22)', borderRadius: 10, padding: '8px 16px', fontSize: '.78rem', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                      WhatsApp
-                    </a>
-                  )}
-                  <a href={`https://www.google.com/search?q=${encodeURIComponent(place.name + ' instagram')}`} target="_blank" rel="noopener noreferrer"
-                    style={{ background: 'rgba(225,48,108,.12)', color: '#e1306c', border: '1px solid rgba(225,48,108,.22)', borderRadius: 10, padding: '8px 16px', fontSize: '.78rem', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                    Instagram
-                  </a>
-                  {place.website && (
-                    <a href={place.website} target="_blank" rel="noopener noreferrer"
-                      style={{ background: 'rgba(255,255,255,.05)', color: 'rgba(255,255,255,.55)', border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, padding: '8px 14px', fontSize: '.78rem', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-                      Site ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-            )
-          })}
+          {visiveis.length === 0 && <div className="hp-sr-vazio pequeno"><p>Nenhum lead nesse filtro.</p></div>}
+          {visiveis.map(({ place, i }, n) => (
+            <LeadCard
+              key={i}
+              lead={place}
+              indice={i + 1}
+              quente={isHotLead(place)}
+              ideal={place.idealMatch}
+              waLink={place.phone ? `https://wa.me/55${place.phone.replace(/\D/g, '')}?text=${generateWaMsg(place, params.service)}` : undefined}
+              style={{ animationDelay: `${Math.min(n * 0.05, 0.4)}s` }}
+            />
+          ))}
         </div>
       )}
 
-      {/* Busca profunda: pede as páginas seguintes ao Google e usa todas as
-          palavras-chave do segmento. Cada clique é chamada paga, por isso é
-          botão e não comportamento automático. */}
       {searched && !loading && !error && results.length > 0 && !params.allBrazil && maxResults === null && !deepUsed && (
-        <div style={{ textAlign: 'center', marginTop: 28 }}>
-          <button
-            onClick={() => runSearch(true)}
-            style={{ background: 'rgba(255,255,255,.06)', color: '#fff', border: '1px solid rgba(248,182,200,.3)', borderRadius: 12, padding: '14px 28px', fontSize: '.92rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            Pesquisar mais nesta cidade
-          </button>
-          <div style={{ marginTop: 10, fontSize: '.78rem', color: 'rgba(255,255,255,.4)' }}>
-            Procura mais fundo na mesma região e traz empresas que não vieram na primeira busca
-          </div>
+        <div className="hp-sr-fundo">
+          <button onClick={() => runSearch(true)} className="hp-sr-btn-sec grande">Pesquisar mais nesta cidade</button>
+          <span>Procura mais fundo na mesma região e traz empresas que não vieram na primeira busca</span>
         </div>
       )}
 
       {searched && !loading && deepUsed && (
-        <div style={{ textAlign: 'center', marginTop: 28, fontSize: '.8rem', color: 'rgba(255,255,255,.4)' }}>
-          Essa é a lista completa que encontramos para esta cidade.
-        </div>
+        <div className="hp-sr-fundo"><span>Essa é a lista completa que encontramos para esta cidade.</span></div>
       )}
 
-      <style>{`
-        .lead-card:hover { border-color: rgba(248,182,200,.28) !important; background: rgba(255,255,255,.05) !important; }
-        @keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
-      `}</style>
+      <style>{SR_CSS + LEAD_CARD_CSS}</style>
     </div>
   )
 }
+
+const SR_CSS = `
+.hp-sr-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden}
+.hp-sr-resumo div{background:#15121e;padding:14px 16px;min-width:0}
+.hp-sr-resumo small{display:block;font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:5px}
+.hp-sr-resumo b{display:block;font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-sr-pronta{display:flex;flex-direction:column;gap:16px;animation:fadeUp .35s ease both}
+.hp-sr-pronta-acao{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px;border-radius:16px;background:linear-gradient(135deg,rgba(232,121,160,.1),rgba(255,255,255,.02));border:1px solid rgba(232,121,160,.22)}
+.hp-sr-pronta-acao p{font-size:.88rem;color:rgba(255,255,255,.6);max-width:420px;margin:0}
+.hp-sr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(232,121,160,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+.hp-sr-btn-sec{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
+.hp-sr-btn-sec:hover{border-color:rgba(232,121,160,.4);color:#fff}
+.hp-sr-btn-sec.quadrado{width:34px;padding:0;justify-content:center}
+.hp-sr-btn-sec.ok{color:#4ade80;border-color:rgba(74,222,128,.35)}
+.hp-sr-btn-sec.travado{color:rgba(255,255,255,.35)}
+.hp-sr-btn-sec.grande{height:46px;padding:0 24px;font-size:.88rem;border-color:rgba(232,121,160,.35)}
+.hp-sr-erro{text-align:center;padding:48px 24px;border-radius:18px;background:rgba(251,146,60,.05);border:1px solid rgba(251,146,60,.2)}
+.hp-sr-erro-ic{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;background:rgba(251,146,60,.15);color:#fb923c;display:flex;align-items:center;justify-content:center;font-weight:900}
+.hp-sr-erro p{color:#fdba74;font-weight:600;margin-bottom:18px}
+.hp-sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.hp-sr-stats div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.hp-sr-stats div.destaque{background:linear-gradient(135deg,rgba(232,121,160,.16),rgba(194,24,91,.06));border-color:rgba(232,121,160,.3)}
+.hp-sr-stats b{display:block;font-size:1.5rem;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.hp-sr-stats span{font-size:.72rem;color:rgba(255,255,255,.45)}
+.hp-sr-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.hp-sr-filtros{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+.hp-sr-filtros button{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:99px;background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.hp-sr-filtros button em{font-style:normal;font-size:.66rem;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.5)}
+.hp-sr-filtros button.on{background:#fff;color:#14111d;border-color:#fff}
+.hp-sr-filtros button.on em{background:#14111d;color:#fff}
+.hp-sr-acoes{display:flex;gap:5px;align-items:center;flex:none}
+.hp-sr-acoes select{height:34px;padding:0 10px;border-radius:10px;background:#15121e;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:600;font-family:inherit}
+.hp-sr-vazio{text-align:center;padding:48px 24px;border-radius:16px;border:1px dashed rgba(255,255,255,.12);color:rgba(255,255,255,.45)}
+.hp-sr-vazio.pequeno{padding:22px}
+.hp-sr-vazio b{display:block;color:#fff;margin-bottom:6px}
+.hp-sr-vazio p{font-size:.82rem;max-width:440px;margin:0 auto;line-height:1.6}
+.hp-sr-aviso{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:12px 16px;margin-bottom:6px;font-size:.82rem;color:rgba(255,255,255,.65);line-height:1.6}
+.hp-sr-aviso strong{color:#fbbf24}
+.hp-sr-fundo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px;text-align:center}
+.hp-sr-fundo span{font-size:.78rem;color:rgba(255,255,255,.4)}
+@media (max-width:720px){
+  .hp-sr-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hp-sr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hp-sr-barra{flex-direction:column;align-items:stretch}
+  .hp-sr-acoes{justify-content:flex-end}
+}
+`

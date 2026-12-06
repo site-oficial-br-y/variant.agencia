@@ -4,12 +4,11 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { SERVICE_META, SEGMENT_NAMES } from '@/lib/search'
 import { DemoResults } from '@/components/DemoResults'
+import { LeadCard, LEAD_CARD_CSS } from '@/components/LeadCard'
 
 interface Params { service: string; city: string; segment: string; allBrazil: boolean }
 interface Lead { name: string; address: string; cidade: string; rating: number; reviews: number; website: string; phone: string }
 interface Bloqueado { name: string; cidade: string; rating: number; reviews: number }
-
-const tag = (cor: string, fundo: string) => ({ fontSize: '.72rem', fontWeight: 700, color: cor, background: fundo, borderRadius: 6, padding: '3px 8px' })
 
 export function AmostraResults({ params, logado = true }: { params: Params; logado?: boolean }) {
   const router = useRouter()
@@ -45,14 +44,17 @@ export function AmostraResults({ params, logado = true }: { params: Params; loga
 
   if (estado === 'demo') return <DemoResults params={params} logado={logado} />
   if (estado === 'carregando') return (
-    <div style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(248,182,200,.12)', borderRadius: 20, padding: '48px 28px', textAlign: 'center' }}>
-      <div style={{ fontSize: '2.4rem', marginBottom: 10, animation: 'pageIn .6s ease infinite alternate' }}>🐽</div>
-      <div style={{ fontSize: '.9rem', color: 'rgba(255,255,255,.6)' }}>Separando sua amostra grátis…</div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 18, padding: '22px 22px' }}>
+      <div style={{ width: 22, height: 22, borderRadius: '50%', border: '2.5px solid #e879a0', borderRightColor: 'transparent', animation: 'hpGiraA .8s linear infinite', flex: 'none' }} />
+      <div>
+        <div style={{ fontSize: '.92rem', fontWeight: 700 }}>Separando sua amostra grátis</div>
+        <div style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.45)', marginTop: 2 }}>{segmento} em capitais do Brasil</div>
+      </div>
+      <style>{`@keyframes hpGiraA{to{transform:rotate(360deg)}}`}</style>
     </div>
   )
   if (estado === 'limite' || estado === 'erro') return (
     <div style={{ background: 'rgba(251,146,60,.08)', border: '1px solid rgba(251,146,60,.25)', borderRadius: 20, padding: '32px 24px', textAlign: 'center' }}>
-      <div style={{ fontSize: '2rem', marginBottom: 8 }}>{estado === 'limite' ? '🐽' : '⚠️'}</div>
       <p style={{ color: '#fdba74', fontWeight: 700, marginBottom: 4 }}>{estado === 'limite' ? 'Libere as buscas ao vivo' : msg}</p>
       {cta}
     </div>
@@ -61,48 +63,41 @@ export function AmostraResults({ params, logado = true }: { params: Params; loga
   const d = dados!
   return (
     <div>
-      <div style={{ background: 'rgba(232,121,160,.08)', border: '1px solid rgba(232,121,160,.3)', borderRadius: 16, padding: '16px 20px', marginBottom: 16, fontSize: '.9rem', lineHeight: 1.5 }}>
-        🐽 <b>Amostra grátis:</b> empresas que já foram farejadas recentemente no Honk Ponk, de várias capitais do Brasil. Assine pra buscar <b>ao vivo</b> na <b>sua cidade</b>.
+      <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', background: 'linear-gradient(135deg,rgba(232,121,160,.12),rgba(255,255,255,.02))', border: '1px solid rgba(232,121,160,.28)', borderRadius: 16, padding: '16px 18px', marginBottom: 14 }}>
+        <span style={{ fontSize: '.62rem', fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', background: '#e879a0', color: '#fff', borderRadius: 99, padding: '4px 9px', flex: 'none', marginTop: 1 }}>Amostra</span>
+        <div style={{ fontSize: '.86rem', lineHeight: 1.55, color: 'rgba(255,255,255,.75)' }}>
+          Empresas que já foram farejadas recentemente no Honk Ponk, em várias capitais. Assine pra buscar <b style={{ color: '#fff' }}>ao vivo</b> na <b style={{ color: '#fff' }}>sua cidade</b>.
+        </div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
-        <div style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', borderRadius: 8, padding: '6px 14px', fontSize: '.82rem', fontWeight: 800 }}>{d.total} {segmento.toLowerCase()} encontrados</div>
-        <span style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.35)' }}>{meta.name} · Brasil</span>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+        <b style={{ fontSize: '1.4rem', fontWeight: 900, letterSpacing: '-.03em' }}>{d.total}</b>
+        <span style={{ fontSize: '.85rem', color: 'rgba(255,255,255,.6)' }}>{segmento.toLowerCase()} encontrados</span>
+        <span style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.35)' }}>· {meta.name} · Brasil</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {d.leads.map(p => (
-          <div key={p.name + p.address} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(248,182,200,.12)', borderRadius: 16, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', animation: 'pageIn .35s ease both' }}>
-            <div style={{ flex: 1, minWidth: 200 }}>
-              <div style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 6 }}>{p.name}</div>
-              <div style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.4)', marginBottom: 8 }}>📍 {p.address || p.cidade}</div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {p.rating > 0 && <span style={tag('#fbbf24', 'rgba(251,191,36,.08)')}>⭐ {p.rating} ({p.reviews})</span>}
-                {!p.website && <span style={tag('#f8b6c8', 'rgba(232,121,160,.1)')}>Sem site</span>}
-                {p.phone && <span style={tag('rgba(255,255,255,.55)', 'rgba(255,255,255,.06)')}>{p.phone}</span>}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {p.phone && <a href={`https://wa.me/55${p.phone.replace(/\D/g, '')}?text=${encodeURIComponent(meta.waMsg(p.name))}`} target="_blank" rel="noopener noreferrer" style={{ background: 'linear-gradient(135deg,#25D366,#128C7E)', color: '#fff', borderRadius: 10, padding: '8px 16px', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none' }}>💬 WhatsApp</a>}
-              <a href={`https://www.google.com/search?q=${encodeURIComponent(p.name + ' instagram')}`} target="_blank" rel="noopener noreferrer" style={{ background: 'rgba(255,255,255,.08)', color: '#fff', borderRadius: 10, padding: '8px 16px', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none' }}>📷 Instagram</a>
-            </div>
-          </div>
+        {d.leads.map((p, i) => (
+          <LeadCard key={p.name + p.address} lead={p} local={p.cidade}
+            waLink={p.phone ? `https://wa.me/55${p.phone.replace(/\D/g, '')}?text=${encodeURIComponent(meta.waMsg(p.name))}` : undefined}
+            style={{ animationDelay: `${i * 0.05}s` }} />
         ))}
       </div>
       {d.bloqueados.length > 0 && (
         <div style={{ position: 'relative', marginTop: 8 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, filter: 'blur(5px)', opacity: .6, pointerEvents: 'none', userSelect: 'none' }} aria-hidden>
             {d.bloqueados.slice(0, 4).map((p, i) => (
-              <div key={i} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(248,182,200,.1)', borderRadius: 16, padding: '16px 20px' }}>
-                <div style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 6 }}>{p.name}</div>
-                <div style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.4)' }}>📍 {p.cidade} · (13) 9••••-••••</div>
+              <div key={i} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.07)', borderRadius: 16, padding: '16px 18px' }}>
+                <div style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 6 }}>{p.name}</div>
+                <div style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.4)' }}>{p.cidade} · (13) 9••••-••••</div>
               </div>
             ))}
           </div>
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ background: 'rgba(22,22,42,.9)', border: '1px solid rgba(232,121,160,.35)', borderRadius: 14, padding: '10px 18px', fontWeight: 700, fontSize: '.9rem' }}>🔒 +{d.total - d.leads.length} empresas</div>
+            <div style={{ background: '#17141f', border: '1px solid rgba(232,121,160,.35)', borderRadius: 12, padding: '10px 16px', fontWeight: 700, fontSize: '.86rem', boxShadow: '0 12px 30px rgba(0,0,0,.4)' }}>+{d.total - d.leads.length} empresas bloqueadas</div>
           </div>
         </div>
       )}
       {cta}
+      <style>{LEAD_CARD_CSS}</style>
     </div>
   )
 }
