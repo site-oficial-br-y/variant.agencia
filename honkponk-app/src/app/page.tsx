@@ -56,28 +56,54 @@ export default function HomePage() {
       <QuizOverlay open={quizOpen} onClose={() => setQuizOpen(false)} onSearch={handleSearch} />
 
       {/* Hero */}
-      <section className="hp-hero">
-        <div className="hp-hero-bg" aria-hidden><img src="/cidade.jpg" alt="" className="cidade-fundo" /><span /></div>
-        <div className="hp-wrap hp-hero-grid">
+      <section style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '100px 24px 60px', position: 'relative', overflow: 'hidden' }}>
+        {/* Cidade ao fundo. Os véus por cima existem para o texto continuar legível
+            sem apagar o skyline: um escurece de baixo para cima, outro puxa o lado
+            esquerdo, onde o texto deita. */}
+        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+          <img src="/cidade.jpg" alt="" aria-hidden className="cidade-fundo" />
+        </div>
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to top, #0f0f1a 0%, rgba(15,15,26,.72) 20%, rgba(15,15,26,.24) 52%, rgba(15,15,26,.55) 100%)' }} />
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to right, rgba(15,15,26,.9) 2%, rgba(15,15,26,.52) 34%, rgba(15,15,26,.08) 66%, transparent 100%)' }} />
+        <div className="hero-grid" style={{ opacity: .35 }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 60% at 60% 20%, rgba(232,121,160,.14) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 60, alignItems: 'center', position: 'relative', zIndex: 1 }}>
+          {/* Texto */}
           <div className="reveal">
-            <div className="hp-kicker"><span className="hp-dot" />Prospecção com dados reais</div>
-            <h1 className="hp-h1">Encontre clientes<br /><span className="hp-rosa">antes da concorrência.</span></h1>
-            <p className="hp-lead">Você escolhe o serviço e a cidade. O Honk Ponk fareja os negócios que precisam de você e entrega WhatsApp, Instagram e telefone, com a mensagem pronta.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              <button onClick={() => setQuizOpen(true)} className="btn-primary hp-cta">Buscar leads agora <span aria-hidden>→</span></button>
-              <a href="#como-funciona" className="btn-ghost hp-ghost">Como funciona</a>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(248,182,200,.1)', border: '1px solid rgba(248,182,200,.25)', borderRadius: 100, padding: '6px 14px', fontSize: '.78rem', fontWeight: 600, color: '#f8b6c8', marginBottom: 24 }}>
+              <span style={{ width: 6, height: 6, background: '#e879a0', borderRadius: '50%', display: 'inline-block', animation: 'blink 2s ease-in-out infinite' }} />
+              Prospecção inteligente com dados reais
             </div>
-            <div className="hp-stats">
-              {[['2.800+', 'usuários'], ['5.000+', 'buscas'], ['20 mil+', 'locais farejados']].map(([n, l]) => (
-                <div key={l}><b>{n}</b><span>{l}</span></div>
+            <h1 style={{ fontSize: 'clamp(2.2rem,5vw,3.6rem)', fontWeight: 900, lineHeight: 1.1, letterSpacing: -2, marginBottom: 20 }}>
+              Encontre clientes<br />
+              <span style={{ background: 'linear-gradient(135deg,#e879a0,#f8b6c8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>antes da concorrência.</span>
+            </h1>
+            <p style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,.55)', lineHeight: 1.7, marginBottom: 36, maxWidth: 480 }}>
+              Honk Ponk rastreia negócios por região e filtra leads que realmente precisam do seu serviço. Chega de prospectar empresas que já têm o que você vende.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+              <button onClick={() => setQuizOpen(true)} className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px 28px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.35)' }}>
+                🔍 Buscar leads agora
+              </button>
+              <a href="#como-funciona" className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, padding: '14px 28px', fontSize: '1rem', fontWeight: 600, textDecoration: 'none' }}>
+                Ver como funciona
+              </a>
+            </div>
+            <div style={{ display: 'flex', gap: 28, marginTop: 40 }}>
+              {[['+2.800', 'usuários ativos'], ['+5.000', 'buscas realizadas'], ['+20.000', 'locais prospectados']].map(([num, lbl]) => (
+                <div key={lbl}>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800 }}>{num}</div>
+                  <div style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.4)', marginTop: 2 }}>{lbl}</div>
+                </div>
               ))}
             </div>
           </div>
-          <div className="reveal hp-painel" aria-hidden>
-            <div className="hp-painel-top"><img src="/logo.png" alt="" width={26} height={26} /><b>Honk Ponk</b><span>/ radar de prospecção</span><i className="hp-live"><span className="hp-dot" />farejando</i></div>
+
+          <div className="reveal hp-radar-wrap" aria-hidden>
             <RadarHero />
           </div>
         </div>
+
       </section>
 
       {/* Search results */}
@@ -207,49 +233,31 @@ export default function HomePage() {
         .reveal.visible { opacity: 1; transform: translateY(0); }
 
         .hp-wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
-        .hp-hero{min-height:100vh;display:flex;align-items:center;padding:110px 24px 70px;position:relative;overflow:hidden}
-        .hp-hero-bg{position:absolute;inset:0;pointer-events:none}
-        .hp-hero-bg span{position:absolute;inset:0;background:linear-gradient(to top,#0f0f1a 2%,rgba(15,15,26,.8) 30%,rgba(15,15,26,.55) 70%,rgba(15,15,26,.8)),radial-gradient(ellipse 60% 50% at 75% 40%,rgba(232,121,160,.16),transparent 70%)}
-        .hp-hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:48px;align-items:center;width:100%}
-        .hp-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f8b6c8;margin-bottom:22px}
         .hp-dot{width:7px;height:7px;border-radius:50%;background:#e879a0;display:inline-block;box-shadow:0 0 0 4px rgba(232,121,160,.18);animation:blink 2s ease-in-out infinite}
-        .hp-h1{font-size:clamp(2.4rem,4.2vw,3.5rem);font-weight:900;line-height:1.02;letter-spacing:-.045em;margin-bottom:22px}
         .hp-rosa{background:linear-gradient(135deg,#f8b6c8,#e879a0 45%,#c2185b);-webkit-background-clip:text;background-clip:text;color:transparent}
-        .hp-lead{font-size:1.08rem;color:rgba(255,255,255,.62);line-height:1.7;max-width:520px;margin-bottom:32px}
         .hp-cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:14px;padding:16px 28px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(232,121,160,.35),inset 0 1px 0 rgba(255,255,255,.25)}
-        .hp-ghost{display:inline-flex;align-items:center;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px 26px;font-size:1rem;font-weight:700;text-decoration:none}
-        .hp-stats{display:flex;gap:34px;margin-top:44px;padding-top:26px;border-top:1px solid rgba(255,255,255,.08)}
-        .hp-stats b{display:block;font-size:1.7rem;font-weight:900;letter-spacing:-.03em}
-        .hp-stats span{font-size:.78rem;color:rgba(255,255,255,.45)}
-        .hp-painel{background:linear-gradient(180deg,rgba(28,22,40,.92),rgba(17,14,26,.96));border:1px solid rgba(232,121,160,.25);border-radius:24px;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset}
-        .hp-painel-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);font-size:.82rem}
-        .hp-painel-top span{color:rgba(255,255,255,.35)}
-        .hp-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-style:normal;font-size:.7rem;font-weight:700;color:#4ade80}
-        .hp-live .hp-dot{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
-        .hp-painel-body{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr)}
-        .hp-step b{animation:pageIn .4s ease both}
-        .hp-steps{padding:16px;display:flex;flex-direction:column;gap:10px;border-right:1px solid rgba(255,255,255,.06)}
-        .hp-step{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
-        .hp-step em{font-style:normal;font-size:.7rem;font-weight:900;color:#e879a0;letter-spacing:.06em}
-        .hp-step small{display:block;font-size:.62rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em}
-        .hp-step b{font-size:.82rem}
-        .hp-step-cta{margin-top:auto;text-align:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#e879a0,#c2185b);font-weight:800;font-size:.82rem}
-        .hp-mapa{position:relative;min-height:440px;background:#100e19;overflow:hidden}
-        .hp-mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity .35s,filter .35s}
-        .hp-mapa-gl.on{opacity:1}
-        .hp-mapa-gl.on.veu{opacity:.12;filter:blur(8px)}
-        .hp-mapa-vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(16,14,25,.85)),linear-gradient(to top,rgba(16,14,25,.7),transparent 30%)}
-        .hp-mapa .maplibregl-ctrl-attrib{background:rgba(16,14,25,.6)!important;font-size:9px}
-        .hp-mapa .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.4)!important}
-        .hp-mapa .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.4}
-        .hp-lead-card{position:absolute;left:14px;right:14px;bottom:30px;z-index:2;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,16,30,.92);border:1px solid rgba(232,121,160,.3);font-size:.78rem;}
-        .hp-lead-card.on{opacity:1;transform:none}
-        .hp-lead-card small{display:block;color:#fb923c;font-size:.66rem;font-weight:700}
-        .hp-lead-card i{margin-left:auto;font-style:normal;font-size:.68rem;font-weight:800;background:#25d366;border-radius:99px;padding:6px 10px}
-        .hp-ic{width:34px;height:34px;border-radius:10px;background:rgba(232,121,160,.15);display:flex;align-items:center;justify-content:center}
-        .hp-count{position:absolute;top:14px;right:14px;z-index:2;transition:border-color .4s;padding:8px 12px;border-radius:12px;background:rgba(20,16,30,.9);border:1px solid rgba(255,255,255,.08);text-align:right}
-        .hp-count b{display:block;font-size:1.3rem;font-weight:900;color:#e879a0;line-height:1}
-        .hp-count span{font-size:.62rem;color:rgba(255,255,255,.5)}
+        .hp-radar-wrap{position:relative}
+        .hp-radar{position:relative;height:470px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(232,121,160,.14),transparent 70%),#14111f;border:1px solid rgba(248,182,200,.18);box-shadow:0 40px 100px rgba(0,0,0,.55)}
+        .hp-radar-map{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
+        .hp-radar.pronto .hp-radar-map.frente{opacity:1;z-index:1;transform:none}
+        .hp-radar-map.sai-a{transform:scale(1.6)}
+        .hp-radar-map.sai-b{transform:scale(1.06)}
+        .hp-radar-vinheta{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 60%,rgba(20,17,31,.75)),linear-gradient(to bottom,rgba(20,17,31,.55),transparent 22%)}
+        .hp-radar-chip{position:absolute;top:16px;left:16px;z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:rgba(20,17,31,.82);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;backdrop-filter:blur(6px)}
+        .hp-radar-cred{position:absolute;right:12px;bottom:8px;z-index:3;font-size:.6rem;color:rgba(255,255,255,.3)}
+        .hp-pino{width:30px;height:40px}
+        .hp-pino-svg{animation:hpCai .55s cubic-bezier(.25,1.5,.45,1) var(--d) both;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+        .hp-pino-svg svg{display:block}
+        .hp-pino-sombra{position:absolute;left:50%;bottom:-4px;width:16px;height:6px;margin-left:-8px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(2px);animation:hpSombra .55s ease var(--d) both}
+        .hp-pino-on .hp-pino-svg svg{transform:scale(1.25);transform-origin:50% 100%}
+        @keyframes hpCai{from{transform:translateY(-60px);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+        @keyframes hpSombra{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+        .hp-balao{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(20,17,31,.94);border:1px solid rgba(232,121,160,.35);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:hpBalao .45s cubic-bezier(.2,1.3,.4,1) .45s both}
+        .hp-balao:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:rgba(20,17,31,.94);border-right:1px solid rgba(232,121,160,.35);border-bottom:1px solid rgba(232,121,160,.35);transform:rotate(45deg)}
+        .hp-balao b{font-size:.8rem;color:#fff}
+        .hp-balao span{grid-column:1;font-size:.66rem;color:#fbbf24;font-weight:600}
+        .hp-balao i{grid-column:2;grid-row:1/3;font-style:normal;font-size:.68rem;font-weight:800;color:#fff;background:#25d366;border-radius:99px;padding:6px 10px}
+        @keyframes hpBalao{from{opacity:0;transform:translate(-50%,8px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
         .hp-sec{padding:110px 24px;background:#0f0f1a;position:relative}
         .hp-sec-alt{background:linear-gradient(180deg,#0f0f1a,#14111f 40%,#0f0f1a)}
         .hp-sec-head{margin-bottom:56px;max-width:720px}
@@ -284,15 +292,11 @@ export default function HomePage() {
         .hp-com small{font-size:.72rem;color:#fbbf24}
         .hp-final{padding:110px 24px;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgba(232,121,160,.18),transparent 70%),#0f0f1a}
         @media (max-width:900px){
-          .hp-hero-grid{grid-template-columns:minmax(0,1fr)}
+          .hp-radar{height:380px}
           .hp-linha,.hp-depo{grid-template-columns:minmax(0,1fr)}
           .hp-passo{padding:30px 0 10px}
           .hp-bento{grid-template-columns:minmax(0,1fr)}
           .hp-b1,.hp-b2,.hp-b3,.hp-b4,.hp-b5{grid-column:auto;grid-row:auto}
-          .hp-painel-body{grid-template-columns:minmax(0,1fr)}
-          .hp-steps{border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
-          .hp-mapa{min-height:360px;order:-1}
-          .hp-stats{gap:22px}
         }
       `}</style>
 

@@ -540,7 +540,7 @@ index 8e88e08..dd5ce20 100644
      "react": "^18",
      "react-dom": "^18",
 diff --git a/honkponk-app/src/app/page.tsx b/honkponk-app/src/app/page.tsx
-index a92105f..f18bf03 100644
+index a92105f..ef9c10d 100644
 --- a/honkponk-app/src/app/page.tsx
 +++ b/honkponk-app/src/app/page.tsx
 @@ -10,6 +10,7 @@ import { SearchResults } from '@/components/SearchResults'
@@ -551,65 +551,10 @@ index a92105f..f18bf03 100644
  
  interface QuizData { service: string; city: string; segment: string; allBrazil: boolean }
  
-@@ -55,107 +56,28 @@ export default function HomePage() {
-       <QuizOverlay open={quizOpen} onClose={() => setQuizOpen(false)} onSearch={handleSearch} />
- 
-       {/* Hero */}
--      <section style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '100px 24px 60px', position: 'relative', overflow: 'hidden' }}>
--        {/* Cidade ao fundo. Os véus por cima existem para o texto continuar legível
--            sem apagar o skyline: um escurece de baixo para cima, outro puxa o lado
--            esquerdo, onde o texto deita. */}
--        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
--          <img src="/cidade.jpg" alt="" aria-hidden className="cidade-fundo" />
--        </div>
--        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to top, #0f0f1a 0%, rgba(15,15,26,.72) 20%, rgba(15,15,26,.24) 52%, rgba(15,15,26,.55) 100%)' }} />
--        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to right, rgba(15,15,26,.9) 2%, rgba(15,15,26,.52) 34%, rgba(15,15,26,.08) 66%, transparent 100%)' }} />
--        <div className="hero-grid" style={{ opacity: .35 }} />
--        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 60% at 60% 20%, rgba(232,121,160,.14) 0%, transparent 70%)', pointerEvents: 'none' }} />
--        <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 60, alignItems: 'center', position: 'relative', zIndex: 1 }}>
--          {/* Texto */}
-+      <section className="hp-hero">
-+        <div className="hp-hero-bg" aria-hidden><img src="/cidade.jpg" alt="" className="cidade-fundo" /><span /></div>
-+        <div className="hp-wrap hp-hero-grid">
-           <div className="reveal">
--            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(248,182,200,.1)', border: '1px solid rgba(248,182,200,.25)', borderRadius: 100, padding: '6px 14px', fontSize: '.78rem', fontWeight: 600, color: '#f8b6c8', marginBottom: 24 }}>
--              <span style={{ width: 6, height: 6, background: '#e879a0', borderRadius: '50%', display: 'inline-block', animation: 'blink 2s ease-in-out infinite' }} />
--              Prospecção inteligente com dados reais
--            </div>
--            <h1 style={{ fontSize: 'clamp(2.2rem,5vw,3.6rem)', fontWeight: 900, lineHeight: 1.1, letterSpacing: -2, marginBottom: 20 }}>
--              Encontre clientes<br />
--              <span style={{ background: 'linear-gradient(135deg,#e879a0,#f8b6c8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>antes da concorrência.</span>
--            </h1>
--            <p style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,.55)', lineHeight: 1.7, marginBottom: 36, maxWidth: 480 }}>
--              Honk Ponk rastreia negócios por região e filtra leads que realmente precisam do seu serviço. Chega de prospectar empresas que já têm o que você vende.
--            </p>
--            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
--              <button onClick={() => setQuizOpen(true)} className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px 28px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.35)' }}>
--                🔍 Buscar leads agora
--              </button>
--              <a href="#como-funciona" className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, padding: '14px 28px', fontSize: '1rem', fontWeight: 600, textDecoration: 'none' }}>
--                Ver como funciona
--              </a>
-+            <div className="hp-kicker"><span className="hp-dot" />Prospecção com dados reais</div>
-+            <h1 className="hp-h1">Encontre clientes<br /><span className="hp-rosa">antes da concorrência.</span></h1>
-+            <p className="hp-lead">Você escolhe o serviço e a cidade. O Honk Ponk fareja os negócios que precisam de você e entrega WhatsApp, Instagram e telefone, com a mensagem pronta.</p>
-+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-+              <button onClick={() => setQuizOpen(true)} className="btn-primary hp-cta">Buscar leads agora <span aria-hidden>→</span></button>
-+              <a href="#como-funciona" className="btn-ghost hp-ghost">Como funciona</a>
-             </div>
--            <div style={{ display: 'flex', gap: 28, marginTop: 40 }}>
--              {[['+2.800', 'usuários ativos'], ['+5.000', 'buscas realizadas'], ['+20.000', 'locais prospectados']].map(([num, lbl]) => (
--                <div key={lbl}>
--                  <div style={{ fontSize: '1.6rem', fontWeight: 800 }}>{num}</div>
--                  <div style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.4)', marginTop: 2 }}>{lbl}</div>
--                </div>
-+            <div className="hp-stats">
-+              {[['2.800+', 'usuários'], ['5.000+', 'buscas'], ['20 mil+', 'locais farejados']].map(([n, l]) => (
-+                <div key={l}><b>{n}</b><span>{l}</span></div>
-               ))}
+@@ -98,61 +99,8 @@ export default function HomePage() {
              </div>
            </div>
--
+ 
 -          {/* Monitor flutuante */}
 -          <div className="animate-float reveal" style={{ position: 'relative' }}>
 -            <div style={{ position: 'absolute', top: -18, right: 20, animation: 'float 4.5s 1s ease-in-out infinite', background: 'rgba(22,22,42,.95)', border: '1px solid rgba(248,182,200,.2)', borderRadius: 12, padding: '10px 14px', boxShadow: '0 20px 50px rgba(0,0,0,.5)', fontSize: '.72rem', whiteSpace: 'nowrap', zIndex: 10 }}>
@@ -665,16 +610,12 @@ index a92105f..f18bf03 100644
 -                </div>
 -              </div>
 -            </div>
-+          <div className="reveal hp-painel" aria-hidden>
-+            <div className="hp-painel-top"><img src="/logo.png" alt="" width={26} height={26} /><b>Honk Ponk</b><span>/ radar de prospecção</span><i className="hp-live"><span className="hp-dot" />farejando</i></div>
++          <div className="reveal hp-radar-wrap" aria-hidden>
 +            <RadarHero />
            </div>
          </div>
--
-       </section>
  
-       {/* Search results */}
-@@ -176,93 +98,63 @@ export default function HomePage() {
+@@ -176,93 +124,63 @@ export default function HomePage() {
        )}
  
        {/* Como funciona */}
@@ -811,7 +752,7 @@ index a92105f..f18bf03 100644
                </div>
              ))}
            </div>
-@@ -271,6 +163,16 @@ export default function HomePage() {
+@@ -271,6 +189,16 @@ export default function HomePage() {
  
        <PricingSection onGetStarted={() => setQuizOpen(true)} />
  
@@ -828,55 +769,37 @@ index a92105f..f18bf03 100644
        {/* Newsletter */}
        <section style={{ padding: '80px 24px', background: '#0f0f1a' }}>
          <div className="reveal" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
-@@ -303,6 +205,95 @@ export default function HomePage() {
+@@ -303,6 +231,73 @@ export default function HomePage() {
          @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
          .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
          .reveal.visible { opacity: 1; transform: translateY(0); }
 +
 +        .hp-wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
-+        .hp-hero{min-height:100vh;display:flex;align-items:center;padding:110px 24px 70px;position:relative;overflow:hidden}
-+        .hp-hero-bg{position:absolute;inset:0;pointer-events:none}
-+        .hp-hero-bg span{position:absolute;inset:0;background:linear-gradient(to top,#0f0f1a 2%,rgba(15,15,26,.8) 30%,rgba(15,15,26,.55) 70%,rgba(15,15,26,.8)),radial-gradient(ellipse 60% 50% at 75% 40%,rgba(232,121,160,.16),transparent 70%)}
-+        .hp-hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:48px;align-items:center;width:100%}
-+        .hp-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f8b6c8;margin-bottom:22px}
 +        .hp-dot{width:7px;height:7px;border-radius:50%;background:#e879a0;display:inline-block;box-shadow:0 0 0 4px rgba(232,121,160,.18);animation:blink 2s ease-in-out infinite}
-+        .hp-h1{font-size:clamp(2.4rem,4.2vw,3.5rem);font-weight:900;line-height:1.02;letter-spacing:-.045em;margin-bottom:22px}
 +        .hp-rosa{background:linear-gradient(135deg,#f8b6c8,#e879a0 45%,#c2185b);-webkit-background-clip:text;background-clip:text;color:transparent}
-+        .hp-lead{font-size:1.08rem;color:rgba(255,255,255,.62);line-height:1.7;max-width:520px;margin-bottom:32px}
 +        .hp-cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:14px;padding:16px 28px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(232,121,160,.35),inset 0 1px 0 rgba(255,255,255,.25)}
-+        .hp-ghost{display:inline-flex;align-items:center;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px 26px;font-size:1rem;font-weight:700;text-decoration:none}
-+        .hp-stats{display:flex;gap:34px;margin-top:44px;padding-top:26px;border-top:1px solid rgba(255,255,255,.08)}
-+        .hp-stats b{display:block;font-size:1.7rem;font-weight:900;letter-spacing:-.03em}
-+        .hp-stats span{font-size:.78rem;color:rgba(255,255,255,.45)}
-+        .hp-painel{background:linear-gradient(180deg,rgba(28,22,40,.92),rgba(17,14,26,.96));border:1px solid rgba(232,121,160,.25);border-radius:24px;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset}
-+        .hp-painel-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);font-size:.82rem}
-+        .hp-painel-top span{color:rgba(255,255,255,.35)}
-+        .hp-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-style:normal;font-size:.7rem;font-weight:700;color:#4ade80}
-+        .hp-live .hp-dot{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
-+        .hp-painel-body{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr)}
-+        .hp-step b{animation:pageIn .4s ease both}
-+        .hp-steps{padding:16px;display:flex;flex-direction:column;gap:10px;border-right:1px solid rgba(255,255,255,.06)}
-+        .hp-step{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
-+        .hp-step em{font-style:normal;font-size:.7rem;font-weight:900;color:#e879a0;letter-spacing:.06em}
-+        .hp-step small{display:block;font-size:.62rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em}
-+        .hp-step b{font-size:.82rem}
-+        .hp-step-cta{margin-top:auto;text-align:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#e879a0,#c2185b);font-weight:800;font-size:.82rem}
-+        .hp-mapa{position:relative;min-height:440px;background:#100e19;overflow:hidden}
-+        .hp-mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity .35s,filter .35s}
-+        .hp-mapa-gl.on{opacity:1}
-+        .hp-mapa-gl.on.veu{opacity:.12;filter:blur(8px)}
-+        .hp-mapa-vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(16,14,25,.85)),linear-gradient(to top,rgba(16,14,25,.7),transparent 30%)}
-+        .hp-mapa .maplibregl-ctrl-attrib{background:rgba(16,14,25,.6)!important;font-size:9px}
-+        .hp-mapa .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.4)!important}
-+        .hp-mapa .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.4}
-+        .hp-lead-card{position:absolute;left:14px;right:14px;bottom:30px;z-index:2;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,16,30,.92);border:1px solid rgba(232,121,160,.3);font-size:.78rem;}
-+        .hp-lead-card.on{opacity:1;transform:none}
-+        .hp-lead-card small{display:block;color:#fb923c;font-size:.66rem;font-weight:700}
-+        .hp-lead-card i{margin-left:auto;font-style:normal;font-size:.68rem;font-weight:800;background:#25d366;border-radius:99px;padding:6px 10px}
-+        .hp-ic{width:34px;height:34px;border-radius:10px;background:rgba(232,121,160,.15);display:flex;align-items:center;justify-content:center}
-+        .hp-count{position:absolute;top:14px;right:14px;z-index:2;transition:border-color .4s;padding:8px 12px;border-radius:12px;background:rgba(20,16,30,.9);border:1px solid rgba(255,255,255,.08);text-align:right}
-+        .hp-count b{display:block;font-size:1.3rem;font-weight:900;color:#e879a0;line-height:1}
-+        .hp-count span{font-size:.62rem;color:rgba(255,255,255,.5)}
++        .hp-radar-wrap{position:relative}
++        .hp-radar{position:relative;height:470px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(232,121,160,.14),transparent 70%),#14111f;border:1px solid rgba(248,182,200,.18);box-shadow:0 40px 100px rgba(0,0,0,.55)}
++        .hp-radar-map{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
++        .hp-radar.pronto .hp-radar-map.frente{opacity:1;z-index:1;transform:none}
++        .hp-radar-map.sai-a{transform:scale(1.6)}
++        .hp-radar-map.sai-b{transform:scale(1.06)}
++        .hp-radar-vinheta{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 60%,rgba(20,17,31,.75)),linear-gradient(to bottom,rgba(20,17,31,.55),transparent 22%)}
++        .hp-radar-chip{position:absolute;top:16px;left:16px;z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:rgba(20,17,31,.82);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;backdrop-filter:blur(6px)}
++        .hp-radar-cred{position:absolute;right:12px;bottom:8px;z-index:3;font-size:.6rem;color:rgba(255,255,255,.3)}
++        .hp-pino{width:30px;height:40px}
++        .hp-pino-svg{animation:hpCai .55s cubic-bezier(.25,1.5,.45,1) var(--d) both;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
++        .hp-pino-svg svg{display:block}
++        .hp-pino-sombra{position:absolute;left:50%;bottom:-4px;width:16px;height:6px;margin-left:-8px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(2px);animation:hpSombra .55s ease var(--d) both}
++        .hp-pino-on .hp-pino-svg svg{transform:scale(1.25);transform-origin:50% 100%}
++        @keyframes hpCai{from{transform:translateY(-60px);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
++        @keyframes hpSombra{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
++        .hp-balao{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(20,17,31,.94);border:1px solid rgba(232,121,160,.35);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:hpBalao .45s cubic-bezier(.2,1.3,.4,1) .45s both}
++        .hp-balao:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:rgba(20,17,31,.94);border-right:1px solid rgba(232,121,160,.35);border-bottom:1px solid rgba(232,121,160,.35);transform:rotate(45deg)}
++        .hp-balao b{font-size:.8rem;color:#fff}
++        .hp-balao span{grid-column:1;font-size:.66rem;color:#fbbf24;font-weight:600}
++        .hp-balao i{grid-column:2;grid-row:1/3;font-style:normal;font-size:.68rem;font-weight:800;color:#fff;background:#25d366;border-radius:99px;padding:6px 10px}
++        @keyframes hpBalao{from{opacity:0;transform:translate(-50%,8px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
 +        .hp-sec{padding:110px 24px;background:#0f0f1a;position:relative}
 +        .hp-sec-alt{background:linear-gradient(180deg,#0f0f1a,#14111f 40%,#0f0f1a)}
 +        .hp-sec-head{margin-bottom:56px;max-width:720px}
@@ -911,230 +834,176 @@ index a92105f..f18bf03 100644
 +        .hp-com small{font-size:.72rem;color:#fbbf24}
 +        .hp-final{padding:110px 24px;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgba(232,121,160,.18),transparent 70%),#0f0f1a}
 +        @media (max-width:900px){
-+          .hp-hero-grid{grid-template-columns:minmax(0,1fr)}
++          .hp-radar{height:380px}
 +          .hp-linha,.hp-depo{grid-template-columns:minmax(0,1fr)}
 +          .hp-passo{padding:30px 0 10px}
 +          .hp-bento{grid-template-columns:minmax(0,1fr)}
 +          .hp-b1,.hp-b2,.hp-b3,.hp-b4,.hp-b5{grid-column:auto;grid-row:auto}
-+          .hp-painel-body{grid-template-columns:minmax(0,1fr)}
-+          .hp-steps{border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
-+          .hp-mapa{min-height:360px;order:-1}
-+          .hp-stats{gap:22px}
 +        }
        `}</style>
  
      </>
 diff --git a/honkponk-app/src/components/RadarHero.tsx b/honkponk-app/src/components/RadarHero.tsx
 new file mode 100644
-index 0000000..5f64940
+index 0000000..588032b
 --- /dev/null
 +++ b/honkponk-app/src/components/RadarHero.tsx
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,158 @@
 +'use client'
 +import { useEffect, useRef, useState } from 'react'
 +import 'maplibre-gl/dist/maplibre-gl.css'
 +
 +const CIDADES = [
-+  { nome: 'São Paulo, SP', c: [-46.6565, -23.5614], n: 214, lead: ['💈', 'Barbearia Navalha', 4.9] },
-+  { nome: 'Rio de Janeiro, RJ', c: [-43.1808, -22.9083], n: 187, lead: ['🦷', 'Clínica Sorriso Leme', 4.8] },
-+  { nome: 'Belo Horizonte, MG', c: [-43.9378, -19.9227], n: 96, lead: ['🍰', 'Doce Ateliê da Ju', 4.9] },
-+  { nome: 'Porto Alegre, RS', c: [-51.2287, -30.0318], n: 71, lead: ['🚗', 'Auto Center Gaúcho', 4.7] },
-+  { nome: 'Salvador, BA', c: [-38.5108, -12.9714], n: 88, lead: ['💅', 'Studio Nail Bahia', 4.9] },
-+  { nome: 'Fortaleza, CE', c: [-38.5267, -3.7319], n: 64, lead: ['🥩', 'Churrascaria Fogo Bom', 4.6] },
-+  { nome: 'Recife, PE', c: [-34.8813, -8.0576], n: 59, lead: ['🏋️', 'Academia Ponto Fit', 4.8] },
-+  { nome: 'Brasília, DF', c: [-47.8828, -15.7939], n: 73, lead: ['🐶', 'Pet Shop Amigão', 4.9] },
-+  { nome: 'Belém, PA', c: [-48.4902, -1.4558], n: 42, lead: ['🍕', 'Pizzaria Forno Velho', 4.7] },
-+  { nome: 'Manaus, AM', c: [-60.0217, -3.119], n: 47, lead: ['✂️', 'Salão Bela Flor', 4.8] },
++  { nome: 'São Paulo, SP', c: [-46.6565, -23.5614], lead: ['Barbearia Navalha', 4.9, 312] },
++  { nome: 'Rio de Janeiro, RJ', c: [-43.1808, -22.9083], lead: ['Clínica Sorriso Leme', 4.8, 187] },
++  { nome: 'Belo Horizonte, MG', c: [-43.9378, -19.9227], lead: ['Doce Ateliê da Ju', 4.9, 96] },
++  { nome: 'Porto Alegre, RS', c: [-51.2287, -30.0318], lead: ['Auto Center Gaúcho', 4.7, 141] },
++  { nome: 'Salvador, BA', c: [-38.5108, -12.9714], lead: ['Studio Nail Bahia', 4.9, 88] },
++  { nome: 'Fortaleza, CE', c: [-38.5267, -3.7319], lead: ['Churrascaria Fogo Bom', 4.6, 402] },
++  { nome: 'Recife, PE', c: [-34.8813, -8.0576], lead: ['Academia Ponto Fit', 4.8, 230] },
++  { nome: 'Brasília, DF', c: [-47.8828, -15.7939], lead: ['Pet Shop Amigão', 4.9, 158] },
++  { nome: 'Belém, PA', c: [-48.4902, -1.4558], lead: ['Pizzaria Forno Velho', 4.7, 119] },
++  { nome: 'Manaus, AM', c: [-60.0217, -3.119], lead: ['Salão Bela Flor', 4.8, 74] },
 +] as const
++type Cidade = typeof CIDADES[number]
++const LL = (c: readonly number[]) => [c[0], c[1]] as [number, number]
 +
-+const OFFSETS = [[-.0019, .0004], [.0016, .0012], [.0007, -.0011], [-.0012, -.0007], [.0024, -.0002], [-.0004, .0017], [.0019, .0021], [-.0023, .0013]]
-+const BRASIL = { center: [-50.5, -14.5] as [number, number], zoom: 2.55, pitch: 0, bearing: 0 }
-+const VAZIO = { type: 'FeatureCollection', features: [] as any[] }
++const OFFSETS = [[0, 0], [.0016, .0012], [.0009, -.0011], [-.0014, -.0008], [.0024, -.0001], [-.0006, .0016], [-.0022, .0009]]
++const BRASIL = { center: [-50.5, -14.5] as [number, number], zoom: 2.6, pitch: 0, bearing: 0 }
++const PINO = '<svg viewBox="0 0 30 40" width="30" height="40"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08fb3"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M15 39C15 39 2 24.5 2 14.5a13 13 0 0 1 26 0C28 24.5 15 39 15 39z" fill="url(#g)" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>'
 +
-+function circulo(lng: number, lat: number, metros: number, props: any) {
-+  const pts: number[][] = []
-+  const dLat = metros / 111320
-+  const dLng = metros / (111320 * Math.cos(lat * Math.PI / 180))
-+  for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI * 2; pts.push([lng + Math.cos(a) * dLng, lat + Math.sin(a) * dLat]) }
-+  return { type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [pts] } }
++function estilo(map: any) {
++  const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
++  const some = (id: string) => { try { map.setLayoutProperty(id, 'visibility', 'none') } catch {} }
++  pinta('background', 'background-color', '#14111f')
++  pinta('water', 'fill-color', '#0e1830')
++  pinta('landuse_residential', 'fill-color', '#1a1625')
++  pinta('landuse_park', 'fill-color', '#16201f')
++  pinta('landcover_wood', 'fill-color', '#151d1c')
++  ;['highway_minor', 'highway_path'].forEach(id => pinta(id, 'line-color', '#352a42'))
++  ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => pinta(id, 'line-color', '#6e3558'))
++  ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => pinta(id, 'line-color', '#b0275f'))
++  ;['boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(id => pinta(id, 'line-color', 'rgba(232,121,160,.35)'))
++  ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state'].forEach(some)
++  ;['place_city', 'place_city_large', 'place_town'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.6)'); pinta(id, 'text-halo-color', '#14111f') })
++  some('building')
++  try {
++    map.addLayer({
++      id: 'predios-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
++      paint: {
++        'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#221c2e', 30, '#2c2238', 80, '#3e2844', 160, '#5a2c52'],
++        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
++        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
++        'fill-extrusion-opacity': .9,
++        'fill-extrusion-vertical-gradient': true,
++      },
++    })
++  } catch {}
++  map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: CIDADES.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.c } })) } })
++  map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 13, 'circle-color': '#e879a0', 'circle-opacity': .2, 'circle-blur': .7 } })
++  map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 4.5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
 +}
 +
 +export function RadarHero() {
-+  const box = useRef<HTMLDivElement>(null)
-+  const [idx, setIdx] = useState(0)
-+  const [fase, setFase] = useState<'brasil' | 'cidade'>('brasil')
++  const boxA = useRef<HTMLDivElement>(null)
++  const boxB = useRef<HTMLDivElement>(null)
++  const [frente, setFrente] = useState<'A' | 'B'>('A')
 +  const [pronto, setPronto] = useState(false)
-+  const [veu, setVeu] = useState(false)
++  const [cidade, setCidade] = useState<string>('Brasil')
++  const [buscando, setBuscando] = useState(false)
 +
 +  useEffect(() => {
 +    let vivo = true
-+    let map: any
-+    let raf = 0
++    const maps: any[] = []
++    let marcadores: any[] = []
 +
 +    const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
-+    const ocioso = (max = 6000) => new Promise<void>(r => {
-+      if (!map || (map.loaded() && map.areTilesLoaded())) return r()
-+      const t = setTimeout(r, max)
-+      map.once('idle', () => { clearTimeout(t); r() })
-+    })
-+    const movimento = (fn: () => void) => new Promise<void>(r => { map.once('moveend', () => r()); fn() })
++    const carregado = async (map: any, max = 15000) => {
++      const t0 = Date.now()
++      while (vivo && Date.now() - t0 < max) {
++        if (map.loaded() && map.areTilesLoaded()) { await espera(150); if (map.areTilesLoaded()) return true }
++        await new Promise<void>(r => { const t = setTimeout(r, 400); map.once('idle', () => { clearTimeout(t); r() }) })
++      }
++      return false
++    }
++    const movimento = (map: any, fn: () => void) => new Promise<void>(r => { map.once('moveend', () => r()); fn() })
 +
 +    ;(async () => {
 +      const maplibregl = (await import('maplibre-gl')).default
-+      if (!vivo || !box.current) return
-+      map = new maplibregl.Map({
-+        container: box.current,
-+        style: 'https://tiles.openfreemap.org/styles/dark',
-+        ...BRASIL,
-+        interactive: false,
-+        attributionControl: { compact: true },
-+        fadeDuration: 0,
-+        maxTileCacheSize: 400,
-+      })
++      if (!vivo || !boxA.current || !boxB.current) return
++      const cria = (el: HTMLDivElement, opts: any) => {
++        const m = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, ...opts })
++        m.on('style.load', () => estilo(m))
++        maps.push(m)
++        return m
++      }
++      const A = cria(boxA.current, BRASIL)
++      const B = cria(boxB.current, { center: LL(CIDADES[0].c), zoom: 15, pitch: 60, bearing: -20 })
 +
-+      map.on('style.load', () => {
-+        const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
-+        const some = (id: string) => { try { map.setLayoutProperty(id, 'visibility', 'none') } catch {} }
-+        pinta('background', 'background-color', '#100e19')
-+        pinta('water', 'fill-color', '#0b1326')
-+        pinta('landuse_residential', 'fill-color', '#16131f')
-+        pinta('landuse_park', 'fill-color', '#141a1a')
-+        pinta('landcover_wood', 'fill-color', '#131817')
-+        ;['highway_minor', 'highway_path'].forEach(id => pinta(id, 'line-color', '#3a2a44'))
-+        ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => pinta(id, 'line-color', '#8a3a68'))
-+        ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => pinta(id, 'line-color', '#c2185b'))
-+        ;['boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(id => pinta(id, 'line-color', 'rgba(232,121,160,.35)'))
-+        ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state'].forEach(some)
-+        ;['place_city', 'place_city_large', 'place_town'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.55)'); pinta(id, 'text-halo-color', '#100e19') })
-+        some('building')
-+        try {
-+          map.addLayer({
-+            id: 'predios-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
-+            paint: {
-+              'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#17131f', 30, '#221a2c', 80, '#3a2140', 160, '#6a2450'],
-+              'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-+              'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-+              'fill-extrusion-opacity': .88,
-+            },
-+          })
-+        } catch {}
-+
-+        map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: CIDADES.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.c } })) } })
-+        map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 14, 'circle-color': '#e879a0', 'circle-opacity': .18, 'circle-blur': .6 } })
-+        map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
-+
-+        map.addSource('chao', { type: 'geojson', data: VAZIO })
-+        map.addSource('pinos', { type: 'geojson', data: VAZIO })
-+        map.addLayer({ id: 'chao-onda', type: 'circle', source: 'chao', paint: { 'circle-pitch-alignment': 'map', 'circle-radius': ['get', 'r'], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2, 'circle-stroke-color': ['case', ['get', 'on'], '#4ade80', '#e879a0'], 'circle-stroke-opacity': ['get', 'o'] } })
-+        map.addLayer({ id: 'chao-base', type: 'circle', source: 'chao', paint: { 'circle-pitch-alignment': 'map', 'circle-radius': 9, 'circle-color': ['case', ['get', 'on'], '#4ade80', '#e879a0'], 'circle-opacity': .55, 'circle-blur': .5 } })
-+        map.addLayer({
-+          id: 'pinos-3d', type: 'fill-extrusion', source: 'pinos',
-+          paint: {
-+            'fill-extrusion-color': ['case', ['get', 'on'], '#4ade80', ['get', 'topo'], '#ffd1e0', '#e879a0'],
-+            'fill-extrusion-height': ['get', 'h'],
-+            'fill-extrusion-base': ['get', 'b'],
-+            'fill-extrusion-opacity': .95,
-+          },
-+        })
-+      })
-+
-+      const pinos = (cid: typeof CIDADES[number], cresc: number[], onda: number) => {
-+        const feats: any[] = []
-+        const chao: any[] = []
-+        OFFSETS.forEach(([dx, dy], k) => {
-+          const g = cresc[k] ?? 0
-+          if (g <= 0) return
-+          const on = k === 0
-+          const lng = cid.c[0] + dx, lat = cid.c[1] + dy
-+          const alto = (on ? 210 : 150) * g
-+          feats.push(circulo(lng, lat, on ? 7 : 5, { h: alto, b: 0, on, topo: false }))
-+          feats.push(circulo(lng, lat, on ? 17 : 13, { h: alto + 22 * g, b: alto, on, topo: true }))
-+          const fasek = (onda + k * .13) % 1
-+          chao.push({ type: 'Feature', properties: { on, r: 8 + fasek * 46, o: (1 - fasek) * g }, geometry: { type: 'Point', coordinates: [lng, lat] } })
-+        })
-+        map.getSource('pinos')?.setData({ type: 'FeatureCollection', features: feats })
-+        map.getSource('chao')?.setData({ type: 'FeatureCollection', features: chao })
++      const limpa = () => { marcadores.forEach(m => m.remove()); marcadores = [] }
++      const solta = (cid: Cidade) => {
++        OFFSETS.forEach(([dx, dy], k) => setTimeout(() => {
++          if (!vivo) return
++          const el = document.createElement('div')
++          el.className = 'hp-pino' + (k === 0 ? ' hp-pino-on' : '')
++          el.style.setProperty('--d', `${k * 0.14}s`)
++          el.innerHTML = (k === 0
++            ? `<div class="hp-balao"><b>${cid.lead[0]}</b><span>sem site · ★ ${cid.lead[1]} (${cid.lead[2]})</span><i>WhatsApp</i></div>`
++            : '') + `<div class="hp-pino-svg">${PINO}</div><div class="hp-pino-sombra"></div>`
++          marcadores.push(new maplibregl.Marker({ element: el, anchor: 'bottom', pitchAlignment: 'viewport', rotationAlignment: 'viewport' }).setLngLat([cid.c[0] + dx, cid.c[1] + dy]).addTo(B))
++        }, k === 0 ? 900 : k * 140))
 +      }
 +
-+      let cidadeAtual: typeof CIDADES[number] | null = null
-+      let inicioPinos = 0
-+      const anima = (agora: number) => {
-+        if (!vivo) return
-+        if (cidadeAtual && map.getSource('pinos')) {
-+          const t = (agora - inicioPinos) / 1000
-+          const cresc = OFFSETS.map((_, k) => { const x = Math.min(1, Math.max(0, (t - k * .18) / .55)); return 1 - Math.pow(1 - x, 3) })
-+          pinos(cidadeAtual, cresc, (agora / 2200) % 1)
-+        }
-+        raf = requestAnimationFrame(anima)
-+      }
-+
-+      await new Promise<void>(r => map.once('load', () => r()))
-+      await ocioso(8000)
++      await new Promise<void>(r => A.once('load', () => r()))
++      await carregado(A)
 +      if (!vivo) return
 +      setPronto(true)
 +      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-+      raf = requestAnimationFrame(anima)
-+      await espera(1500)
 +
 +      for (let i = 0; vivo; i++) {
 +        const cid = CIDADES[i % CIDADES.length]
-+        setIdx(i % CIDADES.length)
-+        setFase('brasil')
++        const rumo = -30 + (i % 4) * 20
 +
-+        await movimento(() => map.flyTo({ center: cid.c, zoom: 8, pitch: 20, bearing: 0, duration: 2600, essential: true, curve: 1.3 }))
++        B.jumpTo({ center: LL(cid.c), zoom: 14.6, pitch: 58, bearing: rumo })
++        const [pre] = await Promise.all([carregado(B), espera(2600)])
 +        if (!vivo) return
-+        setVeu(true)
-+        await espera(350)
-+        map.jumpTo({ center: cid.c, zoom: 14.2, pitch: 52, bearing: -25 + (i % 3) * 25 })
-+        await ocioso(7000)
-+        if (!vivo) return
-+        setVeu(false)
-+        await movimento(() => map.easeTo({ zoom: 15.4, pitch: 62, bearing: map.getBearing() + 12, duration: 2200, easing: (t: number) => 1 - Math.pow(1 - t, 3) }))
++        if (!pre) await carregado(B, 20000)
++
++        setCidade(cid.nome)
++        setBuscando(true)
++        await movimento(A, () => A.flyTo({ center: LL(cid.c), zoom: 6.5, pitch: 25, bearing: 0, duration: 2200, curve: 1.2, essential: true }))
 +        if (!vivo) return
 +
-+        setFase('cidade')
-+        cidadeAtual = cid
-+        inicioPinos = performance.now()
-+        await movimento(() => map.easeTo({ bearing: map.getBearing() + 30, duration: 6000, easing: (t: number) => t }))
++        setFrente('B')
++        B.easeTo({ zoom: 15.6, pitch: 62, bearing: rumo + 10, duration: 2600, easing: (t: number) => 1 - Math.pow(1 - t, 3) })
++        await espera(1700)
++        setBuscando(false)
++        solta(cid)
++        await espera(900)
++        await movimento(B, () => B.easeTo({ bearing: B.getBearing() + 22, duration: 6500, easing: (t: number) => t }))
 +        if (!vivo) return
 +
-+        setFase('brasil')
-+        cidadeAtual = null
-+        pinos(cid, [], 0)
-+        setVeu(true)
-+        await espera(350)
-+        map.jumpTo({ center: cid.c, zoom: 7.5, pitch: 20, bearing: 0 })
-+        await ocioso(4000)
++        A.jumpTo({ center: LL(cid.c), zoom: 6.5, pitch: 25, bearing: 0 })
++        await carregado(A, 8000)
 +        if (!vivo) return
-+        setVeu(false)
-+        await movimento(() => map.flyTo({ ...BRASIL, zoom: 2.8, duration: 2400, essential: true }))
-+        await ocioso(3000)
-+        await espera(1200)
++        setFrente('A')
++        setCidade('Brasil')
++        await espera(500)
++        limpa()
++        await movimento(A, () => A.flyTo({ ...BRASIL, duration: 2200, essential: true }))
 +      }
 +    })()
 +
-+    return () => { vivo = false; cancelAnimationFrame(raf); map?.remove() }
++    return () => { vivo = false; marcadores.forEach(m => m.remove()); maps.forEach(m => m.remove()) }
 +  }, [])
 +
-+  const cid = CIDADES[idx]
 +  return (
-+    <div className="hp-painel-body">
-+      <div className="hp-steps">
-+        {[['01', 'Serviço', 'Criação de sites'], ['02', 'Cidade', cid.nome], ['03', 'Filtro', 'Só quem não tem site']].map(([n, t, v]) => (
-+          <div key={n} className="hp-step"><em>{n}</em><div><small>{t}</small><b key={v}>{v}</b></div></div>
-+        ))}
-+        <div className="hp-step-cta">Farejar clientes →</div>
-+      </div>
-+      <div className="hp-mapa">
-+        <div ref={box} className={'hp-mapa-gl' + (pronto ? ' on' : '') + (veu ? ' veu' : '')} />
-+        <div className="hp-mapa-vinheta" />
-+        <div className={'hp-count' + (fase === 'cidade' ? ' on' : '')}><b>{fase === 'cidade' ? cid.n : '10'}</b><span>{fase === 'cidade' ? 'empresas sem site' : 'capitais no radar'}</span></div>
-+        <div className={'hp-lead-card' + (fase === 'cidade' ? ' on' : '')}>
-+          <span className="hp-ic">{cid.lead[0]}</span>
-+          <div><b>{cid.lead[1]}</b><small>sem site · ⭐ {cid.lead[2]}</small></div>
-+          <i>WhatsApp</i>
-+        </div>
-+      </div>
++    <div className={'hp-radar' + (pronto ? ' pronto' : '')}>
++      <div ref={boxA} className={'hp-radar-map' + (frente === 'A' ? ' frente' : ' sai-a')} />
++      <div ref={boxB} className={'hp-radar-map' + (frente === 'B' ? ' frente' : ' sai-b')} />
++      <div className="hp-radar-vinheta" />
++      <div className="hp-radar-chip"><span className="hp-dot" />{buscando ? `Buscando em ${cidade}…` : cidade === 'Brasil' ? 'Radar Brasil' : cidade}</div>
++      <div className="hp-radar-cred">OpenFreeMap © OpenMapTiles © OpenStreetMap</div>
 +    </div>
 +  )
 +}
