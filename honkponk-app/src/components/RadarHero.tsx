@@ -64,13 +64,14 @@ export function RadarHero() {
       }
       return false
     }
+    const suave = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
     const movimento = (map: any, fn: () => void) => new Promise<void>(r => { map.once('moveend', () => r()); fn() })
 
     ;(async () => {
       const maplibregl = (await import('maplibre-gl')).default
       if (!vivo || !boxA.current || !boxB.current) return
       const cria = (el: HTMLDivElement, opts: any) => {
-        const m = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, ...opts })
+        const m = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), renderWorldCopies: false, antialias: false, ...opts })
         m.on('style.load', () => estilo(m))
         maps.push(m)
         return m
@@ -109,7 +110,7 @@ export function RadarHero() {
 
         setCidade(cid.nome)
         setBuscando(true)
-        await movimento(A, () => A.flyTo({ center: LL(cid.c), zoom: 7, pitch: 0, bearing: 0, duration: 2200, curve: 1.2, essential: true }))
+        await movimento(A, () => A.easeTo({ center: LL(cid.c), zoom: 7, pitch: 0, bearing: 0, duration: 2400, easing: suave, essential: true }))
         if (!vivo) return
 
         setFrente('B')
@@ -128,7 +129,7 @@ export function RadarHero() {
         setCidade('Brasil')
         await espera(500)
         limpa()
-        await movimento(A, () => A.flyTo({ ...BRASIL, duration: 2200, essential: true }))
+        await movimento(A, () => A.easeTo({ ...BRASIL, duration: 2400, easing: suave, essential: true }))
       }
     })()
 

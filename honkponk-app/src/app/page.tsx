@@ -238,21 +238,21 @@ export default function HomePage() {
         .hp-cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:14px;padding:16px 28px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(232,121,160,.35),inset 0 1px 0 rgba(255,255,255,.25)}
         .hp-radar-wrap{position:relative}
         .hp-radar{position:relative;height:470px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(232,121,160,.14),transparent 70%),#14111f;border:1px solid rgba(248,182,200,.18);box-shadow:0 40px 100px rgba(0,0,0,.55)}
-        .hp-radar-map{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
+        .hp-radar-map{position:absolute;inset:0;opacity:0;will-change:opacity,transform;transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
         .hp-radar.pronto .hp-radar-map.frente{opacity:1;z-index:1;transform:none}
         .hp-radar-map.sai-a{transform:scale(1.35)}
         .hp-radar-map.sai-b{transform:scale(.94)}
         .hp-radar-vinheta{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 60%,rgba(20,17,31,.75)),linear-gradient(to bottom,rgba(20,17,31,.55),transparent 22%)}
-        .hp-radar-chip{position:absolute;top:16px;left:16px;z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:rgba(20,17,31,.82);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;backdrop-filter:blur(6px)}
+        .hp-radar-chip{position:absolute;top:16px;left:16px;z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:rgba(20,17,31,.92);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700}
         .hp-radar-cred{position:absolute;right:12px;bottom:8px;z-index:3;font-size:.6rem;color:rgba(255,255,255,.3)}
         .hp-pino{width:30px;height:40px}
-        .hp-pino-svg{animation:hpCai .55s cubic-bezier(.25,1.5,.45,1) var(--d) both;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+        .hp-pino-svg{animation:hpCai .55s cubic-bezier(.25,1.5,.45,1) var(--d) both;transform-origin:50% 100%;will-change:transform}
         .hp-pino-svg svg{display:block}
-        .hp-pino-sombra{position:absolute;left:50%;bottom:-4px;width:16px;height:6px;margin-left:-8px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(2px);animation:hpSombra .55s ease var(--d) both}
+        .hp-pino-sombra{position:absolute;left:50%;bottom:-4px;width:16px;height:6px;margin-left:-8px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);animation:hpSombra .55s ease var(--d) both}
         .hp-pino-on .hp-pino-svg svg{transform:scale(1.25);transform-origin:50% 100%}
         @keyframes hpCai{from{transform:translateY(-60px);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
         @keyframes hpSombra{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
-        .hp-balao{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(20,17,31,.94);border:1px solid rgba(232,121,160,.35);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:hpBalao .45s cubic-bezier(.2,1.3,.4,1) .45s both}
+        .hp-balao{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(20,17,31,.94);border:1px solid rgba(232,121,160,.35);box-shadow:0 10px 24px rgba(0,0,0,.45);animation:hpBalao .45s cubic-bezier(.2,1.3,.4,1) .45s both}
         .hp-balao:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:rgba(20,17,31,.94);border-right:1px solid rgba(232,121,160,.35);border-bottom:1px solid rgba(232,121,160,.35);transform:rotate(45deg)}
         .hp-balao b{font-size:.8rem;color:#fff}
         .hp-balao span{grid-column:1;font-size:.66rem;color:#fbbf24;font-weight:600}
