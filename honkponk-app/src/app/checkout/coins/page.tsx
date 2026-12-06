@@ -52,7 +52,7 @@ export default function CoinsCheckoutPage() {
             <Image src="/logo.png" alt="Honk Ponk" width={40} height={40} style={{ objectFit: 'contain', borderRadius: 8 }} />
             <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>Honk <em style={{ color: '#e879a0', fontStyle: 'normal' }}>Ponk</em></span>
           </Link>
-          <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: -1, marginBottom: 8 }}>🪙 Honk Coins</h1>
+          <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: -1, marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}><img src="/honk-coin-64.png" alt="" width={40} height={40} />Honk Coins</h1>
           <p style={{ color: 'rgba(255,255,255,.45)', fontSize: '1rem' }}>Pague só quando precisar. Sem assinatura.</p>
         </div>
 
@@ -70,7 +70,7 @@ export default function CoinsCheckoutPage() {
               {pkg.featured && (
                 <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 100, padding: '4px 14px', fontSize: '.72rem', fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(232,121,160,.4)' }}>⭐ Mais popular</div>
               )}
-              <div style={{ fontSize: '2.5rem', marginBottom: 8 }}>🪙</div>
+              <img src="/honk-coin.png" alt="" width={68} height={68} style={{ display: 'block', margin: '0 auto 10px', filter: 'drop-shadow(0 6px 16px rgba(251,191,36,.35))' }} />
               <div style={{ fontSize: '2rem', fontWeight: 900, color: '#e879a0', marginBottom: 4 }}>{pkg.coins}</div>
               <div style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.5)', marginBottom: 16 }}>coins · {pkg.description}</div>
               <div style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: 20 }}>{pkg.price}</div>

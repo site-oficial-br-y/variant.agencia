@@ -174,7 +174,7 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
         <div className="hp-dn-dir">
           <span className="hp-dn-plano">{planConfig.name}</span>
           <a href="/checkout/coins" className="hp-dn-pill" title="Honk Coins">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.2"><circle cx="12" cy="12" r="9" /><path d="M9 9.5c0-1 1.2-1.8 3-1.8s3 .8 3 1.8-1.2 1.6-3 1.9-3 .9-3 1.9 1.2 1.8 3 1.8 3-.8 3-1.8M12 6v1.7M12 16.3V18" /></svg>
+            <img src="/honk-coin-64.png" alt="" width={18} height={18} />
             {profile?.honk_coins ?? 0}
           </a>
           <button onClick={() => setFeedbackOpen(true)} className="hp-dn-pill">Feedback</button>
@@ -263,7 +263,7 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
           </div>
           <div className="hp-dcard">
             <small>Honk Coins</small>
-            <b>{profile?.honk_coins ?? 0}</b>
+            <b style={{ display: 'flex', alignItems: 'center', gap: 10 }}><img src="/honk-coin-64.png" alt="" width={30} height={30} />{profile?.honk_coins ?? 0}</b>
             <a href="/checkout/coins">Comprar moedas →</a>
           </div>
           {plan !== 'enterprise' ? (
