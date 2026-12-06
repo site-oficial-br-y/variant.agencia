@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { estiloMapa, MAPA_ESTILO, BRASIL_BBOX } from '@/lib/mapa'
+import { iniciais, tom } from '@/components/LeadCard'
 
 const CIDADES = [
   { nome: 'São Paulo, SP', c: [-46.6565, -23.5614], lead: ['Barbearia Navalha', 4.9, 312] },
@@ -18,33 +20,8 @@ type Cidade = typeof CIDADES[number]
 const LL = (c: readonly number[]) => [c[0], c[1]] as [number, number]
 
 const OFFSETS = [[0, 0], [.0034, .0021], [.0019, -.0024], [-.0031, -.0017], [.0052, -.0004], [-.0012, .0033], [-.0047, .0016], [.0041, -.0036]]
-const BRASIL_BBOX: [[number, number], [number, number]] = [[-73.5, -33.5], [-34.8, 5]]
+const ZAP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.25.69-1.44 1.32-2 1.4-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.18 1.41z"/></svg>'
 const PINO = '<svg viewBox="0 0 30 40" width="30" height="40"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08fb3"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M15 39C15 39 2 24.5 2 14.5a13 13 0 0 1 26 0C28 24.5 15 39 15 39z" fill="url(#g)" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>'
-
-function estilo(map: any, brasil: boolean) {
-  const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
-  const some = (id: string) => { try { map.setLayoutProperty(id, 'visibility', 'none') } catch {} }
-  pinta('background', 'background-color', '#121019')
-  pinta('water', 'fill-color', '#0c1222')
-  pinta('landuse_residential', 'fill-color', '#15121d')
-  pinta('landuse_park', 'fill-color', '#141a1b')
-  pinta('landcover_wood', 'fill-color', '#151d1c')
-  ;['highway_minor', 'highway_path'].forEach(id => { pinta(id, 'line-color', '#2a2334'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 12, .4, 15, 1.4, 17, 3]) })
-  ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => { pinta(id, 'line-color', '#5c2b4d'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 12, 1, 15, 2.4, 17, 5]) })
-  ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => { pinta(id, 'line-color', '#d0578a'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 5, .6, 9, 1.2, 15, 3, 17, 6]) })
-  pinta('boundary_state', 'line-color', 'rgba(232,121,160,.16)')
-  ;['boundary_country_z0-4', 'boundary_country_z5-'].forEach(id => pinta(id, 'line-color', 'rgba(232,121,160,.6)'))
-  ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state', 'place_town', 'place_city', 'railway', 'railway_dashline', 'railway_transit', 'railway_transit_dashline', 'railway_minor', 'railway_minor_dashline'].forEach(some)
-  ;['place_city_large'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.6)'); pinta(id, 'text-halo-color', '#14111f') })
-  if (brasil) ['place_city_large', 'highway_minor', 'highway_path', 'highway_major_inner', 'highway_major_subtle', 'highway_major_casing', 'highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing', 'building', 'aeroway-taxiway', 'aeroway-runway-casing', 'aeroway-area', 'aeroway-runway', 'road_area_pier', 'road_pier', 'waterway'].forEach(some)
-  else ['place_city_large', 'boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(some)
-  pinta('building', 'fill-color', '#1d1828')
-  pinta('building', 'fill-outline-color', '#2a2236')
-  if (!brasil) return
-  map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: CIDADES.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.c } })) } })
-  map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 13, 'circle-color': '#e879a0', 'circle-opacity': .2, 'circle-blur': .7 } })
-  map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 4.5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
-}
 
 export function RadarHero() {
   const boxA = useRef<HTMLDivElement>(null)
@@ -75,8 +52,8 @@ export function RadarHero() {
       const maplibregl = (await import('maplibre-gl')).default
       if (!vivo || !boxA.current || !boxB.current) return
       const cria = (el: HTMLDivElement, brasil: boolean, opts: any) => {
-        const m = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), renderWorldCopies: false, antialias: false, ...opts })
-        m.on('style.load', () => estilo(m, brasil))
+        const m = new maplibregl.Map({ container: el, style: MAPA_ESTILO, interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), renderWorldCopies: false, antialias: false, ...opts })
+        m.on('style.load', () => estiloMapa(m, brasil, brasil ? CIDADES.map(c => c.c) : []))
         maps.push(m)
         return m
       }
@@ -103,8 +80,9 @@ export function RadarHero() {
           const el = document.createElement('div')
           el.className = 'hp-pino' + (k === 0 ? ' hp-pino-on' : '')
           el.style.setProperty('--d', `${k * 0.12}s`)
+          if (k === 0) el.style.zIndex = '5'
           el.innerHTML = (k === 0
-            ? `<div class="hp-balao"><b>${cid.lead[0]}</b><span>sem site · ★ ${cid.lead[1]} (${cid.lead[2]})</span><i>WhatsApp</i></div>`
+            ? `<div class="hp-balao"><div class="hp-balao-av" style="color:${tom(cid.lead[0])};background:${tom(cid.lead[0])}1f;border-color:${tom(cid.lead[0])}40">${iniciais(cid.lead[0])}</div><div class="hp-balao-txt"><b>${cid.lead[0]}</b><span><em>★ ${cid.lead[1]}</em><small>(${cid.lead[2]})</small><u></u><strong>Sem site</strong></span></div><i>${ZAP}</i></div>`
             : '') + `<div class="hp-pino-svg">${PINO}</div><div class="hp-pino-sombra"></div>`
           marcadores.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([cid.c[0] + dx, cid.c[1] + dy]).addTo(B))
         }, k === 0 ? 900 : k * 130))

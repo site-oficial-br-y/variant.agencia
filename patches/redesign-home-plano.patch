@@ -539,8 +539,466 @@ index 8e88e08..dd5ce20 100644
      "next": "14.2.5",
      "react": "^18",
      "react-dom": "^18",
+diff --git a/honkponk-app/src/app/dashboard/DashboardClient.tsx b/honkponk-app/src/app/dashboard/DashboardClient.tsx
+index 5292b30..3b68a36 100644
+--- a/honkponk-app/src/app/dashboard/DashboardClient.tsx
++++ b/honkponk-app/src/app/dashboard/DashboardClient.tsx
+@@ -35,7 +35,6 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
+   const [searchParams, setSearchParams] = useState<QuizData | null>(null)
+   const [limitMsg, setLimitMsg] = useState(false)
+   const [loggingOut, setLoggingOut] = useState(false)
+-  const [hoveredCard, setHoveredCard] = useState<string | null>(null)
+   const [members, setMembers] = useState<TeamMember[]>(teamMembers)
+   const [inviteEmail, setInviteEmail] = useState('')
+   const [teamLoading, setTeamLoading] = useState(false)
+@@ -174,27 +173,19 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
+       <QuizOverlay open={quizOpen} onClose={() => setQuizOpen(false)} onSearch={handleSearch} />
+ 
+       {/* Nav */}
+-      <nav style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 10, columnGap: 12, background: 'rgba(15,15,26,0.85)', backdropFilter: 'blur(24px)', borderBottom: '1px solid rgba(248,182,200,0.12)', position: 'sticky', top: 0, zIndex: 50 }}>
+-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
++      <nav className="hp-dn">
++        <Link href="/" className="hp-dn-logo">
+           <Image src="/logo.png" alt="Honk Ponk" width={28} height={28} style={{ objectFit: 'contain', borderRadius: 6 }} />
+-          <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>Honk <em style={{ color: '#e879a0', fontStyle: 'normal' }}>Ponk</em></span>
++          <span>Honk <em>Ponk</em></span>
+         </Link>
+-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', rowGap: 8 }}>
+-          <span style={{ background: 'rgba(248,182,200,.1)', border: '1px solid rgba(248,182,200,.2)', borderRadius: 8, padding: '4px 12px', fontSize: '.76rem', fontWeight: 700, color: '#f8b6c8', whiteSpace: 'nowrap' }}>
+-            {planConfig.name}
+-          </span>
+-          <a href="/checkout/coins" style={{ background: 'rgba(232,121,160,.1)', border: '1px solid rgba(232,121,160,.2)', borderRadius: 8, padding: '4px 10px', fontSize: '.76rem', fontWeight: 700, color: '#f8b6c8', display: 'flex', alignItems: 'center', gap: 5, textDecoration: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+-            🪙 {profile?.honk_coins ?? 0}
++        <div className="hp-dn-dir">
++          <span className="hp-dn-plano">{planConfig.name}</span>
++          <a href="/checkout/coins" className="hp-dn-pill" title="Honk Coins">
++            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.2"><circle cx="12" cy="12" r="9" /><path d="M9 9.5c0-1 1.2-1.8 3-1.8s3 .8 3 1.8-1.2 1.6-3 1.9-3 .9-3 1.9 1.2 1.8 3 1.8 3-.8 3-1.8M12 6v1.7M12 16.3V18" /></svg>
++            {profile?.honk_coins ?? 0}
+           </a>
+-          <button onClick={() => setFeedbackOpen(true)} style={{ background: 'rgba(255,255,255,.05)', color: 'rgba(255,255,255,.5)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 8, padding: '6px 14px', fontSize: '.78rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .2s', whiteSpace: 'nowrap' }}>
+-            💬 Feedback
+-          </button>
+-          <button onClick={handleLogout} disabled={loggingOut} style={{ background: 'rgba(255,255,255,.05)', color: 'rgba(255,255,255,.5)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 8, padding: '6px 14px', fontSize: '.78rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .2s', whiteSpace: 'nowrap' }}>
+-            {loggingOut ? 'Saindo...' : 'Sair'}
+-          </button>
+-          <button onClick={() => setDeleteOpen(true)} title="Excluir conta" style={{ background: 'none', color: 'rgba(255,255,255,.25)', border: 'none', fontSize: '.72rem', cursor: 'pointer', fontFamily: 'inherit', padding: '6px 4px', textDecoration: 'underline', whiteSpace: 'nowrap' }}>
+-            Excluir conta
+-          </button>
++          <button onClick={() => setFeedbackOpen(true)} className="hp-dn-pill">Feedback</button>
++          <button onClick={handleLogout} disabled={loggingOut} className="hp-dn-pill">{loggingOut ? 'Saindo...' : 'Sair'}</button>
+         </div>
+       </nav>
+ 
+@@ -204,8 +195,7 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
+           <div onClick={e => e.stopPropagation()} style={{ background: '#16162a', border: '1px solid rgba(248,182,200,.18)', borderRadius: 20, padding: 32, width: '100%', maxWidth: 420 }}>
+             {feedbackSent ? (
+               <div style={{ textAlign: 'center', padding: '20px 0' }}>
+-                <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🙏</div>
+-                <p style={{ fontSize: '1.05rem', fontWeight: 700, color: '#4ade80' }}>Obrigado pelo feedback!</p>
++                                <p style={{ fontSize: '1.05rem', fontWeight: 700, color: '#4ade80' }}>Obrigado pelo feedback!</p>
+               </div>
+             ) : (
+               <>
+@@ -253,197 +243,223 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
+         </div>
+       )}
+ 
+-      <div style={{ maxWidth: 960, margin: '0 auto', padding: '36px 20px', position: 'relative', zIndex: 1 }}>
++      <div className="hp-dc">
+ 
+-        {/* Barra de destaques (sem números inventados) */}
+-        <div className="animate-pageIn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, marginBottom: 28, padding: '10px 20px', background: 'rgba(255,255,255,.025)', border: '1px solid rgba(255,255,255,.07)', borderRadius: 12, flexWrap: 'wrap', animationDelay: '0s' }}>
+-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '.75rem', color: 'rgba(255,255,255,.45)' }}>
+-            <span style={{ color: '#e879a0', fontWeight: 700 }}>📍 Dados reais</span> direto do Google
+-          </div>
+-          <div style={{ width: 1, height: 14, background: 'rgba(255,255,255,.1)' }} />
+-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '.75rem', color: 'rgba(255,255,255,.45)' }}>
+-            <span style={{ color: '#4ade80', fontWeight: 700 }}>✓ Contatos prontos</span> pra abordar
+-          </div>
+-          <div style={{ width: 1, height: 14, background: 'rgba(255,255,255,.1)' }} />
+-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '.75rem', color: 'rgba(255,255,255,.45)' }}>
+-            <span style={{ color: '#fbbf24', fontWeight: 700 }}>🔥 Todo o Brasil</span> ou por cidade
+-          </div>
+-        </div>
+-
+-        {/* Saudação + botão */}
+-        <div className="animate-pageIn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 32, animationDelay: '.05s' }}>
++        <header className="hp-dh animate-pageIn">
+           <div>
+-            <h1 style={{ fontSize: '1.6rem', fontWeight: 800, letterSpacing: -0.5, marginBottom: 4 }}>
+-              Olá, {user.email?.split('@')[0]} 👋
+-            </h1>
+-            <p style={{ color: 'rgba(255,255,255,.38)', fontSize: '.85rem' }}>Pronto para encontrar novos clientes?</p>
++            <small>Painel de prospecção</small>
++            <h1>Olá, {user.email?.split('@')[0]}</h1>
++            <p>Escolha o serviço e a cidade. O Honk Ponk traz quem precisa de você, com contato pronto.</p>
+           </div>
+-          <button
+-            onClick={() => setQuizOpen(true)}
+-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '13px 22px', fontSize: '.92rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 6px 28px rgba(232,121,160,.38)', transition: 'transform .2s, box-shadow .2s' }}
+-            onMouseEnter={e => { (e.target as HTMLElement).style.transform = 'translateY(-2px)'; (e.target as HTMLElement).style.boxShadow = '0 10px 32px rgba(232,121,160,.5)' }}
+-            onMouseLeave={e => { (e.target as HTMLElement).style.transform = ''; (e.target as HTMLElement).style.boxShadow = '0 6px 28px rgba(232,121,160,.38)' }}
+-          >
+-            🔍 Nova busca
+-          </button>
+-        </div>
++          <button onClick={() => setQuizOpen(true)} className="hp-db-primario">Nova busca <span aria-hidden>→</span></button>
++        </header>
+ 
+-        {/* Cards */}
+-        <div className="animate-pageIn" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 14, marginBottom: 32, animationDelay: '.1s' }}>
+-          <div
+-            onMouseEnter={() => setHoveredCard('plan')}
+-            onMouseLeave={() => setHoveredCard(null)}
+-            style={{ background: 'linear-gradient(135deg,rgba(232,121,160,.14),rgba(194,24,91,.08))', border: `1px solid ${hoveredCard === 'plan' ? '#e879a0' : 'rgba(232,121,160,.25)'}`, borderRadius: 16, padding: '20px', backdropFilter: 'blur(10px)', transform: hoveredCard === 'plan' ? 'translateY(-5px) scale(1.02)' : 'none', boxShadow: hoveredCard === 'plan' ? '0 16px 40px rgba(232,121,160,.22)' : '0 0px 0px transparent', transition: 'all .3s cubic-bezier(.34,1.56,.64,1)', cursor: 'default' }}>
+-            <div style={{ fontSize: '.68rem', fontWeight: 700, color: '#f8b6c8', textTransform: 'uppercase' as const, letterSpacing: 1, marginBottom: 8 }}>Plano atual</div>
+-            <div style={{ fontSize: '1.5rem', fontWeight: 900, marginBottom: 2 }}>{planConfig.name}</div>
+-            <div style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.38)' }}>{planConfig.price === 0 ? 'Grátis' : `${formatPrice(planConfig.price)}/mês`}</div>
++        <section className="hp-ds animate-pageIn" style={{ animationDelay: '.05s' }}>
++          <div className="hp-dcard destaque">
++            <small>Plano atual</small>
++            <b>{planConfig.name}</b>
++            <span>{planConfig.price === 0 ? 'Grátis' : `${formatPrice(planConfig.price)}/mês`}</span>
+           </div>
+-          <div
+-            onMouseEnter={() => setHoveredCard('searches')}
+-            onMouseLeave={() => setHoveredCard(null)}
+-            style={{ background: 'rgba(255,255,255,.03)', border: `1px solid ${hoveredCard === 'searches' ? 'rgba(248,182,200,.35)' : 'rgba(255,255,255,.08)'}`, borderRadius: 16, padding: '20px', backdropFilter: 'blur(10px)', transform: hoveredCard === 'searches' ? 'translateY(-5px)' : 'none', boxShadow: hoveredCard === 'searches' ? '0 16px 40px rgba(0,0,0,.35)' : 'none', transition: 'all .3s cubic-bezier(.34,1.56,.64,1)', cursor: 'default' }}>
+-            <div style={{ fontSize: '.68rem', fontWeight: 700, color: '#f8b6c8', textTransform: 'uppercase' as const, letterSpacing: 1, marginBottom: 8 }}>Buscas hoje</div>
+-            <div style={{ fontSize: '1.5rem', fontWeight: 900, marginBottom: 2 }}>{plan === 'free' ? 'Demo' : remaining === null ? '∞' : remaining}</div>
+-            <div style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.38)' }}>{plan === 'free' ? 'Assine pra buscar de verdade' : remaining === null ? 'Ilimitadas' : `de ${planConfig.searchesPerDay} disponível${planConfig.searchesPerDay === 1 ? '' : 'is'}`}</div>
++          <div className="hp-dcard">
++            <small>Buscas hoje</small>
++            <b>{plan === 'free' ? 'Amostra' : remaining === null ? 'Ilimitadas' : remaining}</b>
++            <span>{plan === 'free' ? 'Assine pra buscar ao vivo' : remaining === null ? 'Sem limite no seu plano' : `de ${planConfig.searchesPerDay} disponíve${planConfig.searchesPerDay === 1 ? 'l' : 'is'}`}</span>
++            {plan !== 'free' && remaining !== null && planConfig.searchesPerDay ? (
++              <i className="hp-dbarra"><em style={{ width: `${Math.max(0, Math.min(100, (remaining / planConfig.searchesPerDay) * 100))}%` }} /></i>
++            ) : null}
+           </div>
+-          {plan !== 'enterprise' && (
+-            <div
+-              onMouseEnter={() => setHoveredCard('upgrade')}
+-              onMouseLeave={() => setHoveredCard(null)}
+-              style={{ background: 'rgba(255,255,255,.03)', border: `1px solid ${hoveredCard === 'upgrade' ? 'rgba(248,182,200,.35)' : 'rgba(255,255,255,.08)'}`, borderRadius: 16, padding: '20px', backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column' as const, gap: 10, transform: hoveredCard === 'upgrade' ? 'translateY(-5px)' : 'none', boxShadow: hoveredCard === 'upgrade' ? '0 16px 40px rgba(0,0,0,.35)' : 'none', transition: 'all .3s cubic-bezier(.34,1.56,.64,1)' }}>
+-              <div style={{ fontSize: '.68rem', fontWeight: 700, color: '#f8b6c8', textTransform: 'uppercase' as const, letterSpacing: 1 }}>Upgrade</div>
+-              <div style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.42)', flex: 1 }}>Mais buscas, Excel e recursos avançados.</div>
+-              <Link href="/#precos" style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 8, padding: '8px 14px', fontSize: '.78rem', fontWeight: 700, textDecoration: 'none', textAlign: 'center' as const }}>Ver planos →</Link>
++          <div className="hp-dcard">
++            <small>Honk Coins</small>
++            <b>{profile?.honk_coins ?? 0}</b>
++            <a href="/checkout/coins">Comprar moedas →</a>
++          </div>
++          {plan !== 'enterprise' ? (
++            <div className="hp-dcard">
++              <small>Upgrade</small>
++              <b className="menor">Mais buscas e Excel</b>
++              <Link href="/#precos">Ver planos →</Link>
++            </div>
++          ) : (
++            <div className="hp-dcard">
++              <small>Equipe</small>
++              <b>{profile?.team_owner_id ? 'Membro' : `${members.length + 1}/${PLANS.enterprise.maxUsers}`}</b>
++              <span>{profile?.team_owner_id ? 'Acesso pelo plano da equipe' : 'pessoas no plano'}</span>
+             </div>
+           )}
+-        </div>
++        </section>
+ 
+-        {/* Equipe (plano Empresa) */}
+-        {plan === 'enterprise' && !profile?.team_owner_id && (
+-          <div className="animate-pageIn" style={{ background: 'rgba(255,255,255,.02)', border: '1px solid rgba(248,182,200,.15)', borderRadius: 20, padding: '24px', marginBottom: 32, animationDelay: '.14s' }}>
+-            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 4 }}>👥 Equipe</h2>
+-            <p style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.4)', marginBottom: 12 }}>
+-              Adicione até {PLANS.enterprise.maxUsers - 1} membros para terem acesso ao plano Empresa.
+-            </p>
+-            <div style={{ background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.2)', borderRadius: 10, padding: '10px 14px', marginBottom: 18, fontSize: '.78rem', color: 'rgba(255,255,255,.6)', lineHeight: 1.55 }}>
+-              ⚠️ A pessoa precisa ter conta no Honk Ponk com esse mesmo e-mail. O plano é liberado
+-              sozinho quando ela entrar no painel — não enviamos e-mail de convite, então avise a
+-              equipe pra criar a conta e acessar.
+-            </div>
+-            <form onSubmit={handleInvite} style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' as const }}>
+-              <input
+-                type="email"
+-                value={inviteEmail}
+-                onChange={e => setInviteEmail(e.target.value)}
+-                placeholder="email@exemplo.com"
+-                disabled={teamLoading || members.length >= PLANS.enterprise.maxUsers - 1}
+-                style={{ flex: '1 1 220px', background: 'rgba(255,255,255,.06)', border: '1.5px solid rgba(255,255,255,.12)', borderRadius: 10, padding: '10px 14px', color: '#fff', fontSize: '.88rem', fontFamily: 'inherit', outline: 'none' }}
+-              />
+-              <button
+-                type="submit"
+-                disabled={teamLoading || !inviteEmail || members.length >= PLANS.enterprise.maxUsers - 1}
+-                style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 20px', fontSize: '.85rem', fontWeight: 700, cursor: teamLoading ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: teamLoading ? 0.7 : 1 }}
+-              >
+-                Convidar
+-              </button>
+-            </form>
+-            {teamError && <p style={{ color: '#fb923c', fontSize: '.82rem', marginBottom: 14 }}>{teamError}</p>}
+-            {members.length > 0 ? (
+-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+-                {members.map(member => (
+-                  <li key={member.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 10, padding: '10px 14px', fontSize: '.85rem' }}>
+-                    <span>{member.member_email}</span>
+-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+-                      <span
+-                        title={member.status === 'active' ? 'Já acessou e está usando o plano Empresa' : 'Aguardando a pessoa entrar no painel com esse e-mail'}
+-                        style={{ fontSize: '.72rem', fontWeight: 700, color: member.status === 'active' ? '#4ade80' : '#fbbf24', textTransform: 'uppercase' as const, cursor: 'help' }}
+-                      >
+-                        {member.status === 'active' ? 'Ativo' : 'Aguardando acesso'}
+-                      </span>
+-                      <button onClick={() => handleRemoveMember(member.id)} disabled={teamLoading} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,.4)', cursor: 'pointer', fontSize: '.8rem' }}>✕</button>
+-                    </div>
+-                  </li>
+-                ))}
+-              </ul>
++        <div className="hp-dgrid">
++          <main className="animate-pageIn" style={{ animationDelay: '.1s', minWidth: 0 }}>
++            {!searchParams ? (
++              <div className="hp-dvazio">
++                <div className="hp-dvazio-radar" aria-hidden><span /><span /><span /><i /></div>
++                <h2>Nenhuma busca ainda</h2>
++                <p>Faça sua primeira busca e veja os leads aparecendo aqui, com WhatsApp, Instagram e telefone.</p>
++                <button onClick={() => setQuizOpen(true)} className="hp-db-primario">Começar busca <span aria-hidden>→</span></button>
++              </div>
+             ) : (
+-              <p style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.35)' }}>Nenhum membro adicionado ainda.</p>
++              <div id="dash-results">
++                {limitMsg && (
++                  <div className="hp-dlimite">
++                    <p>Limite de buscas atingido hoje.</p>
++                    <Link href="/#precos" className="hp-db-primario pequeno">Fazer upgrade</Link>
++                  </div>
++                )}
++                <div className="hp-dres-topo">
++                  <div>
++                    <h2>Resultados</h2>
++                    <p>{searchParams.allBrazil ? 'Todo o Brasil' : searchParams.city} · {SEGMENT_NAMES[searchParams.segment] || searchParams.segment}{SERVICE_META[searchParams.service] ? ` · ${SERVICE_META[searchParams.service].name}` : ''}</p>
++                  </div>
++                  <button onClick={() => setQuizOpen(true)} className="hp-dn-pill">Nova busca</button>
++                </div>
++                {plan === 'free' && !((profile?.honk_coins ?? 0) > 0)
++                  ? <AmostraResults key={JSON.stringify(searchParams)} params={searchParams} />
++                  : <SearchResults key={JSON.stringify(searchParams)} params={searchParams} userId={user.id} plan={plan} onLimitReached={() => setLimitMsg(true)} />}
++              </div>
+             )}
+-          </div>
+-        )}
+-
+-        {/* Minhas buscas (planos pagos) */}
+-        {plan !== 'free' && searchHistory.length > 0 && (
+-          <div className="animate-pageIn" style={{ background: 'rgba(255,255,255,.02)', border: '1px solid rgba(248,182,200,.15)', borderRadius: 20, padding: '24px', marginBottom: 32, animationDelay: '.16s' }}>
+-            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 4 }}>🕓 Minhas buscas</h2>
+-            <p style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.4)', marginBottom: 18 }}>Suas últimas buscas — repita com um clique.</p>
+-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+-              {searchHistory.map(item => {
+-                const serviceMeta = item.service ? SERVICE_META[item.service] : null
+-                const segmentName = SEGMENT_NAMES[item.segment] || item.segment
+-                const location = item.all_brazil ? 'Todo o Brasil' : (item.location || '—')
+-                return (
+-                  <li key={item.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 10, padding: '10px 14px', fontSize: '.85rem', flexWrap: 'wrap' as const }}>
+-                    <span>
+-                      {serviceMeta ? `${serviceMeta.icon} ${serviceMeta.name}` : '🔍'} · {segmentName} · {location}
+-                      <span style={{ color: 'rgba(255,255,255,.35)', fontSize: '.75rem', marginLeft: 8 }}>{timeAgo(item.created_at)}</span>
+-                    </span>
+-                    <button
+-                      onClick={() => handleRepeatSearch(item)}
+-                      disabled={!item.service}
+-                      style={{ background: item.service ? 'rgba(232,121,160,.15)' : 'rgba(255,255,255,.04)', color: item.service ? '#f8b6c8' : 'rgba(255,255,255,.25)', border: `1px solid ${item.service ? 'rgba(232,121,160,.3)' : 'rgba(255,255,255,.08)'}`, borderRadius: 8, padding: '6px 12px', fontSize: '.76rem', fontWeight: 700, cursor: item.service ? 'pointer' : 'not-allowed', fontFamily: 'inherit', whiteSpace: 'nowrap' as const }}
+-                    >
+-                      ↺ Buscar de novo
+-                    </button>
+-                  </li>
+-                )
+-              })}
+-            </ul>
+-          </div>
+-        )}
++          </main>
+ 
+-        {/* Área principal */}
+-        {!searchParams ? (
+-          <div className="animate-pageIn" style={{ background: 'rgba(255,255,255,.02)', border: '1px dashed rgba(248,182,200,.15)', borderRadius: 20, padding: '64px 24px', textAlign: 'center' as const, backdropFilter: 'blur(10px)', animationDelay: '.18s' }}>
+-            <div style={{ fontSize: '3rem', marginBottom: 16 }}>🔍</div>
+-            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: 8 }}>Nenhuma busca ainda</h2>
+-            <p style={{ color: 'rgba(255,255,255,.38)', marginBottom: 28, fontSize: '.86rem' }}>
+-              Clique em "Nova busca" para encontrar seus primeiros leads.
+-            </p>
+-            <button
+-              onClick={() => setQuizOpen(true)}
+-              style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px 32px', fontSize: '.95rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.3)', transition: 'transform .2s' }}
+-            >
+-              🔍 Começar busca
+-            </button>
+-          </div>
+-        ) : (
+-          <div id="dash-results">
+-            {limitMsg && (
+-              <div style={{ background: 'rgba(251,146,60,.08)', border: '1px solid rgba(251,146,60,.2)', borderRadius: 12, padding: '14px 18px', marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' as const }}>
+-                <p style={{ color: '#fb923c', fontSize: '.85rem', fontWeight: 600 }}>⚡ Limite de buscas atingido hoje.</p>
+-                <Link href="/#precos" style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 8, padding: '7px 14px', fontSize: '.78rem', fontWeight: 700, textDecoration: 'none' }}>Fazer upgrade</Link>
++          <aside className="hp-dlado animate-pageIn" style={{ animationDelay: '.14s' }}>
++            {plan !== 'free' && (
++              <div className="hp-dbox">
++                <div className="hp-dbox-topo"><h3>Minhas buscas</h3><span>{searchHistory.length}</span></div>
++                {searchHistory.length > 0 ? (
++                  <ul className="hp-dhist">
++                    {searchHistory.map(item => {
++                      const serviceMeta = item.service ? SERVICE_META[item.service] : null
++                      const segmentName = SEGMENT_NAMES[item.segment] || item.segment
++                      const location = item.all_brazil ? 'Todo o Brasil' : (item.location || '—')
++                      return (
++                        <li key={item.id}>
++                          <div>
++                            <b>{segmentName} · {location}</b>
++                            <span>{serviceMeta ? serviceMeta.name : 'Busca'} · {timeAgo(item.created_at)}</span>
++                          </div>
++                          <button onClick={() => handleRepeatSearch(item)} disabled={!item.service} title="Buscar de novo">↻</button>
++                        </li>
++                      )
++                    })}
++                  </ul>
++                ) : (
++                  <p className="hp-dbox-vazio">Suas buscas aparecem aqui pra repetir com um clique.</p>
++                )}
+               </div>
+             )}
+-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, flexWrap: 'wrap' as const, gap: 10 }}>
+-              <div>
+-                <h2 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 2 }}>Resultados da busca</h2>
+-                <p style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.38)' }}>
+-                  {searchParams.allBrazil ? 'Todo o Brasil' : searchParams.city} · {searchParams.segment}
+-                </p>
++
++            {plan === 'enterprise' && !profile?.team_owner_id && (
++              <div className="hp-dbox">
++                <div className="hp-dbox-topo"><h3>Equipe</h3><span>{members.length}/{PLANS.enterprise.maxUsers - 1}</span></div>
++                <p className="hp-dbox-txt">Adicione até {PLANS.enterprise.maxUsers - 1} pessoas. Elas precisam ter conta com o mesmo e-mail. O plano libera sozinho quando entrarem no painel (não enviamos e-mail de convite).</p>
++                <form onSubmit={handleInvite} className="hp-dconvite">
++                  <input type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="email@exemplo.com" disabled={teamLoading || members.length >= PLANS.enterprise.maxUsers - 1} />
++                  <button type="submit" disabled={teamLoading || !inviteEmail || members.length >= PLANS.enterprise.maxUsers - 1}>Convidar</button>
++                </form>
++                {teamError && <p style={{ color: '#fb923c', fontSize: '.78rem', marginTop: 10 }}>{teamError}</p>}
++                {members.length > 0 && (
++                  <ul className="hp-dmembros">
++                    {members.map(member => (
++                      <li key={member.id}>
++                        <span>{member.member_email}</span>
++                        <em className={member.status === 'active' ? 'ativo' : ''} title={member.status === 'active' ? 'Já acessou e está usando o plano Empresa' : 'Aguardando a pessoa entrar no painel com esse e-mail'}>{member.status === 'active' ? 'Ativo' : 'Aguardando'}</em>
++                        <button onClick={() => handleRemoveMember(member.id)} disabled={teamLoading} title="Remover">✕</button>
++                      </li>
++                    ))}
++                  </ul>
++                )}
+               </div>
+-              <button
+-                onClick={() => setQuizOpen(true)}
+-                style={{ background: 'rgba(255,255,255,.05)', color: 'rgba(255,255,255,.6)', border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, padding: '8px 16px', fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .2s' }}
+-              >
+-                ↺ Nova busca
+-              </button>
++            )}
++
++            <div className="hp-dbox">
++              <div className="hp-dbox-topo"><h3>Dicas pra fechar</h3></div>
++              <ol className="hp-ddicas">
++                <li>Chame no WhatsApp no mesmo dia da busca. Quanto antes, maior a chance de resposta.</li>
++                <li>Comece pelos <b>leads quentes</b>: nota alta e muitas avaliações.</li>
++                <li>Cite algo real do negócio na primeira mensagem.</li>
++              </ol>
+             </div>
+-            {plan === 'free' && !((profile?.honk_coins ?? 0) > 0)
+-              ? <AmostraResults key={JSON.stringify(searchParams)} params={searchParams} />
+-              : <SearchResults key={JSON.stringify(searchParams)} params={searchParams} userId={user.id} plan={plan} onLimitReached={() => setLimitMsg(true)} />}
+-          </div>
+-        )}
++          </aside>
++        </div>
++
++        <footer className="hp-dfim">
++          <span>{user.email}</span>
++          <button onClick={() => setDeleteOpen(true)}>Excluir conta</button>
++        </footer>
+       </div>
++
++      <style>{`
++        .hp-dn{padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:rgba(15,15,26,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:50}
++        .hp-dn-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:1.05rem}
++        .hp-dn-logo em{color:#e879a0;font-style:normal}
++        .hp-dn-dir{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
++        .hp-dn-plano{height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:99px;background:rgba(232,121,160,.12);border:1px solid rgba(232,121,160,.3);color:#f8b6c8;font-size:.74rem;font-weight:800}
++        .hp-dn-pill{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.7);font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;transition:border-color .2s,color .2s}
++        .hp-dn-pill:hover{border-color:rgba(232,121,160,.4);color:#fff}
++        .hp-dc{max-width:1120px;margin:0 auto;padding:34px 20px 40px;position:relative;z-index:1}
++        .hp-dh{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
++        .hp-dh small,.hp-dcard small{font-size:.64rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e879a0}
++        .hp-dh h1{font-size:clamp(1.7rem,3.4vw,2.3rem);font-weight:900;letter-spacing:-.04em;margin:6px 0 6px}
++        .hp-dh p{font-size:.88rem;color:rgba(255,255,255,.45);max-width:520px}
++        .hp-db-primario{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:12px;padding:13px 22px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none;box-shadow:0 10px 30px rgba(232,121,160,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .2s}
++        .hp-db-primario:hover{transform:translateY(-2px)}
++        .hp-db-primario.pequeno{padding:8px 14px;font-size:.78rem}
++        .hp-ds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
++        .hp-dcard{padding:18px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:4px;min-width:0}
++        .hp-dcard.destaque{background:linear-gradient(135deg,rgba(232,121,160,.16),rgba(194,24,91,.05));border-color:rgba(232,121,160,.3)}
++        .hp-dcard b{font-size:1.45rem;font-weight:900;letter-spacing:-.03em;margin-top:4px}
++        .hp-dcard b.menor{font-size:1rem;letter-spacing:-.01em}
++        .hp-dcard span{font-size:.74rem;color:rgba(255,255,255,.42)}
++        .hp-dcard a{font-size:.76rem;font-weight:700;color:#f08fb3;text-decoration:none;margin-top:2px}
++        .hp-dbarra{display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
++        .hp-dbarra em{display:block;height:100%;background:linear-gradient(90deg,#e879a0,#c2185b)}
++        .hp-dgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
++        .hp-dlado{display:flex;flex-direction:column;gap:14px;position:sticky;top:76px}
++        .hp-dbox{padding:18px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
++        .hp-dbox-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
++        .hp-dbox-topo h3{font-size:.92rem;font-weight:800}
++        .hp-dbox-topo span{font-size:.7rem;font-weight:700;color:rgba(255,255,255,.45);padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06)}
++        .hp-dbox-vazio,.hp-dbox-txt{font-size:.78rem;color:rgba(255,255,255,.42);line-height:1.55}
++        .hp-dhist{list-style:none;display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto;margin:0;padding:0}
++        .hp-dhist li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;transition:background .2s}
++        .hp-dhist li:hover{background:rgba(255,255,255,.04)}
++        .hp-dhist li div{flex:1;min-width:0}
++        .hp-dhist b{display:block;font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++        .hp-dhist span{font-size:.7rem;color:rgba(255,255,255,.4)}
++        .hp-dhist button{width:30px;height:30px;flex:none;border-radius:9px;border:1px solid rgba(232,121,160,.3);background:rgba(232,121,160,.1);color:#f8b6c8;cursor:pointer;font-size:.9rem}
++        .hp-dhist button:disabled{opacity:.3;cursor:not-allowed}
++        .hp-dconvite{display:flex;gap:6px;margin-top:12px}
++        .hp-dconvite input{flex:1;min-width:0;height:36px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:0 12px;color:#fff;font-size:.82rem;font-family:inherit;outline:none}
++        .hp-dconvite button{height:36px;padding:0 12px;border-radius:10px;border:none;background:#e879a0;color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit}
++        .hp-dconvite button:disabled{opacity:.5;cursor:not-allowed}
++        .hp-dmembros{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
++        .hp-dmembros li{display:flex;align-items:center;gap:8px;font-size:.78rem;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03)}
++        .hp-dmembros span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
++        .hp-dmembros em{font-style:normal;font-size:.64rem;font-weight:800;color:#fbbf24;cursor:help}
++        .hp-dmembros em.ativo{color:#4ade80}
++        .hp-dmembros button{background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer}
++        .hp-ddicas{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:.78rem;color:rgba(255,255,255,.55);line-height:1.5}
++        .hp-ddicas b{color:#fbbf24}
++        .hp-dvazio{text-align:center;padding:56px 24px;border-radius:20px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07)}
++        .hp-dvazio h2{font-size:1.25rem;font-weight:900;letter-spacing:-.02em;margin:22px 0 8px}
++        .hp-dvazio p{font-size:.86rem;color:rgba(255,255,255,.45);max-width:380px;margin:0 auto 24px;line-height:1.6}
++        .hp-dvazio-radar{position:relative;width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden}
++        .hp-dvazio-radar span{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(232,121,160,.3)}
++        .hp-dvazio-radar span:nth-child(2){inset:22%}
++        .hp-dvazio-radar span:nth-child(3){inset:44%;background:#e879a0;border:none;box-shadow:0 0 16px #e879a0}
++        .hp-dvazio-radar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 290deg,rgba(232,121,160,.45) 359deg,transparent 360deg);animation:hpDGira 2.8s linear infinite}
++        @keyframes hpDGira{to{transform:rotate(360deg)}}
++        .hp-dlimite{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;border-radius:12px;background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.22)}
++        .hp-dlimite p{color:#fb923c;font-size:.85rem;font-weight:700;margin:0}
++        .hp-dres-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
++        .hp-dres-topo h2{font-size:1.25rem;font-weight:900;letter-spacing:-.03em}
++        .hp-dres-topo p{font-size:.8rem;color:rgba(255,255,255,.45);margin-top:2px}
++        .hp-dfim{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:40px;padding-top:18px;border-top:1px solid rgba(255,255,255,.06);font-size:.74rem;color:rgba(255,255,255,.3)}
++        .hp-dfim button{background:none;border:none;color:rgba(255,255,255,.3);font-size:.74rem;text-decoration:underline;cursor:pointer;font-family:inherit}
++        @media (max-width:900px){
++          .hp-dgrid{grid-template-columns:minmax(0,1fr)}
++          .hp-dlado{position:static}
++          .hp-ds{grid-template-columns:repeat(2,minmax(0,1fr))}
++        }
++      `}</style>
+     </div>
+   )
+ }
 diff --git a/honkponk-app/src/app/page.tsx b/honkponk-app/src/app/page.tsx
-index a92105f..34ccfbf 100644
+index a92105f..2760e05 100644
 --- a/honkponk-app/src/app/page.tsx
 +++ b/honkponk-app/src/app/page.tsx
 @@ -10,6 +10,7 @@ import { SearchResults } from '@/components/SearchResults'
@@ -769,7 +1227,7 @@ index a92105f..34ccfbf 100644
        {/* Newsletter */}
        <section style={{ padding: '80px 24px', background: '#0f0f1a' }}>
          <div className="reveal" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
-@@ -303,6 +231,77 @@ export default function HomePage() {
+@@ -303,6 +231,83 @@ export default function HomePage() {
          @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
          .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
          .reveal.visible { opacity: 1; transform: translateY(0); }
@@ -798,11 +1256,17 @@ index a92105f..34ccfbf 100644
 +        .hp-pino-on .hp-pino-svg svg{transform:scale(1.25);transform-origin:50% 100%}
 +        @keyframes hpCai{from{transform:translateY(-60px);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 +        @keyframes hpSombra{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
-+        .hp-balao{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(20,17,31,.94);border:1px solid rgba(232,121,160,.35);box-shadow:0 10px 24px rgba(0,0,0,.45);animation:hpBalao .45s cubic-bezier(.2,1.3,.4,1) .45s both}
-+        .hp-balao:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:rgba(20,17,31,.94);border-right:1px solid rgba(232,121,160,.35);border-bottom:1px solid rgba(232,121,160,.35);transform:rotate(45deg)}
-+        .hp-balao b{font-size:.8rem;color:#fff}
-+        .hp-balao span{grid-column:1;font-size:.66rem;color:#fbbf24;font-weight:600}
-+        .hp-balao i{grid-column:2;grid-row:1/3;font-style:normal;font-size:.68rem;font-weight:800;color:#fff;background:#25d366;border-radius:99px;padding:6px 10px}
++        .hp-balao{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:11px;padding:10px 10px 10px 10px;border-radius:16px;background:#17141f;border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 28px rgba(0,0,0,.5);animation:hpBalao .45s cubic-bezier(.2,1.3,.4,1) .45s both}
++        .hp-balao:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:#17141f;border-right:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);transform:rotate(45deg)}
++        .hp-balao-av{width:34px;height:34px;border-radius:10px;border:1px solid;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800}
++        .hp-balao-txt b{display:block;font-size:.8rem;font-weight:700;color:#fff;letter-spacing:-.01em}
++        .hp-balao-txt span{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:.66rem;font-weight:600}
++        .hp-balao-txt em{font-style:normal;color:#fbbf24}
++        .hp-balao-txt small{color:rgba(255,255,255,.35);font-size:.64rem}
++        .hp-balao-txt u{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.25);margin:0 2px}
++        .hp-balao-txt strong{color:#f08fb3;font-weight:600}
++        .hp-balao i{width:32px;height:32px;border-radius:10px;background:#1fae55;color:#fff;display:flex;align-items:center;justify-content:center;margin-left:4px}
++        .hp-balao i svg{display:block}
 +        @keyframes hpBalao{from{opacity:0;transform:translate(-50%,8px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
 +        .hp-sec{padding:110px 24px;background:#0f0f1a;position:relative}
 +        .hp-sec-alt{background:linear-gradient(180deg,#0f0f1a,#14111f 40%,#0f0f1a)}
@@ -847,15 +1311,583 @@ index a92105f..34ccfbf 100644
        `}</style>
  
      </>
-diff --git a/honkponk-app/src/components/RadarHero.tsx b/honkponk-app/src/components/RadarHero.tsx
+diff --git a/honkponk-app/src/components/AmostraResults.tsx b/honkponk-app/src/components/AmostraResults.tsx
+index 49c5247..943e986 100644
+--- a/honkponk-app/src/components/AmostraResults.tsx
++++ b/honkponk-app/src/components/AmostraResults.tsx
+@@ -4,13 +4,12 @@ import { useRouter } from 'next/navigation'
+ import Link from 'next/link'
+ import { SERVICE_META, SEGMENT_NAMES } from '@/lib/search'
+ import { DemoResults } from '@/components/DemoResults'
++import { LeadCard, LEAD_CARD_CSS } from '@/components/LeadCard'
+ 
+ interface Params { service: string; city: string; segment: string; allBrazil: boolean }
+ interface Lead { name: string; address: string; cidade: string; rating: number; reviews: number; website: string; phone: string }
+ interface Bloqueado { name: string; cidade: string; rating: number; reviews: number }
+ 
+-const tag = (cor: string, fundo: string) => ({ fontSize: '.72rem', fontWeight: 700, color: cor, background: fundo, borderRadius: 6, padding: '3px 8px' })
+-
+ export function AmostraResults({ params, logado = true }: { params: Params; logado?: boolean }) {
+   const router = useRouter()
+   const [estado, setEstado] = useState<'carregando' | 'ok' | 'limite' | 'demo' | 'erro'>('carregando')
+@@ -45,14 +44,17 @@ export function AmostraResults({ params, logado = true }: { params: Params; loga
+ 
+   if (estado === 'demo') return <DemoResults params={params} logado={logado} />
+   if (estado === 'carregando') return (
+-    <div style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(248,182,200,.12)', borderRadius: 20, padding: '48px 28px', textAlign: 'center' }}>
+-      <div style={{ fontSize: '2.4rem', marginBottom: 10, animation: 'pageIn .6s ease infinite alternate' }}>🐽</div>
+-      <div style={{ fontSize: '.9rem', color: 'rgba(255,255,255,.6)' }}>Separando sua amostra grátis…</div>
++    <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 18, padding: '22px 22px' }}>
++      <div style={{ width: 22, height: 22, borderRadius: '50%', border: '2.5px solid #e879a0', borderRightColor: 'transparent', animation: 'hpGiraA .8s linear infinite', flex: 'none' }} />
++      <div>
++        <div style={{ fontSize: '.92rem', fontWeight: 700 }}>Separando sua amostra grátis</div>
++        <div style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.45)', marginTop: 2 }}>{segmento} em capitais do Brasil</div>
++      </div>
++      <style>{`@keyframes hpGiraA{to{transform:rotate(360deg)}}`}</style>
+     </div>
+   )
+   if (estado === 'limite' || estado === 'erro') return (
+     <div style={{ background: 'rgba(251,146,60,.08)', border: '1px solid rgba(251,146,60,.25)', borderRadius: 20, padding: '32px 24px', textAlign: 'center' }}>
+-      <div style={{ fontSize: '2rem', marginBottom: 8 }}>{estado === 'limite' ? '🐽' : '⚠️'}</div>
+       <p style={{ color: '#fdba74', fontWeight: 700, marginBottom: 4 }}>{estado === 'limite' ? 'Libere as buscas ao vivo' : msg}</p>
+       {cta}
+     </div>
+@@ -61,48 +63,41 @@ export function AmostraResults({ params, logado = true }: { params: Params; loga
+   const d = dados!
+   return (
+     <div>
+-      <div style={{ background: 'rgba(232,121,160,.08)', border: '1px solid rgba(232,121,160,.3)', borderRadius: 16, padding: '16px 20px', marginBottom: 16, fontSize: '.9rem', lineHeight: 1.5 }}>
+-        🐽 <b>Amostra grátis:</b> empresas que já foram farejadas recentemente no Honk Ponk, de várias capitais do Brasil. Assine pra buscar <b>ao vivo</b> na <b>sua cidade</b>.
++      <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', background: 'linear-gradient(135deg,rgba(232,121,160,.12),rgba(255,255,255,.02))', border: '1px solid rgba(232,121,160,.28)', borderRadius: 16, padding: '16px 18px', marginBottom: 14 }}>
++        <span style={{ fontSize: '.62rem', fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', background: '#e879a0', color: '#fff', borderRadius: 99, padding: '4px 9px', flex: 'none', marginTop: 1 }}>Amostra</span>
++        <div style={{ fontSize: '.86rem', lineHeight: 1.55, color: 'rgba(255,255,255,.75)' }}>
++          Empresas que já foram farejadas recentemente no Honk Ponk, em várias capitais. Assine pra buscar <b style={{ color: '#fff' }}>ao vivo</b> na <b style={{ color: '#fff' }}>sua cidade</b>.
++        </div>
+       </div>
+-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+-        <div style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', borderRadius: 8, padding: '6px 14px', fontSize: '.82rem', fontWeight: 800 }}>{d.total} {segmento.toLowerCase()} encontrados</div>
+-        <span style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.35)' }}>{meta.name} · Brasil</span>
++      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
++        <b style={{ fontSize: '1.4rem', fontWeight: 900, letterSpacing: '-.03em' }}>{d.total}</b>
++        <span style={{ fontSize: '.85rem', color: 'rgba(255,255,255,.6)' }}>{segmento.toLowerCase()} encontrados</span>
++        <span style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.35)' }}>· {meta.name} · Brasil</span>
+       </div>
+       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+-        {d.leads.map(p => (
+-          <div key={p.name + p.address} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(248,182,200,.12)', borderRadius: 16, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', animation: 'pageIn .35s ease both' }}>
+-            <div style={{ flex: 1, minWidth: 200 }}>
+-              <div style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 6 }}>{p.name}</div>
+-              <div style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.4)', marginBottom: 8 }}>📍 {p.address || p.cidade}</div>
+-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+-                {p.rating > 0 && <span style={tag('#fbbf24', 'rgba(251,191,36,.08)')}>⭐ {p.rating} ({p.reviews})</span>}
+-                {!p.website && <span style={tag('#f8b6c8', 'rgba(232,121,160,.1)')}>Sem site</span>}
+-                {p.phone && <span style={tag('rgba(255,255,255,.55)', 'rgba(255,255,255,.06)')}>{p.phone}</span>}
+-              </div>
+-            </div>
+-            <div style={{ display: 'flex', gap: 8 }}>
+-              {p.phone && <a href={`https://wa.me/55${p.phone.replace(/\D/g, '')}?text=${encodeURIComponent(meta.waMsg(p.name))}`} target="_blank" rel="noopener noreferrer" style={{ background: 'linear-gradient(135deg,#25D366,#128C7E)', color: '#fff', borderRadius: 10, padding: '8px 16px', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none' }}>💬 WhatsApp</a>}
+-              <a href={`https://www.google.com/search?q=${encodeURIComponent(p.name + ' instagram')}`} target="_blank" rel="noopener noreferrer" style={{ background: 'rgba(255,255,255,.08)', color: '#fff', borderRadius: 10, padding: '8px 16px', fontSize: '.8rem', fontWeight: 700, textDecoration: 'none' }}>📷 Instagram</a>
+-            </div>
+-          </div>
++        {d.leads.map((p, i) => (
++          <LeadCard key={p.name + p.address} lead={p} local={p.cidade}
++            waLink={p.phone ? `https://wa.me/55${p.phone.replace(/\D/g, '')}?text=${encodeURIComponent(meta.waMsg(p.name))}` : undefined}
++            style={{ animation: `fadeUp .35s ease ${i * 0.05}s both` }} />
+         ))}
+       </div>
+       {d.bloqueados.length > 0 && (
+         <div style={{ position: 'relative', marginTop: 8 }}>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, filter: 'blur(5px)', opacity: .6, pointerEvents: 'none', userSelect: 'none' }} aria-hidden>
+             {d.bloqueados.slice(0, 4).map((p, i) => (
+-              <div key={i} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(248,182,200,.1)', borderRadius: 16, padding: '16px 20px' }}>
+-                <div style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 6 }}>{p.name}</div>
+-                <div style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.4)' }}>📍 {p.cidade} · (13) 9••••-••••</div>
++              <div key={i} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.07)', borderRadius: 16, padding: '16px 18px' }}>
++                <div style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 6 }}>{p.name}</div>
++                <div style={{ fontSize: '.76rem', color: 'rgba(255,255,255,.4)' }}>{p.cidade} · (13) 9••••-••••</div>
+               </div>
+             ))}
+           </div>
+           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+-            <div style={{ background: 'rgba(22,22,42,.9)', border: '1px solid rgba(232,121,160,.35)', borderRadius: 14, padding: '10px 18px', fontWeight: 700, fontSize: '.9rem' }}>🔒 +{d.total - d.leads.length} empresas</div>
++            <div style={{ background: '#17141f', border: '1px solid rgba(232,121,160,.35)', borderRadius: 12, padding: '10px 16px', fontWeight: 700, fontSize: '.86rem', boxShadow: '0 12px 30px rgba(0,0,0,.4)' }}>+{d.total - d.leads.length} empresas bloqueadas</div>
+           </div>
+         </div>
+       )}
+       {cta}
++      <style>{LEAD_CARD_CSS}</style>
+     </div>
+   )
+ }
+diff --git a/honkponk-app/src/components/LeadCard.tsx b/honkponk-app/src/components/LeadCard.tsx
 new file mode 100644
-index 0000000..a3fc6b3
+index 0000000..21365a6
 --- /dev/null
-+++ b/honkponk-app/src/components/RadarHero.tsx
-@@ -0,0 +1,166 @@
++++ b/honkponk-app/src/components/LeadCard.tsx
+@@ -0,0 +1,106 @@
++'use client'
++
++export interface LeadCardData {
++  name: string
++  address?: string
++  rating?: number
++  reviews?: number
++  website?: string
++  phone?: string
++  isOpen?: boolean | null
++}
++
++const TONS = ['#e879a0', '#f59e9e', '#c084fc', '#fb923c', '#60a5fa', '#4ade80', '#f472b6', '#fbbf24']
++
++export function iniciais(nome: string) {
++  const p = nome.replace(/[^0-9A-Za-zÀ-ÿ ]/g, ' ').split(' ').filter(w => w.length > 1)
++  return ((p[0]?.[0] || nome[0] || '?') + (p[1]?.[0] || '')).toUpperCase()
++}
++
++export function tom(nome: string) {
++  let h = 0
++  for (const c of nome) h = (h * 31 + c.charCodeAt(0)) >>> 0
++  return TONS[h % TONS.length]
++}
++
++export const IconeZap = ({ s = 14 }: { s?: number }) => (
++  <svg width={s} height={s} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
++)
++const IconeInsta = () => (
++  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
++)
++const IconeSite = () => (
++  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>
++)
++const IconePin = () => (
++  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg>
++)
++
++export function LeadCard({ lead, indice, waLink, quente, ideal, local, style }: {
++  lead: LeadCardData; indice?: number; waLink?: string; quente?: boolean; ideal?: boolean; local?: string; style?: React.CSSProperties
++}) {
++  const cor = tom(lead.name)
++  const endereco = lead.address || local
++  return (
++    <div className="hp-lc" style={style}>
++      <div className="hp-lc-av" style={{ color: cor, background: `${cor}1f`, borderColor: `${cor}40` }}>
++        {iniciais(lead.name)}
++        {indice !== undefined && <i>{indice}</i>}
++      </div>
++      <div className="hp-lc-corpo">
++        <div className="hp-lc-topo">
++          <b>{lead.name}</b>
++          {quente && <span className="hp-lc-selo quente">Lead quente</span>}
++          {ideal && <span className="hp-lc-selo ideal">Cliente ideal</span>}
++        </div>
++        {endereco && <div className="hp-lc-end"><IconePin />{endereco}</div>}
++        <div className="hp-lc-meta">
++          {!!lead.rating && lead.rating > 0 && <span className="estrela">★ {lead.rating}<em>({lead.reviews})</em></span>}
++          {lead.website ? <span className="ok">Tem site</span> : <span className="rosa">Sem site</span>}
++          {lead.isOpen === true && <span className="ok">Aberto agora</span>}
++          {lead.phone && <span>{lead.phone}</span>}
++        </div>
++      </div>
++      <div className="hp-lc-acoes">
++        {lead.phone && waLink && (
++          <a className="hp-lc-zap" href={waLink} target="_blank" rel="noopener noreferrer"><IconeZap />WhatsApp</a>
++        )}
++        <a className="hp-lc-ic" title="Instagram" href={`https://www.google.com/search?q=${encodeURIComponent(lead.name + ' instagram')}`} target="_blank" rel="noopener noreferrer"><IconeInsta /></a>
++        {lead.website && <a className="hp-lc-ic" title="Site" href={lead.website} target="_blank" rel="noopener noreferrer"><IconeSite /></a>}
++      </div>
++    </div>
++  )
++}
++
++export const LEAD_CARD_CSS = `
++.hp-lc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);transition:border-color .2s,background .2s,transform .2s}
++.hp-lc:hover{border-color:rgba(232,121,160,.35);background:rgba(255,255,255,.045)}
++.hp-lc-av{position:relative;width:42px;height:42px;flex:none;border-radius:12px;border:1px solid;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;letter-spacing:.02em}
++.hp-lc-av i{position:absolute;right:-6px;bottom:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#1b1828;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-style:normal;font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center}
++.hp-lc-corpo{flex:1;min-width:0}
++.hp-lc-topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
++.hp-lc-topo b{font-size:.95rem;font-weight:700;letter-spacing:-.01em}
++.hp-lc-selo{font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:.02em}
++.hp-lc-selo.quente{color:#fbbf24;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25)}
++.hp-lc-selo.ideal{color:#f8b6c8;background:rgba(232,121,160,.1);border:1px solid rgba(232,121,160,.3)}
++.hp-lc-end{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:.76rem;color:rgba(255,255,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.hp-lc-end svg{flex:none}
++.hp-lc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:.72rem;color:rgba(255,255,255,.5);font-weight:600}
++.hp-lc-meta span{display:inline-flex;align-items:center;gap:4px}
++.hp-lc-meta span+span:before{content:"";width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.2);margin-right:8px}
++.hp-lc-meta .estrela{color:#fbbf24}
++.hp-lc-meta em{font-style:normal;color:rgba(255,255,255,.35);font-weight:500;margin-left:2px}
++.hp-lc-meta .rosa{color:#f08fb3}
++.hp-lc-meta .ok{color:#4ade80}
++.hp-lc-acoes{display:flex;align-items:center;gap:6px;flex:none}
++.hp-lc-zap{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:11px;background:#1fae55;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;transition:background .2s}
++.hp-lc-zap:hover{background:#25d366}
++.hp-lc-ic{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.65);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:color .2s,border-color .2s}
++.hp-lc-ic:hover{color:#fff;border-color:rgba(232,121,160,.4)}
++@media (max-width:600px){
++  .hp-lc{flex-wrap:wrap;align-items:flex-start}
++  .hp-lc-corpo{flex-basis:calc(100% - 56px)}
++  .hp-lc-acoes{width:100%;padding-left:56px}
++  .hp-lc-zap{flex:1;justify-content:center}
++}
++`
+diff --git a/honkponk-app/src/components/QuizOverlay.tsx b/honkponk-app/src/components/QuizOverlay.tsx
+index 1b84b65..f35298b 100644
+--- a/honkponk-app/src/components/QuizOverlay.tsx
++++ b/honkponk-app/src/components/QuizOverlay.tsx
+@@ -5,7 +5,7 @@ import { SERVICE_META, SEGMENT_NAMES } from '@/lib/search'
+ interface QuizData { service: string; city: string; segment: string; allBrazil: boolean }
+ 
+ const SERVICES = [
+-  { key: 'sites', icon: '🌐', name: 'Criação de Sites', desc: 'Sem site no Google' },
++  { key: 'sites', icon: '🌐', name: 'Criação de Sites', desc: 'Empresas sem site' },
+   { key: 'marketing', icon: '📱', name: 'Marketing Digital', desc: 'Presença online fraca' },
+   { key: 'design', icon: '🎨', name: 'Design Gráfico', desc: 'Todos os negócios' },
+   { key: 'contabilidade', icon: '📊', name: 'Contabilidade', desc: 'Empresas menores' },
+@@ -29,6 +29,19 @@ const SEGMENTS = [
+   { value: 'construction', label: 'Construção Civil' },
+ ]
+ 
++const ICONES: Record<string, JSX.Element> = {
++  sites: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></>,
++  marketing: <><path d="M4 14V10l11-5v14L4 14z" /><path d="M8 15v4a2 2 0 004 0v-2.5M18 9.5a3 3 0 010 5" /></>,
++  design: <><path d="M12 3a9 9 0 100 18c1.1 0 1.6-.8 1.6-1.6 0-1.4-1.2-1.6-1.2-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 005-5c0-4-4-7.2-9-7.2z" /><circle cx="7.5" cy="11" r="1.2" /><circle cx="10.5" cy="7.2" r="1.2" /><circle cx="15" cy="7.5" r="1.2" /></>,
++  contabilidade: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8" /></>,
++  software: <><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M10 9l-2 2 2 2M14 9l2 2-2 2" /></>,
++  foto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
++  rh: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14.2c2.8.3 5 2.6 5 5.8" /></>,
++  produtos: <><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z" /><path d="M3 7.5L12 12l9-4.5M12 12v9" /></>,
++  outros: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
++}
++const Icone = ({ k }: { k: string }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICONES[k] || ICONES.outros}</svg>
++
+ export function QuizOverlay({ open, onClose, onSearch }: { open: boolean; onClose: () => void; onSearch: (data: QuizData) => void }) {
+   const [step, setStep] = useState(1)
+   const [service, setService] = useState('')
+@@ -50,71 +63,126 @@ export function QuizOverlay({ open, onClose, onSearch }: { open: boolean; onClos
+ 
+   if (!open) return null
+ 
++  const podeSeguir2 = !!(city || allBrazil) && !!segment
++
+   return (
+-    <div style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(8,8,16,.85)', backdropFilter: 'blur(12px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}
+-      onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+-      <div className="animate-quiz-in" style={{ background: '#16162a', border: '1px solid rgba(248,182,200,0.18)', borderRadius: 24, width: '100%', maxWidth: 680, padding: '40px', boxShadow: '0 40px 100px rgba(0,0,0,.8)', maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}>
+-        <button onClick={onClose} style={{ position: 'absolute', top: 18, right: 22, background: 'none', border: 'none', color: 'rgba(255,255,255,.3)', fontSize: '1.4rem', cursor: 'pointer' }}>✕</button>
+-        <div style={{ display: 'flex', gap: 6, marginBottom: 28 }}>
+-          {[1,2,3].map(i => <div key={i} style={{ height: 4, flex: 1, borderRadius: 2, background: i <= step ? '#e879a0' : 'rgba(255,255,255,.1)', transition: 'background .3s' }} />)}
++    <div className="hp-q-fundo" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
++      <div className="hp-q animate-quiz-in">
++        <div className="hp-q-topo">
++          <div className="hp-q-passos">
++            {['Serviço', 'Região', 'Confirmar'].map((t, i) => (
++              <span key={t} className={i + 1 < step ? 'ok' : i + 1 === step ? 'on' : ''}><i>{i + 1}</i>{t}</span>
++            ))}
++          </div>
++          <button onClick={onClose} className="hp-q-x" aria-label="Fechar">✕</button>
+         </div>
+ 
+         {step === 1 && (
+           <div>
+-            <div style={{ fontSize: '.75rem', fontWeight: 700, color: '#e879a0', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10 }}>Passo 1 de 3</div>
+-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: 8 }}>O que você oferece?</h2>
+-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(130px,1fr))', gap: 10, marginBottom: 28 }}>
++            <h2>O que você oferece?</h2>
++            <p className="hp-q-sub">A gente filtra os negócios que mais precisam desse serviço.</p>
++            <div className="hp-q-grade">
+               {SERVICES.map(s => (
+-                <div key={s.key} onClick={() => setService(s.key)} style={{ background: service === s.key ? 'rgba(232,121,160,.12)' : 'rgba(255,255,255,.04)', border: `1.5px solid ${service === s.key ? '#e879a0' : 'rgba(255,255,255,.08)'}`, borderRadius: 16, padding: '18px 14px', cursor: 'pointer', textAlign: 'center', transition: 'all .2s' }}>
+-                  <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>{s.icon}</div>
+-                  <div style={{ fontSize: '.82rem', fontWeight: 700 }}>{s.name}</div>
+-                  <div style={{ fontSize: '.7rem', color: 'rgba(255,255,255,.4)', marginTop: 4 }}>{s.desc}</div>
+-                </div>
++                <button key={s.key} onClick={() => setService(s.key)} className={'hp-q-op' + (service === s.key ? ' on' : '')}>
++                  <span className="hp-q-ic"><Icone k={s.key} /></span>
++                  <span className="hp-q-txt"><b>{s.name}</b><em>{s.desc}</em></span>
++                </button>
+               ))}
+             </div>
+-            <button disabled={!service} onClick={() => setStep(2)} style={{ width: '100%', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px 28px', fontSize: '.95rem', fontWeight: 700, cursor: service ? 'pointer' : 'not-allowed', opacity: service ? 1 : 0.4, fontFamily: 'inherit' }}>Próximo →</button>
++            <button disabled={!service} onClick={() => setStep(2)} className="hp-q-btn">Continuar <span aria-hidden>→</span></button>
+           </div>
+         )}
+ 
+         {step === 2 && (
+           <div>
+-            <div style={{ fontSize: '.75rem', fontWeight: 700, color: '#e879a0', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10 }}>Passo 2 de 3</div>
+-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: 8 }}>Onde e para quem?</h2>
+-            <input type="text" value={city} onChange={e => setCity(e.target.value)} disabled={allBrazil} placeholder="Cidade (ex: Santos, Campinas)" style={{ width: '100%', background: 'rgba(255,255,255,.06)', border: '1.5px solid rgba(255,255,255,.12)', borderRadius: 14, padding: '16px 20px', color: '#fff', fontSize: '1rem', fontFamily: 'inherit', outline: 'none', marginBottom: 16, opacity: allBrazil ? 0.35 : 1 }} />
+-            <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18, cursor: 'pointer', fontSize: '.85rem', color: 'rgba(255,255,255,.5)' }}>
+-              <input type="checkbox" checked={allBrazil} onChange={e => { setAllBrazil(e.target.checked); if (e.target.checked) setCity('') }} style={{ width: 16, height: 16, accentColor: '#e879a0' }} />
+-              Buscar em <strong style={{ color: 'rgba(255,255,255,.8)', marginLeft: 4 }}>todo o Brasil</strong>
++            <h2>Onde e para quem?</h2>
++            <p className="hp-q-sub">Digite a cidade ou busque no Brasil inteiro.</p>
++            <label className="hp-q-campo">
++              <span>Cidade</span>
++              <input type="text" value={city} onChange={e => setCity(e.target.value)} disabled={allBrazil} placeholder="Ex: Santos, Campinas" />
+             </label>
+-            <select value={segment} onChange={e => setSegment(e.target.value)} style={{ width: '100%', background: 'rgba(255,255,255,.06)', border: '1.5px solid rgba(255,255,255,.12)', borderRadius: 14, padding: '16px 20px', color: segment ? '#fff' : 'rgba(255,255,255,.3)', fontSize: '1rem', fontFamily: 'inherit', outline: 'none', cursor: 'pointer', appearance: 'none', marginBottom: 28 }}>
+-              <option value="" style={{ background: '#16162a' }}>Selecione o tipo de negócio...</option>
+-              {SEGMENTS.map(s => <option key={s.value} value={s.value} style={{ background: '#16162a', color: '#fff' }}>{s.label}</option>)}
+-            </select>
+-            <div style={{ display: 'flex', gap: 12 }}>
+-              <button onClick={() => setStep(1)} style={{ background: 'none', border: '1px solid rgba(255,255,255,.12)', color: 'rgba(255,255,255,.5)', borderRadius: 12, padding: '12px 22px', fontSize: '.9rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>← Voltar</button>
+-              <button disabled={!(city || allBrazil) || !segment} onClick={() => setStep(3)} style={{ flex: 1, background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px 28px', fontSize: '.95rem', fontWeight: 700, cursor: (city || allBrazil) && segment ? 'pointer' : 'not-allowed', opacity: (city || allBrazil) && segment ? 1 : 0.4, fontFamily: 'inherit' }}>Próximo →</button>
++            <label className="hp-q-check">
++              <input type="checkbox" checked={allBrazil} onChange={e => { setAllBrazil(e.target.checked); if (e.target.checked) setCity('') }} />
++              <span>Buscar em <b>todo o Brasil</b></span>
++            </label>
++            <label className="hp-q-campo">
++              <span>Tipo de negócio</span>
++              <select value={segment} onChange={e => setSegment(e.target.value)} className={segment ? '' : 'vazio'}>
++                <option value="">Selecione…</option>
++                {SEGMENTS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
++              </select>
++            </label>
++            <div className="hp-q-rodape">
++              <button onClick={() => setStep(1)} className="hp-q-voltar">Voltar</button>
++              <button disabled={!podeSeguir2} onClick={() => setStep(3)} className="hp-q-btn">Continuar <span aria-hidden>→</span></button>
+             </div>
+           </div>
+         )}
+ 
+         {step === 3 && (
+           <div>
+-            <div style={{ fontSize: '.75rem', fontWeight: 700, color: '#e879a0', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10 }}>Passo 3 de 3</div>
+-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: 8 }}>Tudo certo!</h2>
+-            <div style={{ background: 'rgba(248,182,200,.07)', border: '1px solid rgba(248,182,200,.2)', borderRadius: 14, padding: 20, marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'rgba(255,255,255,.4)', fontSize: '.82rem' }}>Seu serviço</span><span style={{ fontWeight: 700 }}>{meta.icon} {meta.name}</span></div>
+-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'rgba(255,255,255,.4)', fontSize: '.82rem' }}>Região</span><span style={{ fontWeight: 700 }}>{allBrazil ? '🇧🇷 Todo o Brasil' : city}</span></div>
+-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'rgba(255,255,255,.4)', fontSize: '.82rem' }}>Segmento</span><span style={{ fontWeight: 700 }}>{segName}</span></div>
+-            </div>
+-            <div style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.4)', lineHeight: 1.5, marginBottom: 24, padding: 14, background: 'rgba(255,255,255,.03)', borderRadius: 10, borderLeft: '3px solid #e879a0' }}>
+-              🎯 <strong>Filtro ativo:</strong> {meta.filterLabel}
++            <h2>Tudo certo</h2>
++            <p className="hp-q-sub">Confira e comece a busca.</p>
++            <div className="hp-q-resumo">
++              <div><span>Seu serviço</span><b>{meta.name}</b></div>
++              <div><span>Região</span><b>{allBrazil ? 'Todo o Brasil' : city}</b></div>
++              <div><span>Segmento</span><b>{segName}</b></div>
++              <div><span>Filtro ativo</span><b>{meta.filterLabel}</b></div>
+             </div>
+-            <div style={{ display: 'flex', gap: 12 }}>
+-              <button onClick={() => setStep(2)} style={{ background: 'none', border: '1px solid rgba(255,255,255,.12)', color: 'rgba(255,255,255,.5)', borderRadius: 12, padding: '12px 22px', fontSize: '.9rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>← Voltar</button>
+-              <button onClick={() => onSearch({ service, city, segment, allBrazil })} style={{ flex: 1, background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px 28px', fontSize: '.95rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>🔍 Buscar leads agora</button>
++            <div className="hp-q-rodape">
++              <button onClick={() => setStep(2)} className="hp-q-voltar">Voltar</button>
++              <button onClick={() => onSearch({ service, city, segment, allBrazil })} className="hp-q-btn">Buscar leads agora <span aria-hidden>→</span></button>
+             </div>
+           </div>
+         )}
+       </div>
++      <style>{`
++        .hp-q-fundo{position:fixed;inset:0;z-index:2000;background:rgba(8,8,16,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px}
++        .hp-q{position:relative;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;background:#15121e;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:26px 28px 28px;box-shadow:0 40px 100px rgba(0,0,0,.7)}
++        .hp-q-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
++        .hp-q-passos{display:flex;gap:6px;flex-wrap:wrap}
++        .hp-q-passos span{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:700;color:rgba(255,255,255,.35);padding:5px 10px 5px 5px;border-radius:99px;background:rgba(255,255,255,.03)}
++        .hp-q-passos i{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.66rem;background:rgba(255,255,255,.08)}
++        .hp-q-passos span.on{color:#fff;background:rgba(232,121,160,.12)}
++        .hp-q-passos span.on i{background:#e879a0}
++        .hp-q-passos span.ok{color:rgba(255,255,255,.6)}
++        .hp-q-passos span.ok i{background:#4ade80;color:#0f0f1a}
++        .hp-q-x{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.5);cursor:pointer}
++        .hp-q h2{font-size:1.55rem;font-weight:900;letter-spacing:-.03em}
++        .hp-q-sub{font-size:.86rem;color:rgba(255,255,255,.45);margin:4px 0 20px}
++        .hp-q-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}
++        .hp-q-op{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:#fff;cursor:pointer;font-family:inherit;transition:border-color .2s,background .2s}
++        .hp-q-op:hover{border-color:rgba(232,121,160,.35)}
++        .hp-q-op.on{border-color:#e879a0;background:rgba(232,121,160,.1);box-shadow:0 0 0 3px rgba(232,121,160,.12)}
++        .hp-q-ic{width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:rgba(255,255,255,.7)}
++        .hp-q-op.on .hp-q-ic{background:#e879a0;color:#fff}
++        .hp-q-txt b{display:block;font-size:.86rem;font-weight:700}
++        .hp-q-txt em{display:block;font-style:normal;font-size:.72rem;color:rgba(255,255,255,.42);margin-top:1px}
++        .hp-q-btn{flex:1;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:12px;padding:15px 24px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(232,121,160,.25)}
++        .hp-q-btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
++        .hp-q-campo{display:block;margin-bottom:14px}
++        .hp-q-campo>span{display:block;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:7px}
++        .hp-q-campo input,.hp-q-campo select{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;color:#fff;font-size:.98rem;font-family:inherit;outline:none;appearance:none;transition:border-color .2s}
++        .hp-q-campo input:focus,.hp-q-campo select:focus{border-color:#e879a0}
++        .hp-q-campo input:disabled{opacity:.35}
++        .hp-q-campo select.vazio{color:rgba(255,255,255,.35)}
++        .hp-q-campo option{background:#15121e;color:#fff}
++        .hp-q-check{display:flex;align-items:center;gap:10px;margin:-2px 0 18px;font-size:.85rem;color:rgba(255,255,255,.55);cursor:pointer}
++        .hp-q-check input{width:16px;height:16px;accent-color:#e879a0}
++        .hp-q-check b{color:#fff}
++        .hp-q-rodape{display:flex;gap:10px;margin-top:22px}
++        .hp-q-voltar{padding:0 20px;border-radius:12px;background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit}
++        .hp-q-resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden}
++        .hp-q-resumo div{background:#1a1724;padding:14px 16px;min-width:0}
++        .hp-q-resumo span{display:block;font-size:.64rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:5px}
++        .hp-q-resumo b{font-size:.9rem;font-weight:700}
++        @media (max-width:560px){
++          .hp-q{padding:20px 18px 22px}
++          .hp-q-grade{grid-template-columns:minmax(0,1fr)}
++          .hp-q-passos span{font-size:0;gap:0;padding:5px}
++          .hp-q-passos span.on{font-size:.72rem;gap:7px;padding-right:10px}
++        }
++      `}</style>
+     </div>
+   )
+ }
+diff --git a/honkponk-app/src/components/RadarBusca.tsx b/honkponk-app/src/components/RadarBusca.tsx
+new file mode 100644
+index 0000000..be53eab
+--- /dev/null
++++ b/honkponk-app/src/components/RadarBusca.tsx
+@@ -0,0 +1,140 @@
 +'use client'
 +import { useEffect, useRef, useState } from 'react'
 +import 'maplibre-gl/dist/maplibre-gl.css'
++import { estiloMapa, MAPA_ESTILO, BRASIL_BBOX } from '@/lib/mapa'
++
++interface Cidade { lat: number; lng: number; name: string }
++
++const BLIPS = [[22, 30], [64, 22], [74, 58], [35, 70], [52, 44], [18, 55], [80, 36], [44, 18], [60, 78], [28, 44], [70, 70], [48, 62]]
++
++export function RadarBusca({ centro, todoBrasil, cidades, feitas, etapa, local, segmento, servico }: {
++  centro: { lat: number; lng: number } | null
++  todoBrasil: boolean
++  cidades: Cidade[]
++  feitas: number
++  etapa: 'localizando' | 'varrendo' | 'filtrando'
++  local: string
++  segmento: string
++  servico: string
++}) {
++  const box = useRef<HTMLDivElement>(null)
++  const mapa = useRef<any>(null)
++  const marcas = useRef<HTMLDivElement[]>([])
++  const [pronto, setPronto] = useState(false)
++
++  useEffect(() => {
++    if (!todoBrasil && !centro) return
++    let vivo = true
++    ;(async () => {
++      const maplibregl = (await import('maplibre-gl')).default
++      if (!vivo || !box.current) return
++      const pontos = cidades.map(c => [c.lng, c.lat])
++      const m = new maplibregl.Map({
++        container: box.current, style: MAPA_ESTILO, interactive: false, attributionControl: false, fadeDuration: 0,
++        pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), renderWorldCopies: false, antialias: false,
++        ...(todoBrasil ? { bounds: BRASIL_BBOX, fitBoundsOptions: { padding: 30 } } : { center: [centro!.lng, centro!.lat] as [number, number], zoom: 12.4 }),
++      })
++      mapa.current = m
++      m.on('style.load', () => estiloMapa(m, todoBrasil, []))
++      if (todoBrasil) {
++        marcas.current = pontos.map(p => {
++          const el = document.createElement('div')
++          el.className = 'hp-rb-cid'
++          el.innerHTML = '<span></span><i></i>'
++          new maplibregl.Marker({ element: el }).setLngLat(p as [number, number]).addTo(m)
++          return el
++        })
++      }
++      m.once('idle', () => { if (vivo) setPronto(true) })
++      if (!todoBrasil) m.once('idle', () => m.easeTo({ zoom: 12.9, duration: 30000, easing: (t: number) => t }))
++    })()
++    return () => { vivo = false; mapa.current?.remove(); mapa.current = null }
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [todoBrasil, centro?.lat, centro?.lng])
++
++  useEffect(() => {
++    marcas.current.forEach((el, i) => el.classList.toggle('feita', i < feitas))
++  }, [feitas, pronto])
++
++  const passos = [
++    { k: 'localizando', t: todoBrasil ? 'Preparando a varredura' : `Localizando ${local}`, d: todoBrasil ? `${cidades.length} capitais, uma por região` : 'Centro da busca definido' },
++    { k: 'varrendo', t: `Varrendo ${segmento.toLowerCase()}`, d: todoBrasil ? `${Math.min(feitas, cidades.length)} de ${cidades.length} capitais` : 'Empresas num raio de até 45 km' },
++    { k: 'filtrando', t: `Filtrando para ${servico}`, d: 'Separando quem tem mais chance de fechar' },
++  ]
++  const atual = passos.findIndex(p => p.k === etapa)
++
++  return (
++    <div className="hp-rb">
++      <div className="hp-rb-mapa">
++        <div ref={box} className={'hp-rb-gl' + (pronto ? ' on' : '')} />
++        <div className="hp-rb-radar" aria-hidden>
++          <div className="hp-rb-aneis"><span /><span /><span /></div>
++          <div className="hp-rb-varre" />
++          {!todoBrasil && BLIPS.map(([x, y], i) => <b key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.37) % 4}s` }} />)}
++          <div className="hp-rb-centro" />
++        </div>
++        <div className="hp-rb-tag"><span className="hp-rb-dot" />{todoBrasil ? 'Todo o Brasil' : local}</div>
++      </div>
++      <div className="hp-rb-lado">
++        <small>Busca em andamento</small>
++        <h3>{etapa === 'filtrando' ? 'Quase lá…' : 'Farejando clientes…'}</h3>
++        <ol>
++          {passos.map((p, i) => (
++            <li key={p.k} className={i < atual ? 'ok' : i === atual ? 'agora' : ''}>
++              <span className="hp-rb-ic">{i < atual ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : i === atual ? <i /> : null}</span>
++              <div><b>{p.t}</b><em>{p.d}</em></div>
++            </li>
++          ))}
++        </ol>
++        {todoBrasil && (
++          <div className="hp-rb-chips">
++            {cidades.map((c, i) => <span key={c.name} className={i < feitas ? 'ok' : ''}>{c.name}</span>)}
++          </div>
++        )}
++      </div>
++      <style>{`
++        .hp-rb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:#14111d;border:1px solid rgba(255,255,255,.08);animation:fadeUp .4s ease both}
++        .hp-rb-mapa{position:relative;min-height:340px;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(232,121,160,.12),transparent 70%),#121019;overflow:hidden}
++        .hp-rb-gl{position:absolute;inset:0;opacity:0;transition:opacity .8s}
++        .hp-rb-gl.on{opacity:1}
++        .hp-rb-radar{position:absolute;left:50%;top:50%;width:min(84%,300px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
++        .hp-rb-aneis span{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(232,121,160,.35)}
++        .hp-rb-aneis span:nth-child(2){inset:18%;border-color:rgba(232,121,160,.25)}
++        .hp-rb-aneis span:nth-child(3){inset:36%;border-color:rgba(232,121,160,.2)}
++        .hp-rb-varre{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(232,121,160,0) 0deg,rgba(232,121,160,0) 290deg,rgba(232,121,160,.08) 320deg,rgba(232,121,160,.42) 359deg,rgba(232,121,160,0) 360deg);animation:hpGira 2.8s linear infinite;will-change:transform}
++        .hp-rb-centro{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(232,121,160,.5),0 0 18px #e879a0}
++        .hp-rb-radar b{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f08fb3;box-shadow:0 0 10px #e879a0;opacity:0;animation:hpBlip 4s ease-out infinite}
++        @keyframes hpGira{to{transform:rotate(360deg)}}
++        @keyframes hpBlip{0%{opacity:0;transform:scale(.3)}8%{opacity:1;transform:scale(1.3)}20%{transform:scale(1)}70%{opacity:.8}100%{opacity:0}}
++        .hp-rb-tag{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:rgba(18,16,25,.9);border:1px solid rgba(255,255,255,.1);font-size:.76rem;font-weight:700}
++        .hp-rb-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18);animation:blink 1.6s ease-in-out infinite}
++        .hp-rb-cid{width:12px;height:12px}
++        .hp-rb-cid i{position:absolute;inset:2px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .4s}
++        .hp-rb-cid span{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(232,121,160,.6);animation:hpRbCid 1.8s ease-out infinite}
++        .hp-rb-cid.feita i{background:#4ade80;box-shadow:0 0 10px #4ade80}
++        .hp-rb-cid.feita span{border-color:rgba(74,222,128,.6);animation:none;opacity:0}
++        @keyframes hpRbCid{from{transform:scale(1);opacity:1}to{transform:scale(3.4);opacity:0}}
++        .hp-rb-lado{padding:26px 24px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid rgba(255,255,255,.06)}
++        .hp-rb-lado>small{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e879a0}
++        .hp-rb-lado h3{font-size:1.35rem;font-weight:900;letter-spacing:-.03em;margin:6px 0 20px}
++        .hp-rb-lado ol{list-style:none;display:flex;flex-direction:column;gap:16px;margin:0;padding:0}
++        .hp-rb-lado li{display:flex;gap:12px;align-items:flex-start;opacity:.38;transition:opacity .3s}
++        .hp-rb-lado li.ok,.hp-rb-lado li.agora{opacity:1}
++        .hp-rb-ic{width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#0f0f1a}
++        .hp-rb-lado li.ok .hp-rb-ic{background:#4ade80;border-color:#4ade80}
++        .hp-rb-lado li.agora .hp-rb-ic{border-color:#e879a0}
++        .hp-rb-ic i{width:12px;height:12px;border-radius:50%;border:2px solid #e879a0;border-right-color:transparent;animation:hpGira .8s linear infinite}
++        .hp-rb-lado li b{display:block;font-size:.88rem;font-weight:700}
++        .hp-rb-lado li em{display:block;font-style:normal;font-size:.74rem;color:rgba(255,255,255,.42);margin-top:2px}
++        .hp-rb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
++        .hp-rb-chips span{font-size:.7rem;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.08);transition:all .3s}
++        .hp-rb-chips span.ok{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
++        @media (max-width:720px){
++          .hp-rb{grid-template-columns:minmax(0,1fr)}
++          .hp-rb-mapa{min-height:280px}
++          .hp-rb-lado{border-left:none;border-top:1px solid rgba(255,255,255,.06);padding:22px 20px}
++        }
++      `}</style>
++    </div>
++  )
++}
+diff --git a/honkponk-app/src/components/RadarHero.tsx b/honkponk-app/src/components/RadarHero.tsx
+new file mode 100644
+index 0000000..807f655
+--- /dev/null
++++ b/honkponk-app/src/components/RadarHero.tsx
+@@ -0,0 +1,144 @@
++'use client'
++import { useEffect, useRef, useState } from 'react'
++import 'maplibre-gl/dist/maplibre-gl.css'
++import { estiloMapa, MAPA_ESTILO, BRASIL_BBOX } from '@/lib/mapa'
++import { iniciais, tom } from '@/components/LeadCard'
 +
 +const CIDADES = [
 +  { nome: 'São Paulo, SP', c: [-46.6565, -23.5614], lead: ['Barbearia Navalha', 4.9, 312] },
@@ -873,33 +1905,8 @@ index 0000000..a3fc6b3
 +const LL = (c: readonly number[]) => [c[0], c[1]] as [number, number]
 +
 +const OFFSETS = [[0, 0], [.0034, .0021], [.0019, -.0024], [-.0031, -.0017], [.0052, -.0004], [-.0012, .0033], [-.0047, .0016], [.0041, -.0036]]
-+const BRASIL_BBOX: [[number, number], [number, number]] = [[-73.5, -33.5], [-34.8, 5]]
++const ZAP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.25.69-1.44 1.32-2 1.4-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.18 1.41z"/></svg>'
 +const PINO = '<svg viewBox="0 0 30 40" width="30" height="40"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08fb3"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M15 39C15 39 2 24.5 2 14.5a13 13 0 0 1 26 0C28 24.5 15 39 15 39z" fill="url(#g)" stroke="#fff" stroke-opacity=".9" stroke-width="1.6"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>'
-+
-+function estilo(map: any, brasil: boolean) {
-+  const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
-+  const some = (id: string) => { try { map.setLayoutProperty(id, 'visibility', 'none') } catch {} }
-+  pinta('background', 'background-color', '#121019')
-+  pinta('water', 'fill-color', '#0c1222')
-+  pinta('landuse_residential', 'fill-color', '#15121d')
-+  pinta('landuse_park', 'fill-color', '#141a1b')
-+  pinta('landcover_wood', 'fill-color', '#151d1c')
-+  ;['highway_minor', 'highway_path'].forEach(id => { pinta(id, 'line-color', '#2a2334'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 12, .4, 15, 1.4, 17, 3]) })
-+  ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => { pinta(id, 'line-color', '#5c2b4d'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 12, 1, 15, 2.4, 17, 5]) })
-+  ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => { pinta(id, 'line-color', '#d0578a'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 5, .6, 9, 1.2, 15, 3, 17, 6]) })
-+  pinta('boundary_state', 'line-color', 'rgba(232,121,160,.16)')
-+  ;['boundary_country_z0-4', 'boundary_country_z5-'].forEach(id => pinta(id, 'line-color', 'rgba(232,121,160,.6)'))
-+  ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state', 'place_town', 'place_city', 'railway', 'railway_dashline', 'railway_transit', 'railway_transit_dashline', 'railway_minor', 'railway_minor_dashline'].forEach(some)
-+  ;['place_city_large'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.6)'); pinta(id, 'text-halo-color', '#14111f') })
-+  if (brasil) ['place_city_large', 'highway_minor', 'highway_path', 'highway_major_inner', 'highway_major_subtle', 'highway_major_casing', 'highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing', 'building', 'aeroway-taxiway', 'aeroway-runway-casing', 'aeroway-area', 'aeroway-runway', 'road_area_pier', 'road_pier', 'waterway'].forEach(some)
-+  else ['place_city_large', 'boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(some)
-+  pinta('building', 'fill-color', '#1d1828')
-+  pinta('building', 'fill-outline-color', '#2a2236')
-+  if (!brasil) return
-+  map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: CIDADES.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.c } })) } })
-+  map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 13, 'circle-color': '#e879a0', 'circle-opacity': .2, 'circle-blur': .7 } })
-+  map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 4.5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
-+}
 +
 +export function RadarHero() {
 +  const boxA = useRef<HTMLDivElement>(null)
@@ -930,8 +1937,8 @@ index 0000000..a3fc6b3
 +      const maplibregl = (await import('maplibre-gl')).default
 +      if (!vivo || !boxA.current || !boxB.current) return
 +      const cria = (el: HTMLDivElement, brasil: boolean, opts: any) => {
-+        const m = new maplibregl.Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark', interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), renderWorldCopies: false, antialias: false, ...opts })
-+        m.on('style.load', () => estilo(m, brasil))
++        const m = new maplibregl.Map({ container: el, style: MAPA_ESTILO, interactive: false, attributionControl: false, fadeDuration: 0, maxTileCacheSize: 300, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), renderWorldCopies: false, antialias: false, ...opts })
++        m.on('style.load', () => estiloMapa(m, brasil, brasil ? CIDADES.map(c => c.c) : []))
 +        maps.push(m)
 +        return m
 +      }
@@ -958,8 +1965,9 @@ index 0000000..a3fc6b3
 +          const el = document.createElement('div')
 +          el.className = 'hp-pino' + (k === 0 ? ' hp-pino-on' : '')
 +          el.style.setProperty('--d', `${k * 0.12}s`)
++          if (k === 0) el.style.zIndex = '5'
 +          el.innerHTML = (k === 0
-+            ? `<div class="hp-balao"><b>${cid.lead[0]}</b><span>sem site · ★ ${cid.lead[1]} (${cid.lead[2]})</span><i>WhatsApp</i></div>`
++            ? `<div class="hp-balao"><div class="hp-balao-av" style="color:${tom(cid.lead[0])};background:${tom(cid.lead[0])}1f;border-color:${tom(cid.lead[0])}40">${iniciais(cid.lead[0])}</div><div class="hp-balao-txt"><b>${cid.lead[0]}</b><span><em>★ ${cid.lead[1]}</em><small>(${cid.lead[2]})</small><u></u><strong>Sem site</strong></span></div><i>${ZAP}</i></div>`
 +            : '') + `<div class="hp-pino-svg">${PINO}</div><div class="hp-pino-sombra"></div>`
 +          marcadores.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([cid.c[0] + dx, cid.c[1] + dy]).addTo(B))
 +        }, k === 0 ? 900 : k * 130))
@@ -1019,3 +2027,444 @@ index 0000000..a3fc6b3
 +    </div>
 +  )
 +}
+diff --git a/honkponk-app/src/components/SearchResults.tsx b/honkponk-app/src/components/SearchResults.tsx
+index c1146b5..6b4ca30 100644
+--- a/honkponk-app/src/components/SearchResults.tsx
++++ b/honkponk-app/src/components/SearchResults.tsx
+@@ -1,7 +1,9 @@
+ 'use client'
+ import { useState, useCallback, useEffect, useRef } from 'react'
+ import Link from 'next/link'
+-import { SEGMENT_QUERIES, SERVICE_META } from '@/lib/search'
++import { SEGMENT_QUERIES, SERVICE_META, SEGMENT_NAMES } from '@/lib/search'
++import { LeadCard, LEAD_CARD_CSS } from '@/components/LeadCard'
++import { RadarBusca } from '@/components/RadarBusca'
+ import type { PlaceResult } from '@/lib/search'
+ import { PLANS } from '@/lib/plans'
+ import type { Plan } from '@/lib/plans'
+@@ -159,6 +161,9 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
+   // true depois de uma busca profunda: evita oferecer o botão de novo, já que o
+   // Google não entrega mais que três páginas por palavra-chave.
+   const [deepUsed, setDeepUsed] = useState(false)
++  const [area, setArea] = useState<{ lat: number; lng: number } | null>(null)
++  const [vista, setVista] = useState<'todos' | 'semSite' | 'zap' | 'quentes'>('todos')
++  const [ordem, setOrdem] = useState<'relevancia' | 'nota'>('relevancia')
+ 
+   const meta = SERVICE_META[params.service] || SERVICE_META.outros
+   const segQueries: string[] = Array.isArray(SEGMENT_QUERIES[params.segment])
+@@ -187,6 +192,8 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
+     setProgressDone(0)
+     setAiFiltering(false)
+     setShowingOutsideFilter(false)
++    setArea(null)
++    setVista('todos')
+ 
+     try {
+       const limitRes = await fetch('/api/search', {
+@@ -206,6 +213,7 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
+       if (!params.allBrazil && params.city) {
+         const loc = await geocodeCity(params.city)
+         lat = loc.lat; lng = loc.lng
++        setArea({ lat, lng })
+       }
+ 
+       // Ilimitado usa até 3 palavras-chave (variedade); planos limitados usam 1 (economia de API)
+@@ -334,214 +342,190 @@ export function SearchResults({ params, userId, plan = 'free', onLimitReached }:
+     setExported(true)
+   }
+ 
++  const segmentoNome = SEGMENT_NAMES[params.segment] || params.segment
++  const localNome = params.allBrazil || !params.city ? 'Todo o Brasil' : params.city
++  const resumo = (
++    <div className="hp-sr-resumo">
++      <div><small>Serviço</small><b>{meta.name}</b></div>
++      <div><small>Segmento</small><b>{segmentoNome}</b></div>
++      <div><small>Onde</small><b>{localNome}</b></div>
++      <div><small>Filtro</small><b>{meta.filterLabel}</b></div>
++    </div>
++  )
++
+   if (!searched && !loading) {
+     return (
+-      <div style={{ textAlign: 'center', padding: '60px 24px' }}>
+-        <div style={{ fontSize: '3rem', marginBottom: 16 }}>{meta.icon}</div>
+-        <h3 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: 8 }}>{meta.name}</h3>
+-        <p style={{ color: 'rgba(255,255,255,.5)', marginBottom: 28, maxWidth: 420, margin: '0 auto 28px' }}>{meta.filterLabel}</p>
+-        <button onClick={() => runSearch()} style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 14, padding: '16px 36px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.35)' }}>
+-          🔍 Buscar leads agora
+-        </button>
++      <div className="hp-sr-pronta">
++        {resumo}
++        <div className="hp-sr-pronta-acao">
++          <p>Tudo certo. A busca roda na hora e traz os contatos prontos pra abordar.</p>
++          <button onClick={() => runSearch()} className="hp-sr-btn">Iniciar busca <span aria-hidden>→</span></button>
++        </div>
++        <style>{SR_CSS}</style>
+       </div>
+     )
+   }
+ 
+   if (loading) {
+-    const totalCities = BRAZIL_CITIES.length
+-    const pct = params.allBrazil ? Math.round((progressDone / totalCities) * 100) : 60
+     return (
+-      <div style={{ padding: '40px 0' }}>
+-        <div style={{ marginBottom: 28, padding: '20px 24px', background: 'rgba(232,121,160,.06)', border: '1px solid rgba(232,121,160,.15)', borderRadius: 16 }}>
+-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+-              <div className="spinner" style={{ margin: 0 }} />
+-              <span style={{ fontWeight: 700, fontSize: '.95rem' }}>{aiFiltering ? '🤖 IA filtrando os clientes ideais…' : 'Buscando leads…'}</span>
+-            </div>
+-            {params.allBrazil && (
+-              <span style={{ fontSize: '.75rem', color: '#e879a0', fontWeight: 700 }}>{progressDone}/{totalCities} cidades</span>
+-            )}
+-          </div>
+-          {/* Progress bar */}
+-          <div style={{ height: 6, background: 'rgba(255,255,255,.08)', borderRadius: 4, overflow: 'hidden', marginBottom: 10 }}>
+-            <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#e879a0,#c2185b)', borderRadius: 4, transition: 'width .4s ease' }} />
+-          </div>
+-          <div style={{ fontSize: '.75rem', color: 'rgba(255,255,255,.4)' }}>
+-            {params.allBrazil
+-              ? (progressCity ? `✓ ${progressCity}` : 'Iniciando varredura…')
+-              : `Pesquisando em ${params.city}…`}
+-          </div>
+-        </div>
+-        {[1,2,3].map(i => (
+-          <div key={i} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.07)', borderRadius: 16, padding: '18px 22px', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, opacity: 1 - i * 0.22 }}>
+-            <div style={{ flex: 1 }}>
+-              <div style={{ height: 14, width: '55%', background: 'rgba(255,255,255,.07)', borderRadius: 6, marginBottom: 10, animation: 'pulse 1.5s ease-in-out infinite' }} />
+-              <div style={{ height: 11, width: '75%', background: 'rgba(255,255,255,.05)', borderRadius: 6, marginBottom: 10 }} />
+-              <div style={{ display: 'flex', gap: 6 }}>
+-                <div style={{ height: 20, width: 60, background: 'rgba(255,255,255,.05)', borderRadius: 6 }} />
+-                <div style={{ height: 20, width: 50, background: 'rgba(255,255,255,.05)', borderRadius: 6 }} />
+-              </div>
+-            </div>
+-            <div style={{ display: 'flex', gap: 8 }}>
+-              <div style={{ height: 34, width: 90, background: 'rgba(255,255,255,.05)', borderRadius: 10 }} />
+-              <div style={{ height: 34, width: 80, background: 'rgba(255,255,255,.05)', borderRadius: 10 }} />
+-            </div>
+-          </div>
+-        ))}
+-        <style>{`@keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }`}</style>
++      <div style={{ padding: '8px 0 20px' }}>
++        <RadarBusca
++          centro={area}
++          todoBrasil={params.allBrazil}
++          cidades={BRAZIL_CITIES}
++          feitas={progressDone}
++          etapa={aiFiltering ? 'filtrando' : (!params.allBrazil && !area) || (params.allBrazil && progressDone === 0) ? 'localizando' : 'varrendo'}
++          local={localNome}
++          segmento={segmentoNome}
++          servico={meta.name}
++        />
+       </div>
+     )
+   }
+ 
+   if (error) {
+     return (
+-      <div style={{ textAlign: 'center', padding: '60px 24px', background: 'rgba(251,146,60,.05)', border: '1px solid rgba(251,146,60,.15)', borderRadius: 16 }}>
+-        <div style={{ fontSize: '2rem', marginBottom: 12 }}>⚠️</div>
+-        <p style={{ color: '#fb923c', marginBottom: 20, fontWeight: 600 }}>{error}</p>
+-        <button onClick={() => runSearch()} style={{ background: 'rgba(255,255,255,.08)', color: '#fff', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, padding: '12px 24px', fontSize: '.9rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Tentar novamente</button>
++      <div className="hp-sr-erro">
++        <div className="hp-sr-erro-ic">!</div>
++        <p>{error}</p>
++        <button onClick={() => runSearch()} className="hp-sr-btn-sec">Tentar novamente</button>
++        <style>{SR_CSS}</style>
+       </div>
+     )
+   }
+ 
++  const semSite = results.filter(r => !r.website).length
++  const comZap = results.filter(r => r.phone).length
++  const quentes = results.filter(isHotLead).length
++  const FILTROS: { k: typeof vista; t: string; n: number }[] = [
++    { k: 'todos', t: 'Todos', n: results.length },
++    { k: 'semSite', t: 'Sem site', n: semSite },
++    { k: 'zap', t: 'Com telefone', n: comZap },
++    { k: 'quentes', t: 'Leads quentes', n: quentes },
++  ]
++  const visiveis = results
++    .map((place, i) => ({ place, i }))
++    .filter(({ place }) => vista === 'todos' || (vista === 'semSite' ? !place.website : vista === 'zap' ? !!place.phone : isHotLead(place)))
++    .sort((a, b) => ordem === 'nota' ? (b.place.rating - a.place.rating) || (b.place.reviews - a.place.reviews) : a.i - b.i)
++
+   return (
+     <div>
+-      {/* Results header */}
+-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
+-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+-          <div style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', borderRadius: 8, padding: '6px 14px', fontSize: '.82rem', fontWeight: 800, letterSpacing: .5, minWidth: 80, textAlign: 'center' }}>
+-            {displayCount} leads
+-          </div>
+-          <span style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.35)' }}>{meta.filterLabel}</span>
++      <div className="hp-sr-stats">
++        <div className="destaque"><b>{displayCount}</b><span>leads encontrados</span></div>
++        <div><b>{semSite}</b><span>sem site</span></div>
++        <div><b>{comZap}</b><span>com telefone</span></div>
++        <div><b>{quentes}</b><span>leads quentes</span></div>
++      </div>
++
++      <div className="hp-sr-barra">
++        <div className="hp-sr-filtros">
++          {FILTROS.map(f => (
++            <button key={f.k} onClick={() => setVista(f.k)} className={vista === f.k ? 'on' : ''}>{f.t}<em>{f.n}</em></button>
++          ))}
+         </div>
+-        <div style={{ display: 'flex', gap: 8 }}>
+-          <button onClick={() => runSearch()} style={{ background: 'rgba(255,255,255,.05)', color: 'rgba(255,255,255,.6)', border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>↻ Atualizar</button>
++        <div className="hp-sr-acoes">
++          <select value={ordem} onChange={e => setOrdem(e.target.value as typeof ordem)} aria-label="Ordenar">
++            <option value="relevancia">Mais relevantes</option>
++            <option value="nota">Melhor avaliados</option>
++          </select>
++          <button onClick={() => runSearch()} className="hp-sr-btn-sec">Atualizar</button>
+           {results.length > 0 && canExport && (
+-            <button onClick={handleExport} style={{ background: exported ? 'rgba(74,222,128,.12)' : 'rgba(255,255,255,.05)', color: exported ? '#4ade80' : 'rgba(255,255,255,.6)', border: `1px solid ${exported ? 'rgba(74,222,128,.25)' : 'rgba(255,255,255,.1)'}`, borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+-              {exported ? '✓ Exportado' : '⬇ Excel'}
+-            </button>
++            <button onClick={handleExport} className={'hp-sr-btn-sec' + (exported ? ' ok' : '')}>{exported ? 'Exportado ✓' : 'Exportar Excel'}</button>
+           )}
+           {results.length > 0 && !canExport && (
+-            <Link href="/#precos" style={{ background: 'rgba(255,255,255,.04)', color: 'rgba(255,255,255,.3)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 10, padding: '8px 14px', fontSize: '.8rem', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+-              🔒 Excel
+-            </Link>
++            <Link href="/#precos" className="hp-sr-btn-sec travado">Excel · Agência</Link>
+           )}
+         </div>
+       </div>
+ 
+       {results.length === 0 ? (
+-        <div style={{ textAlign: 'center', padding: '60px 24px', background: 'rgba(255,255,255,.02)', border: '1px dashed rgba(255,255,255,.1)', borderRadius: 16, color: 'rgba(255,255,255,.4)' }}>
+-          <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🔍</div>
+-          <p style={{ fontWeight: 600, marginBottom: 6 }}>Nenhum lead encontrado</p>
+-          {/* Explicita que é o filtro do serviço, não falha do sistema: desde que a busca parou
+-              de completar a lista com quem não bate no filtro, cair em zero ficou mais comum. */}
+-          <p style={{ fontSize: '.82rem', maxWidth: 420, margin: '0 auto', lineHeight: 1.6 }}>
+-            Nenhuma empresa dessa região bate com o filtro <strong style={{ color: 'rgba(255,255,255,.6)' }}>{meta.filterLabel.toLowerCase()}</strong>.
++        <div className="hp-sr-vazio">
++          <b>Nenhum lead encontrado</b>
++          <p>
++            Nenhuma empresa dessa região bate com o filtro <strong>{meta.filterLabel.toLowerCase()}</strong>.
+             {' '}Tente outra cidade, outro segmento ou outro tipo de serviço.
+           </p>
+         </div>
+       ) : (
+         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+           {showingOutsideFilter && (
+-            <div style={{ background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.25)', borderRadius: 12, padding: '12px 16px', marginBottom: 6, fontSize: '.82rem', color: 'rgba(255,255,255,.65)', lineHeight: 1.6 }}>
+-              ⚠️ Nenhuma empresa dessa região bate com o filtro <strong style={{ color: '#fbbf24' }}>{meta.filterLabel.toLowerCase()}</strong>.
+-              {' '}Mostrando os outros negócios da região — eles <strong>não</strong> têm o perfil ideal pro seu serviço, mas o contato está aqui caso queira abordar mesmo assim.
++            <div className="hp-sr-aviso">
++              Nenhuma empresa dessa região bate com o filtro <strong>{meta.filterLabel.toLowerCase()}</strong>.
++              {' '}Mostrando os outros negócios da região. Eles <strong>não</strong> têm o perfil ideal pro seu serviço, mas o contato está aqui caso queira abordar mesmo assim.
+             </div>
+           )}
+-          {results.map((place, i) => {
+-            const hot = isHotLead(place)
+-            return (
+-              <div key={i} className="lead-card" style={{
+-                background: hot ? 'rgba(251,191,36,.04)' : 'rgba(255,255,255,.03)',
+-                border: `1px solid ${hot ? 'rgba(251,191,36,.25)' : 'rgba(248,182,200,.1)'}`,
+-                borderRadius: 16, padding: '16px 20px',
+-                display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap',
+-                transition: 'border-color .2s, background .2s',
+-                animation: `fadeUp .4s ease ${Math.min(i * 0.06, 0.4)}s both`,
+-                position: 'relative',
+-              }}>
+-                {hot && (
+-                  <div style={{ position: 'absolute', top: -10, right: 16, background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#000', borderRadius: 20, padding: '2px 10px', fontSize: '.65rem', fontWeight: 800, letterSpacing: .5 }}>
+-                    🔥 LEAD QUENTE
+-                  </div>
+-                )}
+-                {place.idealMatch && (
+-                  <div style={{ position: 'absolute', top: -10, left: 16, background: 'linear-gradient(135deg,#a78bfa,#7c3aed)', color: '#fff', borderRadius: 20, padding: '2px 10px', fontSize: '.65rem', fontWeight: 800, letterSpacing: .5 }}>
+-                    ✨ CLIENTE IDEAL
+-                  </div>
+-                )}
+-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, flex: 1, minWidth: 200 }}>
+-                  <div style={{ width: 32, height: 32, borderRadius: 10, background: hot ? 'rgba(251,191,36,.15)' : 'rgba(232,121,160,.1)', border: `1px solid ${hot ? 'rgba(251,191,36,.3)' : 'rgba(232,121,160,.2)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.72rem', fontWeight: 800, color: hot ? '#fbbf24' : '#e879a0', flexShrink: 0 }}>
+-                    {i + 1}
+-                  </div>
+-                  <div style={{ flex: 1 }}>
+-                    <div style={{ fontWeight: 700, fontSize: '.95rem', marginBottom: 4 }}>{place.name}</div>
+-                    {place.address && <div style={{ fontSize: '.75rem', color: 'rgba(255,255,255,.35)', marginBottom: 8 }}>{place.address}</div>}
+-                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+-                      {place.rating > 0 && (
+-                        <span style={{ fontSize: '.68rem', background: 'rgba(251,191,36,.1)', color: '#fbbf24', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>⭐ {place.rating} ({place.reviews})</span>
+-                      )}
+-                      {!place.website
+-                        ? <span style={{ fontSize: '.68rem', background: 'rgba(232,121,160,.12)', color: '#e879a0', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>Sem site</span>
+-                        : <span style={{ fontSize: '.68rem', background: 'rgba(74,222,128,.1)', color: '#4ade80', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>Tem site</span>
+-                      }
+-                      {place.isOpen === true && <span style={{ fontSize: '.68rem', background: 'rgba(74,222,128,.1)', color: '#4ade80', borderRadius: 6, padding: '3px 8px', fontWeight: 600 }}>Aberto agora</span>}
+-                      {place.phone && <span style={{ fontSize: '.68rem', background: 'rgba(255,255,255,.06)', color: 'rgba(255,255,255,.5)', borderRadius: 6, padding: '3px 8px' }}>{place.phone}</span>}
+-                    </div>
+-                  </div>
+-                </div>
+-                <div style={{ display: 'flex', gap: 7, flexShrink: 0, flexWrap: 'wrap' }}>
+-                  {place.phone && (
+-                    <a href={`https://wa.me/55${place.phone.replace(/\D/g,'')}?text=${generateWaMsg(place, params.service)}`} target="_blank" rel="noopener noreferrer"
+-                      style={{ background: 'rgba(37,211,102,.12)', color: '#25d366', border: '1px solid rgba(37,211,102,.22)', borderRadius: 10, padding: '8px 16px', fontSize: '.78rem', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+-                      WhatsApp
+-                    </a>
+-                  )}
+-                  <a href={`https://www.google.com/search?q=${encodeURIComponent(place.name + ' instagram')}`} target="_blank" rel="noopener noreferrer"
+-                    style={{ background: 'rgba(225,48,108,.12)', color: '#e1306c', border: '1px solid rgba(225,48,108,.22)', borderRadius: 10, padding: '8px 16px', fontSize: '.78rem', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+-                    Instagram
+-                  </a>
+-                  {place.website && (
+-                    <a href={place.website} target="_blank" rel="noopener noreferrer"
+-                      style={{ background: 'rgba(255,255,255,.05)', color: 'rgba(255,255,255,.55)', border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, padding: '8px 14px', fontSize: '.78rem', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+-                      Site ↗
+-                    </a>
+-                  )}
+-                </div>
+-              </div>
+-            )
+-          })}
++          {visiveis.length === 0 && <div className="hp-sr-vazio pequeno"><p>Nenhum lead nesse filtro.</p></div>}
++          {visiveis.map(({ place, i }, n) => (
++            <LeadCard
++              key={i}
++              lead={place}
++              indice={i + 1}
++              quente={isHotLead(place)}
++              ideal={place.idealMatch}
++              waLink={place.phone ? `https://wa.me/55${place.phone.replace(/\D/g, '')}?text=${generateWaMsg(place, params.service)}` : undefined}
++              style={{ animation: `fadeUp .4s ease ${Math.min(n * 0.05, 0.4)}s both` }}
++            />
++          ))}
+         </div>
+       )}
+ 
+-      {/* Busca profunda: pede as páginas seguintes ao Google e usa todas as
+-          palavras-chave do segmento. Cada clique é chamada paga, por isso é
+-          botão e não comportamento automático. */}
+       {searched && !loading && !error && results.length > 0 && !params.allBrazil && maxResults === null && !deepUsed && (
+-        <div style={{ textAlign: 'center', marginTop: 28 }}>
+-          <button
+-            onClick={() => runSearch(true)}
+-            style={{ background: 'rgba(255,255,255,.06)', color: '#fff', border: '1px solid rgba(248,182,200,.3)', borderRadius: 12, padding: '14px 28px', fontSize: '.92rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
+-          >
+-            Pesquisar mais nesta cidade
+-          </button>
+-          <div style={{ marginTop: 10, fontSize: '.78rem', color: 'rgba(255,255,255,.4)' }}>
+-            Procura mais fundo na mesma região e traz empresas que não vieram na primeira busca
+-          </div>
++        <div className="hp-sr-fundo">
++          <button onClick={() => runSearch(true)} className="hp-sr-btn-sec grande">Pesquisar mais nesta cidade</button>
++          <span>Procura mais fundo na mesma região e traz empresas que não vieram na primeira busca</span>
+         </div>
+       )}
+ 
+       {searched && !loading && deepUsed && (
+-        <div style={{ textAlign: 'center', marginTop: 28, fontSize: '.8rem', color: 'rgba(255,255,255,.4)' }}>
+-          Essa é a lista completa que encontramos para esta cidade.
+-        </div>
++        <div className="hp-sr-fundo"><span>Essa é a lista completa que encontramos para esta cidade.</span></div>
+       )}
+ 
+-      <style>{`
+-        .lead-card:hover { border-color: rgba(248,182,200,.28) !important; background: rgba(255,255,255,.05) !important; }
+-        @keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+-      `}</style>
++      <style>{SR_CSS + LEAD_CARD_CSS}</style>
+     </div>
+   )
+ }
++
++const SR_CSS = `
++.hp-sr-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden}
++.hp-sr-resumo div{background:#15121e;padding:14px 16px;min-width:0}
++.hp-sr-resumo small{display:block;font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:5px}
++.hp-sr-resumo b{display:block;font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.hp-sr-pronta{display:flex;flex-direction:column;gap:16px;animation:fadeUp .35s ease both}
++.hp-sr-pronta-acao{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px;border-radius:16px;background:linear-gradient(135deg,rgba(232,121,160,.1),rgba(255,255,255,.02));border:1px solid rgba(232,121,160,.22)}
++.hp-sr-pronta-acao p{font-size:.88rem;color:rgba(255,255,255,.6);max-width:420px;margin:0}
++.hp-sr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(232,121,160,.3),inset 0 1px 0 rgba(255,255,255,.2)}
++.hp-sr-btn-sec{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
++.hp-sr-btn-sec:hover{border-color:rgba(232,121,160,.4);color:#fff}
++.hp-sr-btn-sec.ok{color:#4ade80;border-color:rgba(74,222,128,.35)}
++.hp-sr-btn-sec.travado{color:rgba(255,255,255,.35)}
++.hp-sr-btn-sec.grande{height:46px;padding:0 24px;font-size:.88rem;border-color:rgba(232,121,160,.35)}
++.hp-sr-erro{text-align:center;padding:48px 24px;border-radius:18px;background:rgba(251,146,60,.05);border:1px solid rgba(251,146,60,.2)}
++.hp-sr-erro-ic{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;background:rgba(251,146,60,.15);color:#fb923c;display:flex;align-items:center;justify-content:center;font-weight:900}
++.hp-sr-erro p{color:#fdba74;font-weight:600;margin-bottom:18px}
++.hp-sr-stats{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
++.hp-sr-stats div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
++.hp-sr-stats div.destaque{background:linear-gradient(135deg,rgba(232,121,160,.16),rgba(194,24,91,.06));border-color:rgba(232,121,160,.3)}
++.hp-sr-stats b{display:block;font-size:1.5rem;font-weight:900;letter-spacing:-.03em;line-height:1.1}
++.hp-sr-stats span{font-size:.72rem;color:rgba(255,255,255,.45)}
++.hp-sr-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
++.hp-sr-filtros{display:flex;gap:6px;flex-wrap:wrap}
++.hp-sr-filtros button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:99px;background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
++.hp-sr-filtros button em{font-style:normal;font-size:.66rem;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.5)}
++.hp-sr-filtros button.on{background:#fff;color:#14111d;border-color:#fff}
++.hp-sr-filtros button.on em{background:#14111d;color:#fff}
++.hp-sr-acoes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
++.hp-sr-acoes select{height:36px;padding:0 10px;border-radius:10px;background:#15121e;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:600;font-family:inherit}
++.hp-sr-vazio{text-align:center;padding:48px 24px;border-radius:16px;border:1px dashed rgba(255,255,255,.12);color:rgba(255,255,255,.45)}
++.hp-sr-vazio.pequeno{padding:22px}
++.hp-sr-vazio b{display:block;color:#fff;margin-bottom:6px}
++.hp-sr-vazio p{font-size:.82rem;max-width:440px;margin:0 auto;line-height:1.6}
++.hp-sr-aviso{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:12px 16px;margin-bottom:6px;font-size:.82rem;color:rgba(255,255,255,.65);line-height:1.6}
++.hp-sr-aviso strong{color:#fbbf24}
++.hp-sr-fundo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px;text-align:center}
++.hp-sr-fundo span{font-size:.78rem;color:rgba(255,255,255,.4)}
++@media (max-width:720px){
++  .hp-sr-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
++  .hp-sr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
++  .hp-sr-barra{flex-direction:column;align-items:stretch}
++}
++`
+diff --git a/honkponk-app/src/lib/mapa.ts b/honkponk-app/src/lib/mapa.ts
+new file mode 100644
+index 0000000..e11df88
+--- /dev/null
++++ b/honkponk-app/src/lib/mapa.ts
+@@ -0,0 +1,28 @@
++export const MAPA_ESTILO = 'https://tiles.openfreemap.org/styles/dark'
++export const BRASIL_BBOX: [[number, number], [number, number]] = [[-73.5, -33.5], [-34.8, 5]]
++
++export function estiloMapa(map: any, brasil: boolean, pontos: readonly (readonly number[])[] = []) {
++  const pinta = (id: string, prop: string, v: any) => { try { map.setPaintProperty(id, prop, v) } catch {} }
++  const some = (id: string) => { try { map.setLayoutProperty(id, 'visibility', 'none') } catch {} }
++  pinta('background', 'background-color', '#121019')
++  pinta('water', 'fill-color', '#0c1222')
++  pinta('landuse_residential', 'fill-color', '#15121d')
++  pinta('landuse_park', 'fill-color', '#141a1b')
++  pinta('landcover_wood', 'fill-color', '#151d1c')
++  ;['highway_minor', 'highway_path'].forEach(id => { pinta(id, 'line-color', '#2a2334'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 12, .4, 15, 1.4, 17, 3]) })
++  ;['highway_major_inner', 'highway_major_subtle', 'highway_major_casing'].forEach(id => { pinta(id, 'line-color', '#5c2b4d'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 12, 1, 15, 2.4, 17, 5]) })
++  ;['highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing'].forEach(id => { pinta(id, 'line-color', '#d0578a'); pinta(id, 'line-width', ['interpolate', ['exponential', 1.5], ['zoom'], 5, .6, 9, 1.2, 15, 3, 17, 6]) })
++  pinta('boundary_state', 'line-color', 'rgba(232,121,160,.16)')
++  ;['boundary_country_z0-4', 'boundary_country_z5-'].forEach(id => pinta(id, 'line-color', 'rgba(232,121,160,.6)'))
++  ;['road_oneway', 'road_oneway_opposite', 'highway_name_other', 'highway_name_motorway', 'place_other', 'place_village', 'place_suburb', 'water_name', 'place_country_other', 'place_country_minor', 'place_country_major', 'place_state', 'place_town', 'place_city', 'railway', 'railway_dashline', 'railway_transit', 'railway_transit_dashline', 'railway_minor', 'railway_minor_dashline'].forEach(some)
++  ;['place_city_large'].forEach(id => { pinta(id, 'text-color', 'rgba(255,255,255,.6)'); pinta(id, 'text-halo-color', '#14111f') })
++  if (brasil) ['place_city_large', 'highway_minor', 'highway_path', 'highway_major_inner', 'highway_major_subtle', 'highway_major_casing', 'highway_motorway_inner', 'highway_motorway_subtle', 'highway_motorway_casing', 'building', 'aeroway-taxiway', 'aeroway-runway-casing', 'aeroway-area', 'aeroway-runway', 'road_area_pier', 'road_pier', 'waterway'].forEach(some)
++  else ['place_city_large', 'boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(some)
++  ;['aeroway-runway', 'aeroway-taxiway', 'aeroway-runway-casing', 'aeroway-area', 'road_area_pier', 'road_pier'].forEach(some)
++  pinta('building', 'fill-color', '#1d1828')
++  pinta('building', 'fill-outline-color', '#2a2236')
++  if (!brasil) return
++  map.addSource('capitais', { type: 'geojson', data: { type: 'FeatureCollection', features: pontos.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [c[0], c[1]] } })) } })
++  map.addLayer({ id: 'cap-halo', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 13, 'circle-color': '#e879a0', 'circle-opacity': .2, 'circle-blur': .7 } })
++  map.addLayer({ id: 'cap-ponto', type: 'circle', source: 'capitais', maxzoom: 9, paint: { 'circle-radius': 4.5, 'circle-color': '#e879a0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
++}
+diff --git a/honkponk-app/src/lib/search.ts b/honkponk-app/src/lib/search.ts
+index 39c461f..dee4264 100644
+--- a/honkponk-app/src/lib/search.ts
++++ b/honkponk-app/src/lib/search.ts
+@@ -51,7 +51,7 @@ export const SERVICE_META: Record<string, ServiceMeta> = {
+   sites: {
+     name: 'Criação de Sites',
+     icon: '🌐',
+-    filterLabel: 'Empresas sem site cadastrado no Google',
++    filterLabel: 'Empresas sem site',
+     filterFn: (p) => !p.website,
+     showSiteTag: false,
+     waMsg: (name) => `Olá, ${name}! Vi que seu negócio ainda não tem um site. Posso criar um para você com ótimo custo-benefício e ajudar a atrair mais clientes online. Posso te mostrar um exemplo?`,
