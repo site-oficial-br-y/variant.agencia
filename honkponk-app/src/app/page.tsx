@@ -65,7 +65,7 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to top, #0f0f1a 0%, rgba(15,15,26,.72) 20%, rgba(15,15,26,.24) 52%, rgba(15,15,26,.55) 100%)' }} />
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to right, rgba(15,15,26,.9) 2%, rgba(15,15,26,.52) 34%, rgba(15,15,26,.08) 66%, transparent 100%)' }} />
-        <div className="hero-grid" style={{ opacity: .35 }} />
+        <div className="hero-grid" style={{ opacity: .9 }} />
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 60% at 60% 20%, rgba(232,121,160,.14) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 60, alignItems: 'center', position: 'relative', zIndex: 1 }}>
           {/* Texto */}
