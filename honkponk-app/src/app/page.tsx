@@ -238,10 +238,14 @@ export default function HomePage() {
         .hp-cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:14px;padding:16px 28px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(232,121,160,.35),inset 0 1px 0 rgba(255,255,255,.25)}
         .hp-radar-wrap{position:relative}
         .hp-radar{position:relative;height:470px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(232,121,160,.14),transparent 70%),#14111f;border:1px solid rgba(248,182,200,.18);box-shadow:0 40px 100px rgba(0,0,0,.55)}
-        .hp-radar-map{position:absolute;inset:0;opacity:0;will-change:opacity,transform;transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
+        .hp-radar-map{position:absolute;inset:0;opacity:0;will-change:opacity,transform;transition:opacity 1.1s cubic-bezier(.65,0,.35,1),transform 1.3s cubic-bezier(.65,0,.35,1)}
+        .hp-radar-a{transform:scale(2.4)}
+        .hp-radar-b{transform:scale(.55)}
         .hp-radar.pronto .hp-radar-map.frente{opacity:1;z-index:1;transform:none}
-        .hp-radar-map.sai-a{transform:scale(1.35)}
-        .hp-radar-map.sai-b{transform:scale(.94)}
+        .hp-alvo{width:14px;height:14px}
+        .hp-alvo span{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;animation:hpAlvo 1.6s ease-out infinite}
+        .hp-alvo span+span{animation-delay:.8s;border-color:#e879a0}
+        @keyframes hpAlvo{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
         .hp-radar-vinheta{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 60%,rgba(20,17,31,.75)),linear-gradient(to bottom,rgba(20,17,31,.55),transparent 22%)}
         .hp-radar-chip{position:absolute;top:16px;left:16px;z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:rgba(20,17,31,.92);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:700}
         .hp-radar-cred{position:absolute;right:12px;bottom:8px;z-index:3;font-size:.6rem;color:rgba(255,255,255,.3)}
