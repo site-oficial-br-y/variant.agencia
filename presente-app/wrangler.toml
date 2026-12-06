@@ -1,12 +1,12 @@
-name = "rebobina"
+name = "retrospectiva"
 compatibility_date = "2024-10-22"
 pages_build_output_dir = "dist"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "rebobina"
+database_name = "retrospectiva"
 database_id = "TROCAR_PELO_ID_DO_D1"
 
 [[r2_buckets]]
 binding = "FOTOS"
-bucket_name = "rebobina-fotos"
+bucket_name = "retrospectiva-fotos"

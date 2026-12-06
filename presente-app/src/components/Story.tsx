@@ -178,8 +178,8 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
               <div className="sl sl-fim">
                 <h2 className="sl-nome menor">{tema.fim.replace('{nome}', presente.para)}</h2>
                 <p className="sl-de">— {presente.de}</p>
-                <button className="sl-rebobinar" onClick={rebobinar}>↺ Rebobinar</button>
-                {!previa && <a className="sl-marca" href="/">Feito com <b>Rebobina</b> · Crie o seu ↗</a>}
+                <button className="sl-rebobinar" onClick={rebobinar}>↺ Ver de novo</button>
+                {!previa && <a className="sl-marca" href="/">Feito com <b>Retrospectiva</b> · Crie a sua ↗</a>}
               </div>
             )}
           </div>

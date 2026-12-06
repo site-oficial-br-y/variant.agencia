@@ -1,4 +1,4 @@
-# Rebobina (nome provisório)
+# Retrospectiva
 
 Retrospectiva de presente: fotos, música do YouTube, contador e mensagem, em formato de stories. R$ 9,90 no Pix.
 
@@ -10,7 +10,7 @@ Retrospectiva de presente: fotos, música do YouTube, contador e mensagem, em fo
 ## Rodar local
 ```
 npm install
-npx wrangler d1 execute rebobina --local --file schema.sql
+npx wrangler d1 execute retrospectiva --local --file schema.sql
 echo "MODO_TESTE=1" > .dev.vars
 npm run build && npx wrangler pages dev dist --port 8788
 ```

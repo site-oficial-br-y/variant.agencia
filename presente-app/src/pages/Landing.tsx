@@ -12,7 +12,7 @@ const DEMO: Presente = {
     { key: '', legenda: 'Você rindo de mim. Minha foto favorita.', url: '/demo/3.svg' },
   ],
   musica: { videoId: 'xxxxxxxxxxx', titulo: 'A música de vocês', artista: 'Qualquer uma do YouTube' },
-  mensagem: 'Se eu pudesse rebobinar, escolheria você de novo em todas as versões.',
+  mensagem: 'Se eu pudesse voltar no tempo, escolheria você de novo em todas as versões.',
 }
 
 const OCASIOES: Ocasiao[] = ['namoro', 'mae', 'pai', 'amizade', 'aniversario', 'natal']
@@ -30,14 +30,14 @@ export function Landing() {
   return (
     <div className="ld">
       <header className="ld-topo">
-        <a href="/" className="logo">Rebobina</a>
+        <a href="/" className="logo">Retrospectiva</a>
         <button className="ld-topo-btn" onClick={() => ir()}>Criar presente</button>
       </header>
 
       <section className="ld-hero">
         <div className="ld-hero-txt">
           <p className="ld-sobre">Presente digital · pronto em 5 minutos</p>
-          <h1>A história de vocês, <span className="serif">rebobinada.</span></h1>
+          <h1>A história de vocês, <span className="serif">em retrospectiva.</span></h1>
           <p className="ld-lead">Fotos, a música de vocês e uma mensagem, montadas numa retrospectiva animada. Você manda o link e a pessoa abre no celular, sem baixar nada.</p>
           <div className="ld-cta">
             <button className="ld-btn" onClick={() => ir()}>Criar meu presente</button>
@@ -85,7 +85,7 @@ export function Landing() {
         <h2>Tem presente que <span className="serif">não cabe numa caixa.</span></h2>
         <button className="ld-btn" onClick={() => ir()}>Criar meu presente · R$ 9,90</button>
       </section>
-      <footer className="ld-rodape">Rebobina · feito no Brasil</footer>
+      <footer className="ld-rodape">Retrospectiva · feito no Brasil</footer>
     </div>
   )
 }

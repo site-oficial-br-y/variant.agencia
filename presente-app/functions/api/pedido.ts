@@ -34,7 +34,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     headers: { authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json', 'x-idempotency-key': id },
     body: JSON.stringify({
       transaction_amount: PRECO,
-      description: `Rebobina - presente para ${presente.para}`,
+      description: `Retrospectiva - presente para ${presente.para}`,
       payment_method_id: 'pix',
       payer: { email },
       external_reference: id,

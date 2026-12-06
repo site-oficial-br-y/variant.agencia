@@ -23,7 +23,7 @@ export function Pedido({ id }: { id: string }) {
     return () => { vivo = false; clearInterval(t) }
   }, [id, status])
 
-  useEffect(() => { if (status === 'pago') try { localStorage.removeItem('rebobina-rascunho') } catch { /* */ } }, [status])
+  useEffect(() => { if (status === 'pago') try { localStorage.removeItem('retrospectiva-rascunho') } catch { /* */ } }, [status])
 
   async function copia(txt: string, qual: string) {
     try { await navigator.clipboard.writeText(txt); setCopiado(qual); setTimeout(() => setCopiado(''), 2000) } catch { /* */ }

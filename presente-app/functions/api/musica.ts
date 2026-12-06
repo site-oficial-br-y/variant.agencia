@@ -16,7 +16,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.YOUTUBE_API_KEY) return json({ erro: 'busca_indisponivel' }, 503)
 
   const cache = caches.default
-  const chave = new Request(`https://cache.rebobina/musica?q=${encodeURIComponent(q.toLowerCase())}`)
+  const chave = new Request(`https://cache.retrospectiva/musica?q=${encodeURIComponent(q.toLowerCase())}`)
   const salvo = await cache.match(chave)
   if (salvo) return salvo
 
