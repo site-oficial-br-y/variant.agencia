@@ -5,15 +5,17 @@ import type { Ocasiao, Presente } from '../lib/tipos'
 import { navega } from '../App'
 
 const DEMO: Presente = {
-  ocasiao: 'namoro', para: 'Marina', de: 'Rafa', desde: '2022-03-12',
+  ocasiao: 'namoro', para: 'Cristiane', de: 'Lucas', desde: '2004-03-12',
   fotos: [
-    { key: '', legenda: 'O primeiro rolê que virou história', url: '/demo/1.svg' },
-    { key: '', legenda: 'Aquela viagem que deu tudo errado e foi perfeita', url: '/demo/2.svg' },
-    { key: '', legenda: 'Você rindo de mim. Minha foto favorita.', url: '/demo/3.svg' },
+    { key: '', legenda: 'Meu primeiro aniversário. Você já fazia tudo por mim.', url: '/demo/5.jpg' },
+    { key: '', legenda: 'Vinte anos depois, sua cozinha ainda é meu lugar favorito.', url: '/demo/4.jpg' },
+    { key: '', legenda: 'Todo Natal, você rindo mais alto que todo mundo.', url: '/demo/8.jpg' },
   ],
   musica: { videoId: 'xxxxxxxxxxx', titulo: 'A música de vocês', artista: 'Qualquer uma do YouTube' },
-  mensagem: 'Se eu pudesse voltar no tempo, escolheria você de novo em todas as versões.',
+  mensagem: 'Mãe, tudo de bom que eu sou começou com você. Obrigado por cada sim e por cada não.',
 }
+
+const FOTO_OC: Record<Ocasiao, string> = { namoro: '/demo/1.jpg', mae: '/demo/4.jpg', pai: '/demo/6.jpg', amizade: '/demo/7.jpg', aniversario: '/demo/3.jpg', natal: '/demo/8.jpg' }
 
 const OCASIOES: Ocasiao[] = ['namoro', 'mae', 'pai', 'amizade', 'aniversario', 'natal']
 
@@ -62,7 +64,9 @@ export function Landing() {
         <h2 className="rv">Pra quem é <span className="serif">dessa vez?</span></h2>
         <div className="ld-oc-grade">
           {OCASIOES.map((o, i) => (
-            <button key={o} className="ld-oc rv" style={{ background: `radial-gradient(120% 90% at 30% 0%, ${TEMAS[o].fundo2}, ${TEMAS[o].fundo})`, color: TEMAS[o].tinta, transitionDelay: `${i * 60}ms` }} onClick={() => ir(o)}>
+            <button key={o} className="ld-oc rv" style={{ color: TEMAS[o].tinta, transitionDelay: `${i * 60}ms` }} onClick={() => ir(o)}>
+              <i className="ld-oc-foto" style={{ backgroundImage: `url(${FOTO_OC[o]})` }} />
+              <i className="ld-oc-veu" style={{ background: `linear-gradient(to top, ${TEMAS[o].fundo} 8%, ${TEMAS[o].fundo}cc 38%, transparent 75%)` }} />
               <small style={{ color: TEMAS[o].acento }}>{TEMAS[o].nome}</small>
               <span className="serif">{TEMAS[o].abertura}</span>
               <b>Criar →</b>
