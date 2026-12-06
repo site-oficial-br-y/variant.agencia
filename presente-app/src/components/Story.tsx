@@ -1,0 +1,219 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { Presente } from '../lib/tipos'
+import { TEMAS } from '../lib/tipos'
+import { carregarYT } from '../lib/youtube'
+
+type Slide =
+  | { tipo: 'abertura'; dur: number }
+  | { tipo: 'contador'; dur: number }
+  | { tipo: 'foto'; dur: number; i: number }
+  | { tipo: 'musica'; dur: number }
+  | { tipo: 'mensagem'; dur: number }
+  | { tipo: 'fim'; dur: number }
+
+function tempoDesde(iso: string, agora: Date) {
+  const ini = new Date(iso + 'T00:00:00')
+  if (isNaN(ini.getTime()) || ini > agora) return null
+  let anos = agora.getFullYear() - ini.getFullYear()
+  let meses = agora.getMonth() - ini.getMonth()
+  let dias = agora.getDate() - ini.getDate()
+  if (dias < 0) { meses--; dias += new Date(agora.getFullYear(), agora.getMonth(), 0).getDate() }
+  if (meses < 0) { anos--; meses += 12 }
+  return { anos, meses, dias, horas: agora.getHours(), min: agora.getMinutes(), seg: agora.getSeconds() }
+}
+
+function dataLonga(iso: string) {
+  const d = new Date(iso + 'T00:00:00')
+  if (isNaN(d.getTime())) return ''
+  return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+export function Story({ presente, previa = false, aoFim }: { presente: Presente; previa?: boolean; aoFim?: () => void }) {
+  const tema = TEMAS[presente.ocasiao]
+  const [aberto, setAberto] = useState(previa)
+  const [idx, setIdx] = useState(0)
+  const [prog, setProg] = useState(0)
+  const [pausado, setPausado] = useState(false)
+  const [mudo, setMudo] = useState(false)
+  const [agora, setAgora] = useState(() => new Date())
+  const player = useRef<any>(null)
+  const caixaYT = useRef<HTMLDivElement>(null)
+
+  const palavras = presente.mensagem.trim().split(/\s+/).filter(Boolean)
+  const slides = useMemo<Slide[]>(() => {
+    const s: Slide[] = [{ tipo: 'abertura', dur: 5200 }]
+    if (presente.desde && tempoDesde(presente.desde, new Date())) s.push({ tipo: 'contador', dur: 6500 })
+    presente.fotos.forEach((_, i) => s.push({ tipo: 'foto', dur: 5200, i }))
+    if (presente.musica) s.push({ tipo: 'musica', dur: 6500 })
+    if (palavras.length) s.push({ tipo: 'mensagem', dur: Math.max(7000, palavras.length * 330 + 3500) })
+    s.push({ tipo: 'fim', dur: 0 })
+    return s
+  }, [presente, palavras.length])
+
+  useEffect(() => {
+    if (!presente.musica || previa) return
+    let vivo = true
+    carregarYT().then(YT => {
+      if (!vivo || !caixaYT.current) return
+      player.current = new YT.Player(caixaYT.current, {
+        videoId: presente.musica!.videoId,
+        playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: presente.musica!.videoId },
+      })
+    })
+    return () => { vivo = false; try { player.current?.destroy() } catch { /* */ } }
+  }, [presente.musica, previa])
+
+  useEffect(() => {
+    const t = setInterval(() => setAgora(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+
+  const atual = slides[Math.min(idx, slides.length - 1)]
+
+  useEffect(() => {
+    if (!aberto || pausado || atual.tipo === 'fim') return
+    let raf = 0
+    const ini = performance.now() - prog * atual.dur
+    const passo = (t: number) => {
+      const p = (t - ini) / atual.dur
+      if (p >= 1) { setProg(0); setIdx(i => Math.min(i + 1, slides.length - 1)); return }
+      setProg(p)
+      raf = requestAnimationFrame(passo)
+    }
+    raf = requestAnimationFrame(passo)
+    return () => cancelAnimationFrame(raf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aberto, pausado, idx, atual])
+
+  useEffect(() => { if (atual.tipo === 'fim') aoFim?.() }, [atual.tipo, aoFim])
+
+  const vai = useCallback((d: number) => { setProg(0); setIdx(i => Math.max(0, Math.min(slides.length - 1, i + d))) }, [slides.length])
+
+  function abrir() {
+    setAberto(true)
+    try { player.current?.playVideo?.() } catch { /* */ }
+  }
+  function alternaSom() {
+    const p = player.current
+    if (!p) return
+    if (mudo) { p.unMute?.(); p.playVideo?.() } else p.mute?.()
+    setMudo(!mudo)
+  }
+  function rebobinar() { setIdx(0); setProg(0); try { player.current?.seekTo?.(0, true); player.current?.playVideo?.() } catch { /* */ } }
+
+  const t = tempoDesde(presente.desde, agora)
+  const vars = { ['--fundo' as any]: tema.fundo, ['--fundo2' as any]: tema.fundo2, ['--tinta' as any]: tema.tinta, ['--acento' as any]: tema.acento }
+
+  return (
+    <div className="st" style={vars}>
+      <div ref={caixaYT} className="st-yt" />
+      {!aberto && (
+        <button className="st-capa" onClick={abrir}>
+          <span className="st-capa-de">De {presente.de || '…'}</span>
+          <span className="st-capa-para">Pra {presente.para || '…'}</span>
+          <span className="st-capa-fita"><Fita girando /></span>
+          <span className="st-capa-toque">Toque pra abrir</span>
+        </button>
+      )}
+      {aberto && (
+        <>
+          <div className="st-barras">
+            {slides.slice(0, -1).map((_, i) => (
+              <i key={i}><b style={{ transform: `scaleX(${i < idx ? 1 : i === idx ? prog : 0})` }} /></i>
+            ))}
+          </div>
+          {presente.musica && !previa && (
+            <button className="st-som" onClick={alternaSom} aria-label={mudo ? 'Ligar som' : 'Desligar som'}>{mudo ? '♪̸' : '♪'}</button>
+          )}
+          <div className="st-palco" key={idx}>
+            {atual.tipo === 'abertura' && (
+              <div className="sl sl-abertura">
+                <p className="sl-sobre">{tema.abertura}</p>
+                <h1 className="sl-nome">{presente.para}</h1>
+                <p className="sl-de">com amor, {presente.de}</p>
+              </div>
+            )}
+            {atual.tipo === 'contador' && t && (
+              <div className="sl sl-contador">
+                <p className="sl-sobre">Tudo começou em</p>
+                <h2 className="sl-data">{dataLonga(presente.desde)}</h2>
+                <p className="sl-rotulo">{tema.contador}</p>
+                <div className="sl-grade">
+                  {([['anos', t.anos], ['meses', t.meses], ['dias', t.dias], ['horas', t.horas], ['min', t.min], ['seg', t.seg]] as const).map(([r, v], i) => (
+                    <div key={r} style={{ animationDelay: `${0.5 + i * 0.08}s` }}><b>{v}</b><span>{r}</span></div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {atual.tipo === 'foto' && (() => {
+              const f = presente.fotos[atual.i]
+              return (
+                <div className="sl sl-foto">
+                  <div className="sl-foto-img" style={{ backgroundImage: `url(${f.url})`, animationName: atual.i % 2 ? 'kbA' : 'kbB' }} />
+                  <div className="sl-foto-veu" />
+                  <div className="sl-foto-txt">
+                    <span>Capítulo {String(atual.i + 1).padStart(2, '0')}</span>
+                    {f.legenda && <p>{f.legenda}</p>}
+                  </div>
+                </div>
+              )
+            })()}
+            {atual.tipo === 'musica' && presente.musica && (
+              <div className="sl sl-musica">
+                <p className="sl-sobre">A trilha sonora da nossa história</p>
+                <div className="sl-fita"><Fita girando titulo={presente.musica.titulo} artista={presente.musica.artista} /></div>
+                <h2 className="sl-musica-t">{presente.musica.titulo}</h2>
+                <p className="sl-de">{presente.musica.artista}</p>
+              </div>
+            )}
+            {atual.tipo === 'mensagem' && (
+              <div className="sl sl-msg">
+                <p className="sl-sobre">Uma coisa que eu queria te dizer</p>
+                <p className="sl-msg-txt">
+                  {palavras.map((p, i) => <span key={i} style={{ animationDelay: `${0.6 + i * 0.33}s` }}>{p} </span>)}
+                </p>
+              </div>
+            )}
+            {atual.tipo === 'fim' && (
+              <div className="sl sl-fim">
+                <h2 className="sl-nome menor">{tema.fim.replace('{nome}', presente.para)}</h2>
+                <p className="sl-de">— {presente.de}</p>
+                <button className="sl-rebobinar" onClick={rebobinar}>↺ Rebobinar</button>
+                {!previa && <a className="sl-marca" href="/">Feito com <b>Rebobina</b> · Crie o seu ↗</a>}
+              </div>
+            )}
+          </div>
+          {atual.tipo !== 'fim' && (
+            <div className="st-toques">
+              <button aria-label="Anterior" onClick={() => vai(-1)} />
+              <button aria-label="Pausar" onPointerDown={() => setPausado(true)} onPointerUp={() => setPausado(false)} onPointerLeave={() => setPausado(false)} />
+              <button aria-label="Próximo" onClick={() => vai(1)} />
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+export function Fita({ girando, titulo, artista }: { girando?: boolean; titulo?: string; artista?: string }) {
+  return (
+    <svg viewBox="0 0 300 190" className={'fita' + (girando ? ' gira' : '')} aria-hidden>
+      <rect x="4" y="4" width="292" height="182" rx="16" fill="var(--tinta)" opacity=".96" />
+      <rect x="22" y="20" width="256" height="104" rx="8" fill="var(--acento)" />
+      <rect x="22" y="20" width="256" height="26" rx="8" fill="rgba(0,0,0,.12)" />
+      {titulo && <text x="34" y="38" fontSize="13" fontWeight="700" fill="rgba(0,0,0,.65)" fontFamily="Inter">{(titulo + (artista ? ' — ' + artista : '')).slice(0, 34)}</text>}
+      <rect x="70" y="58" width="160" height="52" rx="26" fill="rgba(0,0,0,.78)" />
+      <g className="rolo" style={{ transformOrigin: '100px 84px' }}>
+        <circle cx="100" cy="84" r="20" fill="var(--tinta)" />
+        {[0, 60, 120, 180, 240, 300].map(a => <rect key={a} x="98" y="66" width="4" height="9" rx="2" fill="rgba(0,0,0,.6)" transform={`rotate(${a} 100 84)`} />)}
+      </g>
+      <g className="rolo" style={{ transformOrigin: '200px 84px' }}>
+        <circle cx="200" cy="84" r="20" fill="var(--tinta)" />
+        {[0, 60, 120, 180, 240, 300].map(a => <rect key={a} x="198" y="66" width="4" height="9" rx="2" fill="rgba(0,0,0,.6)" transform={`rotate(${a} 200 84)`} />)}
+      </g>
+      <path d="M60 186 L78 140 H222 L240 186" fill="rgba(0,0,0,.12)" />
+      {[110, 150, 190].map(x => <circle key={x} cx={x} cy="166" r="5" fill="rgba(0,0,0,.25)" />)}
+    </svg>
+  )
+}

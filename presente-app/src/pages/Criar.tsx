@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Story, Fita } from '../components/Story'
+import { TEMAS, PRECO } from '../lib/tipos'
+import type { Musica, Ocasiao, Presente } from '../lib/tipos'
+import { comprimir } from '../lib/imagem'
+import { idDoLink } from '../lib/youtube'
+import { navega } from '../App'
+
+interface FotoLocal { id: string; url: string; key?: string; estado: 'enviando' | 'ok' | 'erro'; legenda: string; blob?: Blob }
+
+const RASCUNHO = 'rebobina-rascunho'
+const MAX_FOTOS = 10
+
+export function Criar() {
+  const salvo = useMemo(() => { try { return JSON.parse(localStorage.getItem(RASCUNHO) || '{}') } catch { return {} } }, [])
+  const ocInicial = (new URLSearchParams(location.search).get('ocasiao') as Ocasiao) || salvo.ocasiao || 'namoro'
+  const [ocasiao, setOcasiao] = useState<Ocasiao>(TEMAS[ocInicial] ? ocInicial : 'namoro')
+  const [para, setPara] = useState<string>(salvo.para || '')
+  const [de, setDe] = useState<string>(salvo.de || '')
+  const [desde, setDesde] = useState<string>(salvo.desde || '')
+  const [mensagem, setMensagem] = useState<string>(salvo.mensagem || '')
+  const [musica, setMusica] = useState<Musica | null>(salvo.musica || null)
+  const [email, setEmail] = useState<string>(salvo.email || '')
+  const [fotos, setFotos] = useState<FotoLocal[]>([])
+  const [previaAberta, setPreviaAberta] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [erro, setErro] = useState('')
+  const tema = TEMAS[ocasiao]
+
+  useEffect(() => {
+    try { localStorage.setItem(RASCUNHO, JSON.stringify({ ocasiao, para, de, desde, mensagem, musica, email })) } catch { /* */ }
+  }, [ocasiao, para, de, desde, mensagem, musica, email])
+
+  async function enviaFoto(f: FotoLocal) {
+    setFotos(l => l.map(x => x.id === f.id ? { ...x, estado: 'enviando' } : x))
+    try {
+      const r = await fetch('/api/upload', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: f.blob })
+      const d = await r.json()
+      if (!r.ok) throw new Error(d.erro)
+      setFotos(l => l.map(x => x.id === f.id ? { ...x, key: d.key, estado: 'ok' } : x))
+    } catch {
+      setFotos(l => l.map(x => x.id === f.id ? { ...x, estado: 'erro' } : x))
+    }
+  }
+
+  async function adicionaFotos(lista: FileList | null) {
+    if (!lista) return
+    const livres = MAX_FOTOS - fotos.length
+    for (const arq of Array.from(lista).slice(0, livres)) {
+      if (!arq.type.startsWith('image/')) continue
+      try {
+        const blob = await comprimir(arq)
+        const f: FotoLocal = { id: crypto.randomUUID(), url: URL.createObjectURL(blob), estado: 'enviando', legenda: '', blob }
+        setFotos(l => [...l, f])
+        enviaFoto(f)
+      } catch { setErro('Uma das fotos não abriu. Tente outra.') }
+    }
+  }
+
+  const move = (i: number, d: number) => setFotos(l => { const n = [...l]; const j = i + d; if (j < 0 || j >= n.length) return l; [n[i], n[j]] = [n[j], n[i]]; return n })
+
+  const presente: Presente = {
+    ocasiao, para: para || 'Seu amor', de: de || 'Você', desde, mensagem, musica,
+    fotos: fotos.map(f => ({ key: f.key || '', legenda: f.legenda, url: f.url })),
+  }
+
+  const pronto = para.trim() && de.trim() && fotos.length > 0 && fotos.every(f => f.estado === 'ok')
+  const falta = !para.trim() ? 'o nome de quem vai receber' : !de.trim() ? 'o seu nome' : !fotos.length ? 'pelo menos uma foto' : fotos.some(f => f.estado === 'enviando') ? '' : fotos.some(f => f.estado === 'erro') ? 'reenviar as fotos com erro' : ''
+
+  async function pagar() {
+    setErro('')
+    if (!pronto) { setErro(falta ? `Falta ${falta}.` : 'Espere as fotos terminarem de subir.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErro('Coloque um e-mail válido pra receber o link.'); return }
+    setEnviando(true)
+    try {
+      const r = await fetch('/api/pedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, presente: { ...presente, para: para.trim(), de: de.trim(), fotos: fotos.map(f => ({ key: f.key, legenda: f.legenda })) } }) })
+      const d = await r.json()
+      if (!r.ok) throw new Error(d.erro || 'Não deu pra criar o pedido.')
+      try { sessionStorage.setItem('pedido-' + d.id, JSON.stringify(d)) } catch { /* */ }
+      navega('/pedido/' + d.id)
+    } catch (e: any) {
+      setErro(e.message || 'Sem conexão. Tente de novo.')
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <div className="cr" style={{ ['--acento' as any]: tema.acento, ['--fundo' as any]: tema.fundo }}>
+      <header className="cr-topo"><a href="/" className="logo">Rebobina</a><span>Monte o presente · a prévia atualiza na hora</span></header>
+      <div className="cr-grade">
+        <main className="cr-form">
+          <Secao n="1" t="Qual a ocasião?">
+            <div className="cr-ocasioes">
+              {(Object.keys(TEMAS) as Ocasiao[]).map(k => (
+                <button key={k} className={'cr-oc' + (k === ocasiao ? ' on' : '')} onClick={() => setOcasiao(k)}>
+                  <i style={{ background: `linear-gradient(135deg, ${TEMAS[k].fundo2}, ${TEMAS[k].fundo})` }}><b style={{ background: TEMAS[k].acento }} /></i>
+                  {TEMAS[k].nome}
+                </button>
+              ))}
+            </div>
+          </Secao>
+
+          <Secao n="2" t="Quem dá e quem recebe">
+            <div className="cr-duplo">
+              <label className="cr-campo"><span>Pra quem é</span><input value={para} onChange={e => setPara(e.target.value)} maxLength={40} placeholder="Ex: Ana" /></label>
+              <label className="cr-campo"><span>De quem</span><input value={de} onChange={e => setDe(e.target.value)} maxLength={40} placeholder="Ex: Lucas" /></label>
+            </div>
+          </Secao>
+
+          <Secao n="3" t={tema.desdeRotulo} opcional>
+            <label className="cr-campo"><input type="date" value={desde} onChange={e => setDesde(e.target.value)} max={new Date().toISOString().slice(0, 10)} /></label>
+            <p className="cr-dica">Vira um contador ao vivo: anos, meses, dias e segundos.</p>
+          </Secao>
+
+          <Secao n="4" t={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
+            <div className="cr-fotos">
+              {fotos.map((f, i) => (
+                <div key={f.id} className="cr-foto">
+                  <div className="cr-foto-img" style={{ backgroundImage: `url(${f.url})` }}>
+                    {f.estado === 'enviando' && <span className="giro" />}
+                    {f.estado === 'erro' && <button className="cr-reenviar" onClick={() => enviaFoto(f)}>Reenviar</button>}
+                    <div className="cr-foto-acoes">
+                      <button onClick={() => move(i, -1)} aria-label="Mover pra esquerda">←</button>
+                      <button onClick={() => move(i, 1)} aria-label="Mover pra direita">→</button>
+                      <button onClick={() => setFotos(l => l.filter(x => x.id !== f.id))} aria-label="Remover">✕</button>
+                    </div>
+                  </div>
+                  <input value={f.legenda} maxLength={90} placeholder="Legenda (opcional)" onChange={e => setFotos(l => l.map(x => x.id === f.id ? { ...x, legenda: e.target.value } : x))} />
+                </div>
+              ))}
+              {fotos.length < MAX_FOTOS && (
+                <label className="cr-add">
+                  <input type="file" accept="image/*" multiple hidden onChange={e => { adicionaFotos(e.target.files); e.target.value = '' }} />
+                  <b>+</b><span>Adicionar fotos</span>
+                </label>
+              )}
+            </div>
+          </Secao>
+
+          <Secao n="5" t="A música de vocês" opcional>
+            <BuscaMusica musica={musica} onEscolhe={setMusica} />
+          </Secao>
+
+          <Secao n="6" t="Uma mensagem" opcional>
+            <label className="cr-campo"><textarea value={mensagem} onChange={e => setMensagem(e.target.value)} maxLength={900} rows={5} placeholder="Escreve do seu jeito. Ela aparece palavra por palavra, no ritmo da leitura." /></label>
+            <p className="cr-dica">{mensagem.length}/900</p>
+          </Secao>
+
+          <Secao n="7" t="Seu e-mail">
+            <label className="cr-campo"><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="voce@email.com" /></label>
+            <p className="cr-dica">Mandamos o link do presente pra cá, caso você feche a página.</p>
+          </Secao>
+
+          <div className="cr-pagar">
+            <button className="cr-ver" onClick={() => setPreviaAberta(true)}>Ver prévia</button>
+            <button className="cr-btn" disabled={enviando} onClick={pagar}>{enviando ? 'Gerando Pix…' : `Finalizar · R$ ${PRECO.toFixed(2).replace('.', ',')} no Pix`}</button>
+            {erro && <p className="cr-erro">{erro}</p>}
+            <p className="cr-dica">Pagamento único. O link fica no ar pra sempre.</p>
+          </div>
+        </main>
+
+        <aside className={'cr-previa' + (previaAberta ? ' aberta' : '')}>
+          <div className="cr-celular"><Story key={ocasiao + fotos.length + (desde ? 1 : 0) + (musica ? 1 : 0) + (mensagem ? 1 : 0)} presente={presente} previa /></div>
+          <button className="cr-fechar" onClick={() => setPreviaAberta(false)}>Fechar prévia</button>
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+function Secao({ n, t, opcional, children }: { n: string; t: string; opcional?: boolean; children: React.ReactNode }) {
+  return (
+    <section className="cr-sec">
+      <h2><em>{n}</em>{t}{opcional && <small>opcional</small>}</h2>
+      {children}
+    </section>
+  )
+}
+
+function BuscaMusica({ musica, onEscolhe }: { musica: Musica | null; onEscolhe: (m: Musica | null) => void }) {
+  const [q, setQ] = useState('')
+  const [itens, setItens] = useState<(Musica & { capa?: string })[]>([])
+  const [estado, setEstado] = useState<'' | 'buscando' | 'semBusca' | 'vazio' | 'erro'>('')
+  const ultima = useRef('')
+
+  async function buscar() {
+    const t = q.trim()
+    if (t.length < 2 || t === ultima.current) return
+    ultima.current = t
+    setEstado('buscando')
+    const id = idDoLink(t)
+    try {
+      const r = await fetch(id ? `/api/musica?id=${id}` : `/api/musica?q=${encodeURIComponent(t)}`)
+      const d = await r.json()
+      if (r.status === 503) { setEstado('semBusca'); setItens([]); return }
+      if (!r.ok) { setEstado('erro'); setItens([]); return }
+      setItens(d.itens)
+      setEstado(d.itens.length ? '' : 'vazio')
+      if (id && d.itens[0]) { onEscolhe(d.itens[0]); setItens([]) }
+    } catch { setEstado('erro') }
+  }
+
+  if (musica) return (
+    <div className="cr-musica-ok">
+      <div className="cr-musica-fita"><Fita girando titulo={musica.titulo} artista={musica.artista} /></div>
+      <div><b>{musica.titulo}</b><span>{musica.artista}</span><button onClick={() => { onEscolhe(null); ultima.current = '' }}>Trocar música</button></div>
+    </div>
+  )
+
+  return (
+    <div>
+      <div className="cr-busca">
+        <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && buscar()} placeholder="Nome da música ou link do YouTube" />
+        <button onClick={buscar}>Buscar</button>
+      </div>
+      {estado === 'buscando' && <p className="cr-dica">Procurando…</p>}
+      {estado === 'semBusca' && <p className="cr-dica">A busca está fora do ar agora. Cole o link da música no YouTube que funciona.</p>}
+      {estado === 'vazio' && <p className="cr-dica">Nada encontrado. Tente o nome do artista junto.</p>}
+      {estado === 'erro' && <p className="cr-dica">Esse vídeo não toca fora do YouTube ou não carregou. Tente outro.</p>}
+      <ul className="cr-resultados">
+        {itens.map(m => (
+          <li key={m.videoId}><button onClick={() => { onEscolhe({ videoId: m.videoId, titulo: m.titulo, artista: m.artista }); setItens([]) }}>
+            {m.capa && <img src={m.capa} alt="" />}<span><b>{m.titulo}</b><em>{m.artista}</em></span>
+          </button></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
