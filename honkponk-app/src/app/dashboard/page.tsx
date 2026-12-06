@@ -21,36 +21,26 @@ export default async function DashboardPage() {
     }
   }
 
+  const [{ data: invite }, { data: teamMembers }, { data: historico }] = await Promise.all([
+    profile && profile.plan !== 'enterprise' && !profile.team_owner_id && user.email
+      ? supabase.from('team_members').select('id, owner_id').eq('member_email', user.email).eq('status', 'pending').limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
+    supabase.from('team_members').select('*').eq('owner_id', user.id),
+    supabase.from('search_logs').select('id, segment, service, location, all_brazil, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10),
+  ])
+
   // Ativa convite de equipe pendente (plano Empresa)
-  if (profile && profile.plan !== 'enterprise' && !profile.team_owner_id && user.email) {
-    const { data: invite } = await supabase
-      .from('team_members')
-      .select('id, owner_id')
-      .eq('member_email', user.email)
-      .eq('status', 'pending')
-      .limit(1)
-      .maybeSingle()
-
-    if (invite) {
-      await supabase.from('users_profiles').update({ plan: 'enterprise', team_owner_id: invite.owner_id }).eq('id', user.id)
-      await supabase.from('team_members').update({ status: 'active' }).eq('id', invite.id)
-      profile = { ...profile, plan: 'enterprise', team_owner_id: invite.owner_id }
-    }
+  if (invite && profile) {
+    await Promise.all([
+      supabase.from('users_profiles').update({ plan: 'enterprise', team_owner_id: invite.owner_id }).eq('id', user.id),
+      supabase.from('team_members').update({ status: 'active' }).eq('id', invite.id),
+    ])
+    profile = { ...profile, plan: 'enterprise', team_owner_id: invite.owner_id }
   }
-
-  const { data: teamMembers } = await supabase.from('team_members').select('*').eq('owner_id', user.id)
 
   // Histórico de buscas — só pra planos pagos (freelancer pra cima)
-  let searchHistory: { id: string; segment: string; service: string | null; location: string; all_brazil: boolean | null; created_at: string }[] = []
-  if (profile && profile.plan !== 'free') {
-    const { data } = await supabase
-      .from('search_logs')
-      .select('id, segment, service, location, all_brazil, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(10)
-    searchHistory = data || []
-  }
+  const searchHistory: { id: string; segment: string; service: string | null; location: string; all_brazil: boolean | null; created_at: string }[] =
+    profile && profile.plan !== 'free' ? (historico || []) : []
 
   return <DashboardClient user={user} profile={profile} teamMembers={teamMembers || []} searchHistory={searchHistory} />
 }

@@ -7,9 +7,10 @@ import { canSearch } from '@/lib/plans'
 import type { Plan } from '@/lib/plans'
 import { QuizOverlay } from '@/components/QuizOverlay'
 import { SearchResults } from '@/components/SearchResults'
-import { DemoResults } from '@/components/DemoResults'
+import { AmostraResults } from '@/components/AmostraResults'
 import { PricingSection } from '@/components/PricingSection'
 import { Navbar } from '@/components/Navbar'
+import { RadarHero } from '@/components/RadarHero'
 
 interface QuizData { service: string; city: string; segment: string; allBrazil: boolean }
 
@@ -18,6 +19,7 @@ export default function HomePage() {
   const [searchParams, setSearchParams] = useState<QuizData | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [userPlan, setUserPlan] = useState<Plan>('free')
+  const [userCoins, setUserCoins] = useState(0)
   const [limitMsg, setLimitMsg] = useState(false)
   const supabase = createClient()
 
@@ -25,8 +27,8 @@ export default function HomePage() {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
         setUserId(data.user.id)
-        supabase.from('users_profiles').select('plan').eq('id', data.user.id).single().then(({ data: p }) => {
-          if (p) setUserPlan(p.plan as Plan)
+        supabase.from('users_profiles').select('plan,honk_coins').eq('id', data.user.id).single().then(({ data: p }) => {
+          if (p) { setUserPlan(p.plan as Plan); setUserCoins(p.honk_coins || 0) }
         })
       }
     })
@@ -54,107 +56,28 @@ export default function HomePage() {
       <QuizOverlay open={quizOpen} onClose={() => setQuizOpen(false)} onSearch={handleSearch} />
 
       {/* Hero */}
-      <section style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '100px 24px 60px', position: 'relative', overflow: 'hidden' }}>
-        {/* Cidade ao fundo. Os véus por cima existem para o texto continuar legível
-            sem apagar o skyline: um escurece de baixo para cima, outro puxa o lado
-            esquerdo, onde o texto deita. */}
-        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-          <img src="/cidade.jpg" alt="" aria-hidden className="cidade-fundo" />
-        </div>
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to top, #0f0f1a 0%, rgba(15,15,26,.72) 20%, rgba(15,15,26,.24) 52%, rgba(15,15,26,.55) 100%)' }} />
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to right, rgba(15,15,26,.9) 2%, rgba(15,15,26,.52) 34%, rgba(15,15,26,.08) 66%, transparent 100%)' }} />
-        <div className="hero-grid" style={{ opacity: .35 }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 60% at 60% 20%, rgba(232,121,160,.14) 0%, transparent 70%)', pointerEvents: 'none' }} />
-        <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 60, alignItems: 'center', position: 'relative', zIndex: 1 }}>
-          {/* Texto */}
+      <section className="hp-hero">
+        <div className="hp-hero-bg" aria-hidden><img src="/cidade.jpg" alt="" className="cidade-fundo" /><span /></div>
+        <div className="hp-wrap hp-hero-grid">
           <div className="reveal">
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(248,182,200,.1)', border: '1px solid rgba(248,182,200,.25)', borderRadius: 100, padding: '6px 14px', fontSize: '.78rem', fontWeight: 600, color: '#f8b6c8', marginBottom: 24 }}>
-              <span style={{ width: 6, height: 6, background: '#e879a0', borderRadius: '50%', display: 'inline-block', animation: 'blink 2s ease-in-out infinite' }} />
-              Prospecção inteligente com dados reais
+            <div className="hp-kicker"><span className="hp-dot" />Prospecção com dados reais</div>
+            <h1 className="hp-h1">Encontre clientes<br /><span className="hp-rosa">antes da concorrência.</span></h1>
+            <p className="hp-lead">Você escolhe o serviço e a cidade. O Honk Ponk fareja os negócios que precisam de você e entrega WhatsApp, Instagram e telefone, com a mensagem pronta.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <button onClick={() => setQuizOpen(true)} className="btn-primary hp-cta">Buscar leads agora <span aria-hidden>→</span></button>
+              <a href="#como-funciona" className="btn-ghost hp-ghost">Como funciona</a>
             </div>
-            <h1 style={{ fontSize: 'clamp(2.2rem,5vw,3.6rem)', fontWeight: 900, lineHeight: 1.1, letterSpacing: -2, marginBottom: 20 }}>
-              Encontre clientes<br />
-              <span style={{ background: 'linear-gradient(135deg,#e879a0,#f8b6c8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>antes da concorrência.</span>
-            </h1>
-            <p style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,.55)', lineHeight: 1.7, marginBottom: 36, maxWidth: 480 }}>
-              Honk Ponk rastreia negócios por região e filtra leads que realmente precisam do seu serviço. Chega de prospectar empresas que já têm o que você vende.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
-              <button onClick={() => setQuizOpen(true)} className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px 28px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.35)' }}>
-                🔍 Buscar leads agora
-              </button>
-              <a href="#como-funciona" className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, padding: '14px 28px', fontSize: '1rem', fontWeight: 600, textDecoration: 'none' }}>
-                Ver como funciona
-              </a>
-            </div>
-            <div style={{ display: 'flex', gap: 28, marginTop: 40 }}>
-              {[['+2.800', 'usuários ativos'], ['+5.000', 'buscas realizadas'], ['+20.000', 'locais prospectados']].map(([num, lbl]) => (
-                <div key={lbl}>
-                  <div style={{ fontSize: '1.6rem', fontWeight: 800 }}>{num}</div>
-                  <div style={{ fontSize: '.78rem', color: 'rgba(255,255,255,.4)', marginTop: 2 }}>{lbl}</div>
-                </div>
+            <div className="hp-stats">
+              {[['2.800+', 'usuários'], ['5.000+', 'buscas'], ['20 mil+', 'locais farejados']].map(([n, l]) => (
+                <div key={l}><b>{n}</b><span>{l}</span></div>
               ))}
             </div>
           </div>
-
-          {/* Monitor flutuante */}
-          <div className="animate-float reveal" style={{ position: 'relative' }}>
-            <div style={{ position: 'absolute', top: -18, right: 20, animation: 'float 4.5s 1s ease-in-out infinite', background: 'rgba(22,22,42,.95)', border: '1px solid rgba(248,182,200,.2)', borderRadius: 12, padding: '10px 14px', boxShadow: '0 20px 50px rgba(0,0,0,.5)', fontSize: '.72rem', whiteSpace: 'nowrap', zIndex: 10 }}>
-              <div style={{ color: 'rgba(255,255,255,.4)', fontSize: '.62rem', marginBottom: 3 }}>Novo lead encontrado</div>
-              <div style={{ fontWeight: 700, color: '#f8b6c8', fontSize: '.85rem' }}>Clínica Bella Vida</div>
-              <div style={{ color: '#4ade80', fontSize: '.65rem' }}>↑ Score 98 · Santos/SP · sem site</div>
-            </div>
-            <div style={{ background: 'rgba(22,22,42,.95)', border: '1px solid rgba(248,182,200,.15)', borderRadius: 20, overflow: 'hidden', boxShadow: '0 40px 100px rgba(0,0,0,.6)' }}>
-              <div style={{ background: 'rgba(30,30,53,.8)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid rgba(248,182,200,.1)' }}>
-                {['#ff5f57','#febc2e','#28c840'].map(c => <div key={c} style={{ width: 10, height: 10, borderRadius: '50%', background: c }} />)}
-                <div style={{ flex: 1, background: 'rgba(255,255,255,.05)', borderRadius: 6, padding: '4px 10px', fontSize: '.72rem', color: 'rgba(255,255,255,.3)', margin: '0 12px' }}>
-                  🔒 app.honkponk.com.br/dashboard
-                </div>
-              </div>
-              <div style={{ padding: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                  <span style={{ fontSize: '.8rem', fontWeight: 700 }}>Painel de Prospecção</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '.68rem', color: '#4ade80', fontWeight: 600 }}>
-                    <span style={{ width: 6, height: 6, background: '#4ade80', borderRadius: '50%', display: 'inline-block', animation: 'blink 2s ease-in-out infinite' }} />
-                    exemplo ilustrativo
-                  </span>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, marginBottom: 12 }}>
-                  {[['2.800','Usuários','+18%'],['5.000','Buscas','+7%'],['20 mil','Locais','+31%']].map(([val,lbl,delta]) => (
-                    <div key={lbl} style={{ background: 'rgba(255,255,255,.05)', borderRadius: 10, padding: '10px 12px' }}>
-                      <div style={{ fontSize: '1.1rem', fontWeight: 800 }}>{val}</div>
-                      <div style={{ fontSize: '.62rem', color: 'rgba(255,255,255,.4)', margin: '2px 0' }}>{lbl}</div>
-                      <div style={{ fontSize: '.62rem', color: '#4ade80' }}>↑ {delta}</div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ background: 'rgba(255,255,255,.04)', borderRadius: 10, padding: '10px 12px', marginBottom: 10, display: 'flex', alignItems: 'flex-end', gap: 3, height: 60 }}>
-                  {[30,45,28,60,42,75,55,80,48,65,35,70,58,85,62,78,40,90,55,68].map((h, i) => (
-                    <div key={i} style={{ flex: 1, background: 'rgba(232,121,160,.5)', borderRadius: 2, height: `${h}%` }} />
-                  ))}
-                </div>
-                {[['Restaurante Sabor Caseiro','Sem site','97'],['Auto Center Silva','Sem site','91']].map(([name,tag,score]) => (
-                  <div key={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 0', borderTop: '1px solid rgba(255,255,255,.05)', fontSize: '.72rem' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#e879a0', display: 'inline-block' }} />
-                      {name}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ background: 'rgba(74,222,128,.1)', color: '#4ade80', borderRadius: 4, padding: '2px 6px', fontSize: '.62rem' }}>{tag} ✓</span>
-                      <span style={{ fontWeight: 700 }}>{score}</span>
-                    </span>
-                  </div>
-                ))}
-                <div style={{ background: 'rgba(232,121,160,.08)', border: '1px solid rgba(232,121,160,.2)', borderRadius: 8, padding: '8px 10px', marginTop: 8, fontSize: '.68rem' }}>
-                  <div style={{ color: 'rgba(255,255,255,.4)', marginBottom: 2 }}>Filtro ativo</div>
-                  <div style={{ fontWeight: 700, color: '#f8b6c8', fontSize: '.78rem' }}>Criação de Sites</div>
-                  <div style={{ color: 'rgba(255,255,255,.4)', marginTop: 1 }}>Só leads sem site cadastrado</div>
-                </div>
-              </div>
-            </div>
+          <div className="reveal hp-painel" aria-hidden>
+            <div className="hp-painel-top"><img src="/logo.png" alt="" width={26} height={26} /><b>Honk Ponk</b><span>/ radar de prospecção</span><i className="hp-live"><span className="hp-dot" />farejando</i></div>
+            <RadarHero />
           </div>
         </div>
-
       </section>
 
       {/* Search results */}
@@ -167,101 +90,71 @@ export default function HomePage() {
                 <Link href="/#precos" style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 10, padding: '10px 20px', fontSize: '.85rem', fontWeight: 700, textDecoration: 'none' }}>Fazer upgrade</Link>
               </div>
             )}
-            {userId
+            {userId && (userPlan !== 'free' || userCoins > 0)
               ? <SearchResults params={searchParams} userId={userId} plan={userPlan} onLimitReached={() => setLimitMsg(true)} />
-              : <DemoResults params={searchParams} />}
+              : <AmostraResults params={searchParams} logado={!!userId} />}
           </div>
         </section>
       )}
 
       {/* Como funciona */}
-      <section id="como-funciona" style={{ padding: '90px 24px', background: '#0f0f1a', position: 'relative', overflow: 'hidden' }}>
-        <div className="hero-grid" style={{ opacity: 0.5 }} />
-        <div style={{ maxWidth: 1000, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          <div className="reveal" style={{ textAlign: 'center', marginBottom: 60 }}>
-            <span style={{ display: 'inline-block', background: 'rgba(248,182,200,.1)', border: '1px solid rgba(248,182,200,.2)', borderRadius: 100, padding: '4px 14px', fontSize: '.75rem', fontWeight: 700, color: '#f8b6c8', marginBottom: 16, letterSpacing: '.5px', textTransform: 'uppercase' as const }}>Como funciona</span>
-            <h2 style={{ fontSize: 'clamp(1.8rem,4vw,2.8rem)', fontWeight: 800, letterSpacing: -1.5 }}>3 passos para encontrar clientes.</h2>
+      <section id="como-funciona" className="hp-sec">
+        <div className="hp-wrap">
+          <div className="reveal hp-sec-head">
+            <span className="hp-label">Como funciona</span>
+            <h2 className="hp-h2">Do zero ao primeiro contato<br /><span className="hp-rosa">em menos de um minuto.</span></h2>
           </div>
-          <div className="stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 24 }}>
+          <div className="hp-linha">
             {[
-              { n: '01', icon: '🎯', title: 'Diga o que você oferece', desc: 'Selecione seu serviço — criação de sites, marketing, design, e mais.' },
-              { n: '02', icon: '📍', title: 'Escolha a cidade e o nicho', desc: 'Filtramos pelo segmento certo: restaurantes, clínicas, oficinas...' },
-              { n: '03', icon: '💬', title: 'Contate na hora', desc: 'Abra o WhatsApp com mensagem personalizada já preenchida.' },
+              { n: '01', t: 'Diga o que você vende', d: 'Sites, tráfego, design, foto, sistema. O filtro muda conforme o serviço.' },
+              { n: '02', t: 'Escolha cidade e nicho', d: 'Restaurante, clínica, oficina, barbearia… ou o Brasil inteiro.' },
+              { n: '03', t: 'Chame com 1 toque', d: 'O WhatsApp abre com a mensagem de abordagem já escrita.' },
             ].map(s => (
-              <div key={s.n} className="reveal card-passo" style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(248,182,200,0.18)', borderRadius: 20, padding: 28 }}>
-                <div className="passo-n" style={{ fontSize: '.72rem', fontWeight: 800, color: '#e879a0', letterSpacing: 2, marginBottom: 16 }}>{s.n}</div>
-                <div className="passo-ico" style={{ fontSize: '2rem', marginBottom: 12 }}>{s.icon}</div>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 8 }}>{s.title}</h3>
-                <p style={{ fontSize: '.85rem', color: 'rgba(255,255,255,.5)', lineHeight: 1.6 }}>{s.desc}</p>
-              </div>
+              <div key={s.n} className="reveal hp-passo"><em>{s.n}</em><h3>{s.t}</h3><p>{s.d}</p></div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section id="recursos" style={{ padding: '90px 24px', background: '#16162a', position: 'relative', overflow: 'hidden' }}>
-        {/* O fundo aqui era chapado. Estas manchas se deslocam devagar e dão
-            profundidade sem competir com o conteúdo. */}
-        <div className="manchas" aria-hidden><i /><i /><i /></div>
-        <span className="emenda-topo" style={{ background: 'linear-gradient(to bottom, #0f0f1a, rgba(15,15,26,.55) 45%, transparent)' }} aria-hidden />
-        <div style={{ maxWidth: 1000, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          <div className="reveal" style={{ textAlign: 'center', marginBottom: 60 }}>
-            <h2 style={{ fontSize: 'clamp(1.8rem,4vw,2.8rem)', fontWeight: 800, letterSpacing: -1.5 }}>Tudo que você precisa para prospectar.</h2>
+      {/* Recursos */}
+      <section id="recursos" className="hp-sec hp-sec-alt">
+        <div className="hp-wrap">
+          <div className="reveal hp-sec-head">
+            <span className="hp-label">Recursos</span>
+            <h2 className="hp-h2">Feito pra quem vive<br /><span className="hp-rosa">de fechar cliente.</span></h2>
           </div>
-          <div className="stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 20 }}>
-            {[
-              { icon: '🗺️', title: 'Google Maps real', desc: 'Dados atualizados diretamente do Google Places.' },
-              { icon: '🎯', title: 'Filtros inteligentes', desc: 'Só aparecem empresas que precisam do seu serviço.' },
-              { icon: '💬', title: 'WhatsApp com 1 clique', desc: 'Mensagem personalizada gerada automaticamente.' },
-              { icon: '📊', title: 'Export para Excel', desc: 'Baixe todos os leads em planilha com um clique.' },
-              { icon: '🔒', title: 'Seguro e privado', desc: 'Seus dados protegidos com Supabase + RLS.' },
-              { icon: '⚡', title: 'Resultados na hora', desc: 'Sem espera. Resultados em segundos.' },
-            ].map(f => (
-              <div key={f.title} className="reveal card-recurso" style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(248,182,200,0.14)', borderRadius: 16, padding: 22 }}>
-                <div className="icone-recurso" style={{ fontSize: '1.8rem', marginBottom: 10 }}>{f.icon}</div>
-                <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
-                <p style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.45)', lineHeight: 1.5 }}>{f.desc}</p>
-              </div>
-            ))}
+          <div className="hp-bento">
+            <div className="reveal hp-b hp-b1">
+              <small>Filtro inteligente</small>
+              <h3>Só aparece quem precisa do seu serviço.</h3>
+              <p>Vende site? Some quem já tem. Vende tráfego? Aparece quem tem pouca presença online.</p>
+              <div className="hp-tags"><span className="on">sem site</span><span>poucas avaliações</span><span>presença fraca</span></div>
+            </div>
+            <div className="reveal hp-b hp-b2">
+              <small>Contato pronto</small>
+              <h3>WhatsApp, Instagram e telefone.</h3>
+              <div className="hp-zap">Oi! Vi que a barbearia ainda não tem site. Posso te mostrar uma ideia? 🙂</div>
+            </div>
+            <div className="reveal hp-b hp-b3"><small>Dados reais</small><h3>Negócios de verdade, atualizados.</h3></div>
+            <div className="reveal hp-b hp-b4"><small>Agência</small><h3>Exporta tudo pra Excel.</h3></div>
+            <div className="reveal hp-b hp-b5"><small>Velocidade</small><h3>Resultado em segundos.</h3></div>
           </div>
         </div>
-        <span className="emenda" style={{ background: 'linear-gradient(to bottom, transparent, #0f0f1a)' }} aria-hidden />
       </section>
 
-      {/* Testimonials */}
-      <section style={{ padding: '90px 24px', background: '#0f0f1a', position: 'relative', overflow: 'hidden' }}>
-        {/* Céu ao fundo. As duas bordas são dissolvidas por degradê para a seção
-            emendar nas vizinhas sem linha de corte. */}
-        <div className="ceu" aria-hidden>
-          <img src="/ceu.jpg" alt="" />
-          <span className="ceu-topo" />
-          <span className="ceu-base" />
-        </div>
-        <div className="hero-grid" style={{ opacity: 0.25 }} />
-        <div style={{ maxWidth: 1040, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          <div className="reveal" style={{ textAlign: 'center', marginBottom: 60 }}>
-            <h2 style={{ fontSize: 'clamp(1.8rem,4vw,2.6rem)', fontWeight: 800, letterSpacing: -1.5 }}>Quem já usa, aprova.</h2>
-          </div>
-          <div className="stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 20 }}>
+      {/* Depoimentos */}
+      <section className="hp-sec">
+        <div className="hp-wrap">
+          <div className="reveal hp-sec-head"><span className="hp-label">Quem usa</span><h2 className="hp-h2">Resultado de verdade,<br /><span className="hp-rosa">nos comentários.</span></h2></div>
+          <div className="hp-depo">
             {[
-              { name: 'Tunico', role: 'Comentário no TikTok', avatar: 'T', color: '#e879a0', text: 'valeu mn salvou já vendi 3 sites de 100 hj', stars: 5, ago: '19 curtidas' },
-            { name: 'vemobabado', role: 'Comentário no Instagram', avatar: 'V', color: '#f59e0b', text: 'mano incrível fui testar e no primeiro restaurante já vendi um site por 120 reais com domínio', stars: 5, ago: 'há 1 dia' },
-            { name: 'Usuário do plano Freelancer', role: 'Avaliação dentro da plataforma', avatar: 'F', color: '#a855f7', text: 'Super bom. Muito fácil de fechar vendas.', stars: 5, ago: 'há 2 semanas' },
-          ].map(t => (
-              <div key={t.name} className="reveal" style={{ background: '#16162a', border: '1px solid rgba(248,182,200,0.18)', borderRadius: 20, padding: 28, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 20px 50px rgba(0,0,0,.45)' }}>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  {[1,2,3,4,5].map(i => <span key={i} style={{ color: i <= t.stars ? '#fbbf24' : 'rgba(255,255,255,.15)', fontSize: '1rem' }}>★</span>)}
-                </div>
-                <p style={{ fontSize: '.88rem', color: 'rgba(255,255,255,.75)', lineHeight: 1.75, flex: 1 }}>"{t.text}"</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderTop: '1px solid rgba(255,255,255,.06)', paddingTop: 16 }}>
-                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: t.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{t.avatar}</div>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '.88rem' }}>{t.name}</div>
-                    <div style={{ fontSize: '.72rem', color: 'rgba(255,255,255,.4)' }}>{t.role}</div>
-                  </div>
-                  <div style={{ marginLeft: 'auto', fontSize: '.68rem', color: 'rgba(255,255,255,.25)' }}>{t.ago}</div>
-                </div>
+              { name: 'Tunico', role: 'comentário no TikTok', color: '#e879a0', text: 'valeu mn salvou já vendi 3 sites de 100 hj', ago: '19 curtidas' },
+              { name: 'vemobabado', role: 'comentário no Instagram', color: '#f59e0b', text: 'mano incrível fui testar e no primeiro restaurante já vendi um site por 120 reais com domínio', ago: 'há 1 dia' },
+              { name: 'Usuário Freelancer', role: 'avaliação na plataforma', color: '#a855f7', text: 'Super bom. Muito fácil de fechar vendas.', ago: 'há 2 semanas' },
+            ].map(t => (
+              <div key={t.name} className="reveal hp-com">
+                <div className="hp-av" style={{ background: t.color }}>{t.name[0].toUpperCase()}</div>
+                <div><div className="hp-com-h"><b>{t.name}</b><span>{t.role}</span></div><p>{t.text}</p><small>{t.ago} · ★★★★★</small></div>
               </div>
             ))}
           </div>
@@ -269,6 +162,16 @@ export default function HomePage() {
       </section>
 
       <PricingSection onGetStarted={() => setQuizOpen(true)} />
+
+      {/* Chamada final */}
+      <section className="hp-final">
+        <div className="reveal hp-wrap" style={{ textAlign: 'center' }}>
+          <img src="/logo.png" alt="" width={72} height={72} style={{ margin: '0 auto 18px' }} />
+          <h2 className="hp-h2" style={{ marginBottom: 14 }}>Seu próximo cliente<br /><span className="hp-rosa">já existe. Só falta achar.</span></h2>
+          <p className="hp-lead" style={{ margin: '0 auto 28px' }}>Faça uma busca grátis e veja empresas reais agora.</p>
+          <button onClick={() => setQuizOpen(true)} className="btn-primary hp-cta">Farejar clientes grátis →</button>
+        </div>
+      </section>
 
       {/* Newsletter */}
       <section style={{ padding: '80px 24px', background: '#0f0f1a' }}>
@@ -302,6 +205,104 @@ export default function HomePage() {
         @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
         .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        .hp-wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+        .hp-hero{min-height:100vh;display:flex;align-items:center;padding:110px 24px 70px;position:relative;overflow:hidden}
+        .hp-hero-bg{position:absolute;inset:0;pointer-events:none}
+        .hp-hero-bg span{position:absolute;inset:0;background:linear-gradient(to top,#0f0f1a 2%,rgba(15,15,26,.8) 30%,rgba(15,15,26,.55) 70%,rgba(15,15,26,.8)),radial-gradient(ellipse 60% 50% at 75% 40%,rgba(232,121,160,.16),transparent 70%)}
+        .hp-hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:48px;align-items:center;width:100%}
+        .hp-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f8b6c8;margin-bottom:22px}
+        .hp-dot{width:7px;height:7px;border-radius:50%;background:#e879a0;display:inline-block;box-shadow:0 0 0 4px rgba(232,121,160,.18);animation:blink 2s ease-in-out infinite}
+        .hp-h1{font-size:clamp(2.4rem,4.2vw,3.5rem);font-weight:900;line-height:1.02;letter-spacing:-.045em;margin-bottom:22px}
+        .hp-rosa{background:linear-gradient(135deg,#f8b6c8,#e879a0 45%,#c2185b);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .hp-lead{font-size:1.08rem;color:rgba(255,255,255,.62);line-height:1.7;max-width:520px;margin-bottom:32px}
+        .hp-cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff;border:none;border-radius:14px;padding:16px 28px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(232,121,160,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+        .hp-ghost{display:inline-flex;align-items:center;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px 26px;font-size:1rem;font-weight:700;text-decoration:none}
+        .hp-stats{display:flex;gap:34px;margin-top:44px;padding-top:26px;border-top:1px solid rgba(255,255,255,.08)}
+        .hp-stats b{display:block;font-size:1.7rem;font-weight:900;letter-spacing:-.03em}
+        .hp-stats span{font-size:.78rem;color:rgba(255,255,255,.45)}
+        .hp-painel{background:linear-gradient(180deg,rgba(28,22,40,.92),rgba(17,14,26,.96));border:1px solid rgba(232,121,160,.25);border-radius:24px;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset}
+        .hp-painel-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);font-size:.82rem}
+        .hp-painel-top span{color:rgba(255,255,255,.35)}
+        .hp-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-style:normal;font-size:.7rem;font-weight:700;color:#4ade80}
+        .hp-live .hp-dot{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
+        .hp-painel-body{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr)}
+        .hp-step b{animation:pageIn .4s ease both}
+        .hp-steps{padding:16px;display:flex;flex-direction:column;gap:10px;border-right:1px solid rgba(255,255,255,.06)}
+        .hp-step{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+        .hp-step em{font-style:normal;font-size:.7rem;font-weight:900;color:#e879a0;letter-spacing:.06em}
+        .hp-step small{display:block;font-size:.62rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em}
+        .hp-step b{font-size:.82rem}
+        .hp-step-cta{margin-top:auto;text-align:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#e879a0,#c2185b);font-weight:800;font-size:.82rem}
+        .hp-mapa{position:relative;min-height:440px;background:#100e19;overflow:hidden}
+        .hp-mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+        .hp-mapa-gl.on{opacity:1}
+        .hp-mapa-vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(16,14,25,.85)),linear-gradient(to top,rgba(16,14,25,.7),transparent 30%)}
+        .hp-mapa .maplibregl-ctrl-attrib{background:rgba(16,14,25,.6)!important;font-size:9px}
+        .hp-mapa .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.4)!important}
+        .hp-mapa .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.4}
+        .hp-cap{width:12px;height:12px}
+        .hp-cap i,.hp-lp b i{position:absolute;inset:0;border-radius:50%;background:#e879a0;box-shadow:0 0 12px #e879a0}
+        .hp-cap span,.hp-lp b span{position:absolute;inset:0;border-radius:50%;border:2px solid #e879a0;animation:hpPulso 2.2s ease-out infinite}
+        @keyframes hpPulso{from{transform:scale(1);opacity:.9}to{transform:scale(4.5);opacity:0}}
+        .hp-lp{width:14px;height:14px}
+        .hp-lp b{position:absolute;inset:0;animation:hpCai .45s cubic-bezier(.2,1.6,.4,1) both}
+        .hp-lp b i{background:#fff;border:3px solid #e879a0}
+        .hp-lp-on b i{background:#4ade80;border-color:#fff;box-shadow:0 0 18px #4ade80}
+        .hp-lp-on b span{border-color:#4ade80}
+        @keyframes hpCai{from{transform:translateY(-26px) scale(.4);opacity:0}to{transform:none;opacity:1}}
+        .hp-lead-card{position:absolute;left:14px;right:14px;bottom:30px;z-index:2;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,16,30,.92);border:1px solid rgba(232,121,160,.3);font-size:.78rem;}
+        .hp-lead-card.on{opacity:1;transform:none}
+        .hp-lead-card small{display:block;color:#fb923c;font-size:.66rem;font-weight:700}
+        .hp-lead-card i{margin-left:auto;font-style:normal;font-size:.68rem;font-weight:800;background:#25d366;border-radius:99px;padding:6px 10px}
+        .hp-ic{width:34px;height:34px;border-radius:10px;background:rgba(232,121,160,.15);display:flex;align-items:center;justify-content:center}
+        .hp-count{position:absolute;top:14px;right:14px;z-index:2;transition:border-color .4s;padding:8px 12px;border-radius:12px;background:rgba(20,16,30,.9);border:1px solid rgba(255,255,255,.08);text-align:right}
+        .hp-count b{display:block;font-size:1.3rem;font-weight:900;color:#e879a0;line-height:1}
+        .hp-count span{font-size:.62rem;color:rgba(255,255,255,.5)}
+        .hp-sec{padding:110px 24px;background:#0f0f1a;position:relative}
+        .hp-sec-alt{background:linear-gradient(180deg,#0f0f1a,#14111f 40%,#0f0f1a)}
+        .hp-sec-head{margin-bottom:56px;max-width:720px}
+        .hp-label{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e879a0;margin-bottom:16px}
+        .hp-h2{font-size:clamp(2rem,4.4vw,3.2rem);font-weight:900;letter-spacing:-.04em;line-height:1.05}
+        .hp-linha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.1)}
+        .hp-passo{padding:34px 30px 10px 0;position:relative}
+        .hp-passo:before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:#e879a0;box-shadow:0 0 0 6px rgba(232,121,160,.15)}
+        .hp-passo em{font-style:normal;font-size:3.4rem;font-weight:900;letter-spacing:-.05em;color:rgba(232,121,160,.25);line-height:1}
+        .hp-passo h3{font-size:1.2rem;font-weight:800;margin:14px 0 8px;letter-spacing:-.02em}
+        .hp-passo p{font-size:.92rem;color:rgba(255,255,255,.5);line-height:1.65;max-width:300px}
+        .hp-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+        .hp-b{border-radius:24px;padding:28px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:transform .25s,border-color .25s}
+        .hp-b:hover{transform:translateY(-3px);border-color:rgba(232,121,160,.35)}
+        .hp-b small{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#e879a0}
+        .hp-b h3{font-size:1.35rem;font-weight:900;letter-spacing:-.03em;margin:12px 0 10px;line-height:1.15}
+        .hp-b p{font-size:.9rem;color:rgba(255,255,255,.5);line-height:1.6}
+        .hp-b1{grid-column:span 4;background:linear-gradient(135deg,rgba(232,121,160,.14),rgba(255,255,255,.03))}
+        .hp-b2{grid-column:span 2;grid-row:span 2}
+        .hp-b3,.hp-b4{grid-column:span 2}
+        .hp-b5{grid-column:span 6}
+        .hp-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+        .hp-tags span{font-size:.75rem;font-weight:700;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.55)}
+        .hp-tags span.on{background:#e879a0;color:#fff}
+        .hp-zap{margin-top:18px;background:#005c4b;border-radius:18px 18px 18px 4px;padding:14px 16px;font-size:.88rem;line-height:1.5}
+        .hp-depo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+        .hp-com{display:flex;gap:14px;padding:22px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+        .hp-av{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900}
+        .hp-com-h b{font-size:.9rem;margin-right:8px}
+        .hp-com-h span{font-size:.72rem;color:rgba(255,255,255,.4)}
+        .hp-com p{font-size:.95rem;line-height:1.55;margin:6px 0 8px;color:rgba(255,255,255,.85)}
+        .hp-com small{font-size:.72rem;color:#fbbf24}
+        .hp-final{padding:110px 24px;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgba(232,121,160,.18),transparent 70%),#0f0f1a}
+        @media (max-width:900px){
+          .hp-hero-grid{grid-template-columns:minmax(0,1fr)}
+          .hp-linha,.hp-depo{grid-template-columns:minmax(0,1fr)}
+          .hp-passo{padding:30px 0 10px}
+          .hp-bento{grid-template-columns:minmax(0,1fr)}
+          .hp-b1,.hp-b2,.hp-b3,.hp-b4,.hp-b5{grid-column:auto;grid-row:auto}
+          .hp-painel-body{grid-template-columns:minmax(0,1fr)}
+          .hp-steps{border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
+          .hp-mapa{min-height:360px;order:-1}
+          .hp-stats{gap:22px}
+        }
       `}</style>
 
     </>
