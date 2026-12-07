@@ -19,3 +19,5 @@ npm run build && npx wrangler dev --port 8788
 - `MP_ACCESS_TOKEN`: token de produção do Mercado Pago
 - `YOUTUBE_API_KEY`: chave com YouTube Data API v3 ativada (sem ela, só funciona colar link)
 - `MODO_TESTE`: não definir em produção
+
+Deploy: Cloudflare Workers Builds, branch claude/quirky-knuth-z7Ger, root presente-app.
