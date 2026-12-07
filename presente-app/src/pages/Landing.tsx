@@ -11,7 +11,7 @@ const DEMO: Presente = {
     { key: '', legenda: 'Vinte anos depois, sua cozinha ainda é meu lugar favorito.', url: '/demo/4.jpg' },
     { key: '', legenda: 'Todo Natal, você rindo mais alto que todo mundo.', url: '/demo/8.jpg' },
   ],
-  musica: { videoId: '', titulo: 'A música de vocês', artista: 'Qualquer uma do YouTube' },
+  musica: { videoId: '', titulo: 'Trem-Bala', artista: 'Ana Vilela' },
   mensagem: 'Mãe, tudo de bom que eu sou começou com você. Obrigado por cada sim e por cada não.',
   ceu: true, numeros: true,
   motivos: ['Você nunca desistiu de mim', 'Seu abraço ainda é meu lugar seguro', 'Você fez tudo parecer fácil, mesmo quando não era'],
@@ -20,6 +20,13 @@ const DEMO: Presente = {
 const FOTO_OC: Record<Ocasiao, string> = { namoro: '/demo/1.jpg', mae: '/demo/4.jpg', pai: '/demo/6.jpg', amizade: '/demo/7.jpg', aniversario: '/demo/3.jpg', natal: '/demo/8.jpg' }
 
 const OCASIOES: Ocasiao[] = ['namoro', 'mae', 'pai', 'amizade', 'aniversario', 'natal']
+
+function Deco({ t }: { t: string }) {
+  if (t === 'presente') return <svg viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><path d="M12 6C10 2 6 2 6.5 4.5S12 6 12 6s5.5-.5 5.5-1.5S14 2 12 6z" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+  if (t === 'nota') return <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="6.5" cy="18" r="2.5" fill="currentColor" /><circle cx="17.5" cy="16" r="2.5" fill="currentColor" /></svg>
+  if (t === 'coracao') return <svg viewBox="0 0 24 24"><path d="M12 20.5S3 14.8 3 8.9A4.9 4.9 0 0112 6.2a4.9 4.9 0 019 2.7c0 5.9-9 11.6-9 11.6z" fill="currentColor" /></svg>
+  return <svg viewBox="0 0 24 24"><path d="M12 2l2.6 7.4H22l-6 4.6 2.3 7.4L12 17l-6.3 4.4L8 14 2 9.4h7.4z" fill="currentColor" /></svg>
+}
 
 export function Landing() {
   const [ciclo, setCiclo] = useState(0)
@@ -34,10 +41,19 @@ export function Landing() {
   return (
     <div className="ld">
       <header className="ld-topo">
-        <a href="/" className="logo">Retrospectiva</a>
+        <a href="/" className="logo"><img src="/logo.png" alt="For You" /></a>
         <button className="ld-topo-btn" onClick={() => ir()}>Criar presente</button>
       </header>
 
+      <div className="ld-deco" aria-hidden>
+        <figure className="pola p1"><img src="/demo/1.jpg" alt="" /><figcaption>nosso primeiro rolê</figcaption></figure>
+        <figure className="pola p2"><img src="/demo/7.jpg" alt="" /><figcaption>amigas pra sempre</figcaption></figure>
+        <figure className="pola p3"><img src="/demo/6.jpg" alt="" /><figcaption>meu herói</figcaption></figure>
+        <figure className="pola p4"><img src="/demo/8.jpg" alt="" /><figcaption>natal em família</figcaption></figure>
+        {['presente', 'nota', 'coracao', 'nota', 'presente', 'coracao', 'estrela', 'nota', 'coracao', 'presente'].map((t, i) => (
+          <span key={i} className={'flut f' + i}><Deco t={t} /></span>
+        ))}
+      </div>
       <section className="ld-hero">
         <div className="ld-hero-txt">
           <p className="ld-sobre">Presente digital · pronto em 5 minutos</p>
@@ -91,7 +107,7 @@ export function Landing() {
         <h2>Tem presente que <span className="serif">não cabe numa caixa.</span></h2>
         <button className="ld-btn" onClick={() => ir()}>Criar meu presente · R$ 9,90</button>
       </section>
-      <footer className="ld-rodape">Retrospectiva · feito no Brasil</footer>
+      <footer className="ld-rodape">For You · feito no Brasil</footer>
     </div>
   )
 }

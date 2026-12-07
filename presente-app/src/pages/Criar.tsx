@@ -101,7 +101,7 @@ export function Criar() {
 
   return (
     <div className="cr" style={{ ['--acento' as any]: tema.acento, ['--fundo' as any]: tema.fundo }}>
-      <header className="cr-topo"><a href="/" className="logo">Retrospectiva</a><span>Monte o presente · a prévia atualiza na hora</span></header>
+      <header className="cr-topo"><a href="/" className="logo"><img src="/logo.png" alt="For You" /></a><span>Monte o presente · a prévia atualiza na hora</span></header>
       <div className="cr-grade">
         <main className="cr-form">
           <Secao n="1" t="Qual a ocasião?">
