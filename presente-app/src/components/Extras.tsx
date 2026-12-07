@@ -81,7 +81,6 @@ export function CeuReal({ data, rotulo, hora, local }: { data: string; rotulo: s
           </g>
         )}
       </svg>
-      <i className="ceur-cadente" />
       <svg className="ceur-horizonte" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden>
         <path d="M0 60V38l18-4 10 3 14-9 12 6 20-12 16 10 9-3 18 7 22-14 14 8 12-2 20 9 16-11 24 12 18-5 14 6 22-16 16 10 12-3 18 8 16-6 10 4V60Z" fill="#04050d" />
       </svg>
