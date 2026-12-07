@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-interface Dados { id: string; teste?: boolean; pix?: { copiaECola: string; qrBase64: string } }
+interface Dados { id: string; teste?: boolean; checkout?: string; pix?: { copiaECola: string; qrBase64: string } }
 
 export function Pedido({ id }: { id: string }) {
   const [dados] = useState<Dados | null>(() => { try { return JSON.parse(sessionStorage.getItem('pedido-' + id) || 'null') } catch { return null } })
@@ -61,8 +61,13 @@ export function Pedido({ id }: { id: string }) {
     <div className="pd">
       <div className="pd-caixa">
         <p className="pd-sobre">Último passo</p>
-        <h1 className="serif">Paga o Pix e o presente libera na hora.</h1>
-        {dados?.pix ? (
+        <h1 className="serif">Paga e o presente libera na hora.</h1>
+        {dados?.checkout ? (
+          <>
+            <a className="pd-zap" href={dados.checkout}>Pagar R$ 9,90 · Pix ou cartão</a>
+            <p className="pd-dica">Você vai pra página segura do Mercado Pago e volta aqui depois de pagar.</p>
+          </>
+        ) : dados?.pix ? (
           <>
             <img className="pd-qr" src={`data:image/png;base64,${dados.pix.qrBase64}`} alt="QR code do Pix" />
             <div className="pd-link"><span>{dados.pix.copiaECola}</span><button onClick={() => copia(dados.pix!.copiaECola, 'pix')}>{copiado === 'pix' ? 'Copiado ✓' : 'Copiar código'}</button></div>

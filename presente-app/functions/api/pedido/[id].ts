@@ -1,12 +1,12 @@
-import { type Env, json, consultaPagamento, marcaPago } from '../../_tipos'
+import { type Env, json, marcaPago, pagoNaHonk } from '../../_tipos'
 
 export const onRequestGet: PagesFunction<Env> = async ({ params, env }) => {
   const id = String(params.id)
-  const row = await env.DB.prepare('SELECT status, pagamento_id FROM presentes WHERE id = ?').bind(id).first<{ status: string; pagamento_id: string | null }>()
+  const row = await env.DB.prepare('SELECT status FROM presentes WHERE id = ?').bind(id).first<{ status: string }>()
   if (!row) return json({ erro: 'Pedido não encontrado.' }, 404)
-  if (row.status !== 'pago' && row.pagamento_id && env.MP_ACCESS_TOKEN) {
-    const pg = await consultaPagamento(env, row.pagamento_id)
-    if (pg?.status === 'approved' && pg.external_reference === id) { await marcaPago(env, id); return json({ status: 'pago' }) }
+  if (row.status !== 'pago' && env.MODO_TESTE !== '1' && (await pagoNaHonk(env, id))) {
+    await marcaPago(env, id)
+    return json({ status: 'pago' })
   }
   return json({ status: row.status })
 }

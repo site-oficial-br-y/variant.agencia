@@ -3,6 +3,7 @@ export interface Env {
   MP_ACCESS_TOKEN?: string
   YOUTUBE_API_KEY?: string
   MODO_TESTE?: string
+  HONK_API?: string
 }
 
 export const PRECO = 9.9
@@ -14,6 +15,17 @@ export function novoId(n = 10) {
   const a = 'abcdefghjkmnpqrstuvwxyz23456789'
   const b = crypto.getRandomValues(new Uint8Array(n))
   return Array.from(b, x => a[x % a.length]).join('')
+}
+
+export const honk = (env: Env) => env.HONK_API || 'https://honkponk.com.br'
+
+export async function pagoNaHonk(env: Env, id: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${honk(env)}/api/retro/status?ref=${id}`)
+    if (!r.ok) return false
+    const d = (await r.json()) as { status?: string }
+    return d.status === 'pago'
+  } catch { return false }
 }
 
 export async function consultaPagamento(env: Env, pagamentoId: string) {

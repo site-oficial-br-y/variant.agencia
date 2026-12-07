@@ -10,7 +10,7 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 
 [vars]
-MODO_TESTE = "1"
+MODO_TESTE = "0"
 
 [[d1_databases]]
 binding = "DB"

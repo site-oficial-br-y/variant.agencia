@@ -1,4 +1,4 @@
-import { type Env, json, novoId, PRECO } from '../_tipos'
+import { type Env, json, novoId, honk } from '../_tipos'
 
 const OCASIOES = ['namoro', 'mae', 'pai', 'amizade', 'aniversario', 'natal']
 
@@ -23,27 +23,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const id = novoId()
   await env.DB.prepare('INSERT INTO presentes (id, dados, email) VALUES (?, ?, ?)').bind(id, JSON.stringify(presente), email).run()
 
-  if (!env.MP_ACCESS_TOKEN) {
-    if (env.MODO_TESTE === '1') return json({ id, teste: true })
-    return json({ erro: 'Pagamento indisponível no momento.' }, 503)
-  }
+  if (env.MODO_TESTE === '1') return json({ id, teste: true })
 
-  const origem = new URL(request.url).origin
-  const r = await fetch('https://api.mercadopago.com/v1/payments', {
+  const r = await fetch(`${honk(env)}/api/retro/checkout`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, 'content-type': 'application/json', 'x-idempotency-key': id },
-    body: JSON.stringify({
-      transaction_amount: PRECO,
-      description: `Retrospectiva - presente para ${presente.para}`,
-      payment_method_id: 'pix',
-      payer: { email },
-      external_reference: id,
-      notification_url: `${origem}/api/webhook`,
-    }),
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ref: id, email }),
   })
-  const pg = (await r.json().catch(() => null)) as any
-  const dados = pg?.point_of_interaction?.transaction_data
-  if (!r.ok || !dados?.qr_code) return json({ erro: 'Não deu pra gerar o Pix agora. Tente de novo.' }, 502)
-  await env.DB.prepare('UPDATE presentes SET pagamento_id = ? WHERE id = ?').bind(String(pg.id), id).run()
-  return json({ id, pix: { copiaECola: dados.qr_code, qrBase64: dados.qr_code_base64 } })
+  const d = (await r.json().catch(() => null)) as { url?: string } | null
+  if (!r.ok || !d?.url) return json({ erro: 'Não deu pra gerar o pagamento agora. Tente de novo.' }, 502)
+  return json({ id, checkout: d.url })
 }

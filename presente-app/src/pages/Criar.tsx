@@ -77,6 +77,7 @@ export function Criar() {
       const d = await r.json()
       if (!r.ok) throw new Error(d.erro || 'Não deu pra criar o pedido.')
       try { sessionStorage.setItem('pedido-' + d.id, JSON.stringify(d)) } catch { /* */ }
+      if (d.checkout) { location.href = d.checkout; return }
       navega('/pedido/' + d.id)
     } catch (e: any) {
       setErro(e.message || 'Sem conexão. Tente de novo.')
@@ -153,7 +154,7 @@ export function Criar() {
 
           <div className="cr-pagar">
             <button className="cr-ver" onClick={() => setPreviaAberta(true)}>Ver prévia</button>
-            <button className="cr-btn" disabled={enviando} onClick={pagar}>{enviando ? 'Gerando Pix…' : `Finalizar · R$ ${PRECO.toFixed(2).replace('.', ',')} no Pix`}</button>
+            <button className="cr-btn" disabled={enviando} onClick={pagar}>{enviando ? 'Preparando pagamento…' : `Finalizar · R$ ${PRECO.toFixed(2).replace('.', ',')}`}</button>
             {erro && <p className="cr-erro">{erro}</p>}
             <p className="cr-dica">Pagamento único. O link fica no ar pra sempre.</p>
           </div>
