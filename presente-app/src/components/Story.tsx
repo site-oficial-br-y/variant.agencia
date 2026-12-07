@@ -67,8 +67,17 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
     return s
   }, [presente, palavras.length])
 
+  const audio = useRef<HTMLAudioElement | null>(null)
   useEffect(() => {
-    if (!presente.musica || previa) return
+    if (!presente.musica || presente.musica.videoId || !presente.musica.preview || previa) return
+    const a = new Audio(presente.musica.preview)
+    a.loop = true
+    audio.current = a
+    return () => { a.pause(); audio.current = null }
+  }, [presente.musica, previa])
+
+  useEffect(() => {
+    if (!presente.musica?.videoId || previa) return
     let vivo = true
     carregarYT().then(YT => {
       if (!vivo || !caixaYT.current) return
@@ -109,14 +118,16 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
   function abrir() {
     setAberto(true)
     try { player.current?.playVideo?.() } catch { /* */ }
+    audio.current?.play().catch(() => {})
   }
   function alternaSom() {
+    if (audio.current) { if (mudo) audio.current.play().catch(() => {}); else audio.current.pause(); setMudo(!mudo); return }
     const p = player.current
     if (!p) return
     if (mudo) { p.unMute?.(); p.playVideo?.() } else p.mute?.()
     setMudo(!mudo)
   }
-  function rebobinar() { setIdx(0); setProg(0); try { player.current?.seekTo?.(0, true); player.current?.playVideo?.() } catch { /* */ } }
+  function rebobinar() { setIdx(0); setProg(0); try { player.current?.seekTo?.(0, true); player.current?.playVideo?.() } catch { /* */ } if (audio.current) { audio.current.currentTime = 0; audio.current.play().catch(() => {}) } }
 
   const t = tempoDesde(presente.desde, agora)
   const vars = { ['--fundo' as any]: tema.fundo, ['--fundo2' as any]: tema.fundo2, ['--tinta' as any]: tema.tinta, ['--acento' as any]: tema.acento }

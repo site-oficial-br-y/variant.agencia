@@ -1,7 +1,7 @@
 export type Ocasiao = 'namoro' | 'mae' | 'pai' | 'amizade' | 'aniversario' | 'natal'
 
 export interface Foto { key: string; legenda: string; url?: string }
-export interface Musica { videoId: string; titulo: string; artista: string; capa?: string }
+export interface Musica { videoId: string; titulo: string; artista: string; capa?: string; preview?: string }
 
 export interface Presente {
   ocasiao: Ocasiao

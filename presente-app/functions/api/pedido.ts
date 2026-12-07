@@ -6,7 +6,9 @@ function limpa(p: any) {
   const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
   if (!p || !OCASIOES.includes(p.ocasiao)) return null
   const fotos = Array.isArray(p.fotos) ? p.fotos.slice(0, 12).filter((f: any) => /^f\/[\w-]+\.jpg$/.test(f?.key)).map((f: any) => ({ key: f.key, legenda: txt(f.legenda, 90) })) : []
-  const m = p.musica && /^[\w-]{11}$/.test(p.musica.videoId) ? { videoId: p.musica.videoId, titulo: txt(p.musica.titulo, 120), artista: txt(p.musica.artista, 80) } : null
+  const vid = p.musica && /^[\w-]{11}$/.test(p.musica.videoId || '') ? p.musica.videoId : ''
+  const prev = p.musica && /^https:\/\/[\w.-]+\.dzcdn\.net\//.test(p.musica.preview || '') ? String(p.musica.preview).slice(0, 300) : ''
+  const m = p.musica && (vid || prev) ? { videoId: vid, preview: prev, titulo: txt(p.musica.titulo, 120), artista: txt(p.musica.artista, 80), capa: /^https:\/\//.test(p.musica.capa || '') ? String(p.musica.capa).slice(0, 300) : '' } : null
   const desde = /^\d{4}-\d{2}-\d{2}$/.test(p.desde) ? p.desde : ''
   const lista = (v: unknown, max: number, n: number) => Array.isArray(v) ? v.map(x => txt(x, n)).filter(Boolean).slice(0, max) : []
   const q = p.quiz && typeof p.quiz === 'object' ? { pergunta: txt(p.quiz.pergunta, 120), opcoes: lista(p.quiz.opcoes, 4, 60), certa: Number(p.quiz.certa) || 0 } : null

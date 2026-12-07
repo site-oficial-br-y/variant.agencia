@@ -242,8 +242,8 @@ function ListaEditavel({ titulo, dica, itens, setItens, max, exemplo }: { titulo
 
 function BuscaMusica({ musica, onEscolhe }: { musica: Musica | null; onEscolhe: (m: Musica | null) => void }) {
   const [q, setQ] = useState('')
-  const [itens, setItens] = useState<(Musica & { capa?: string })[]>([])
-  const [estado, setEstado] = useState<'' | 'buscando' | 'semBusca' | 'vazio' | 'erro'>('')
+  const [itens, setItens] = useState<Musica[]>([])
+  const [estado, setEstado] = useState<'' | 'buscando' | 'semBusca' | 'vazio' | 'erro' | 'achando'>('')
   const ultima = useRef('')
 
   async function buscar() {
@@ -257,32 +257,52 @@ function BuscaMusica({ musica, onEscolhe }: { musica: Musica | null; onEscolhe: 
       const d = await r.json()
       if (r.status === 503) { setEstado('semBusca'); setItens([]); return }
       if (!r.ok) { setEstado('erro'); setItens([]); return }
+      if (id && d.itens[0]) { onEscolhe(d.itens[0]); setItens([]); setEstado(''); return }
       setItens(d.itens)
       setEstado(d.itens.length ? '' : 'vazio')
-      if (id && d.itens[0]) { onEscolhe(d.itens[0]); setItens([]) }
     } catch { setEstado('erro') }
   }
 
+  async function escolher(m: Musica) {
+    setItens([])
+    setEstado('achando')
+    let videoId = ''
+    try {
+      const r = await fetch(`/api/musica?yt=${encodeURIComponent(`${m.artista} ${m.titulo}`)}`)
+      const d = await r.json()
+      videoId = d.videoId || ''
+    } catch { /* fica com a prévia */ }
+    onEscolhe({ ...m, videoId })
+    setEstado('')
+  }
+
+  if (estado === 'achando') return <p className="cr-dica">Encontrando a música completa…</p>
+
   if (musica) return (
     <div className="cr-musica-ok">
-      <div className="cr-musica-fita"><Fita girando titulo={musica.titulo} artista={musica.artista} /></div>
-      <div><b>{musica.titulo}</b><span>{musica.artista}</span><button onClick={() => { onEscolhe(null); ultima.current = '' }}>Trocar música</button></div>
+      {musica.capa ? <img className="cr-musica-capa" src={musica.capa} alt="" /> : <div className="cr-musica-fita"><Fita girando titulo={musica.titulo} artista={musica.artista} /></div>}
+      <div>
+        <b>{musica.titulo}</b><span>{musica.artista}</span>
+        <em className="cr-musica-tipo">{musica.videoId ? '✓ Música completa' : 'Prévia de 30 segundos · cole o link do YouTube pra completa'}</em>
+        <button onClick={() => { onEscolhe(null); ultima.current = '' }}>Trocar música</button>
+      </div>
     </div>
   )
 
   return (
     <div>
       <div className="cr-busca">
-        <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && buscar()} placeholder="Nome da música ou link do YouTube" />
+        <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && buscar()} placeholder="Nome da música ou artista" />
         <button onClick={buscar}>Buscar</button>
       </div>
+      <p className="cr-dica">Também dá pra colar um link do YouTube.</p>
       {estado === 'buscando' && <p className="cr-dica">Procurando…</p>}
       {estado === 'semBusca' && <p className="cr-dica">A busca está fora do ar agora. Cole o link da música no YouTube que funciona.</p>}
       {estado === 'vazio' && <p className="cr-dica">Nada encontrado. Tente o nome do artista junto.</p>}
-      {estado === 'erro' && <p className="cr-dica">Esse vídeo não toca fora do YouTube ou não carregou. Tente outro.</p>}
+      {estado === 'erro' && <p className="cr-dica">Não deu pra buscar agora. Tente de novo ou cole o link do YouTube.</p>}
       <ul className="cr-resultados">
-        {itens.map(m => (
-          <li key={m.videoId}><button onClick={() => { onEscolhe({ videoId: m.videoId, titulo: m.titulo, artista: m.artista }); setItens([]) }}>
+        {itens.map((m, i) => (
+          <li key={i}><button onClick={() => escolher(m)}>
             {m.capa && <img src={m.capa} alt="" />}<span><b>{m.titulo}</b><em>{m.artista}</em></span>
           </button></li>
         ))}
