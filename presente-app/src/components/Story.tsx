@@ -68,26 +68,30 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
   }, [presente, palavras.length])
 
   const audio = useRef<HTMLAudioElement | null>(null)
+  const [somPrevia, setSomPrevia] = useState(false)
+  const semSom = previa && !somPrevia
   useEffect(() => {
-    if (!presente.musica || presente.musica.videoId || !presente.musica.preview || previa) return
+    if (!presente.musica || presente.musica.videoId || !presente.musica.preview || semSom) return
     const a = new Audio(presente.musica.preview)
     a.loop = true
     audio.current = a
+    if (previa) a.play().catch(() => {})
     return () => { a.pause(); audio.current = null }
-  }, [presente.musica, previa])
+  }, [presente.musica, semSom, previa])
 
   useEffect(() => {
-    if (!presente.musica?.videoId || previa) return
+    if (!presente.musica?.videoId || semSom) return
     let vivo = true
     carregarYT().then(YT => {
       if (!vivo || !caixaYT.current) return
       player.current = new YT.Player(caixaYT.current, {
         videoId: presente.musica!.videoId,
-        playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: presente.musica!.videoId },
+        playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: presente.musica!.videoId, autoplay: previa ? 1 : 0 },
+        events: { onReady: (e: any) => { if (previa) e.target.playVideo() } },
       })
     })
     return () => { vivo = false; try { player.current?.destroy() } catch { /* */ } }
-  }, [presente.musica, previa])
+  }, [presente.musica, semSom, previa])
 
   useEffect(() => {
     const t = setInterval(() => setAgora(new Date()), 1000)
@@ -150,7 +154,10 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
               <i key={i}><b style={{ transform: `scaleX(${i < idx ? 1 : i === idx ? (slides[i].dur === 0 ? 1 : prog) : 0})` }} /></i>
             ))}
           </div>
-          {presente.musica && !previa && (
+          {presente.musica && (presente.musica.videoId || presente.musica.preview) && semSom && (
+            <button className="st-ouvir" onClick={() => setSomPrevia(true)}>♪ Ouvir música</button>
+          )}
+          {presente.musica && !semSom && (
             <button className="st-som" onClick={alternaSom} aria-label={mudo ? 'Ligar som' : 'Desligar som'}>{mudo ? '♪̸' : '♪'}</button>
           )}
           {atual.tipo !== 'foto' && atual.tipo !== 'ceu' && <Fundo key={'f' + idx} variante={idx} />}

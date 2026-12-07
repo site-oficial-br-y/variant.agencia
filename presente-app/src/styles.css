@@ -317,3 +317,4 @@ a{color:inherit}
 .cr-musica-capa{width:96px;height:96px;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .cr-musica-tipo{display:block;font-style:normal;font-size:12px;margin-top:6px;color:#4ade80}
 .cr-resultados img{width:52px!important;height:52px!important;border-radius:8px}
+.st-ouvir{position:absolute;right:12px;top:26px;z-index:7;padding:9px 14px;border-radius:99px;border:0;background:var(--tinta);color:var(--fundo);font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35)}

@@ -11,7 +11,7 @@ const DEMO: Presente = {
     { key: '', legenda: 'Vinte anos depois, sua cozinha ainda é meu lugar favorito.', url: '/demo/4.jpg' },
     { key: '', legenda: 'Todo Natal, você rindo mais alto que todo mundo.', url: '/demo/8.jpg' },
   ],
-  musica: { videoId: 'xxxxxxxxxxx', titulo: 'A música de vocês', artista: 'Qualquer uma do YouTube' },
+  musica: { videoId: '', titulo: 'A música de vocês', artista: 'Qualquer uma do YouTube' },
   mensagem: 'Mãe, tudo de bom que eu sou começou com você. Obrigado por cada sim e por cada não.',
   ceu: true, numeros: true,
   motivos: ['Você nunca desistiu de mim', 'Seu abraço ainda é meu lugar seguro', 'Você fez tudo parecer fácil, mesmo quando não era'],
