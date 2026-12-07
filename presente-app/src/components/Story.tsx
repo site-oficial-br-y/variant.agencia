@@ -35,7 +35,7 @@ function dataLonga(iso: string) {
   return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-export function Story({ presente, previa = false, aoFim }: { presente: Presente; previa?: boolean; aoFim?: () => void }) {
+export function Story({ presente, previa = false, som = false, aoFim }: { presente: Presente; previa?: boolean; som?: boolean; aoFim?: () => void }) {
   const tema = TEMAS[presente.ocasiao]
   const [aberto, setAberto] = useState(previa)
   const [idx, setIdx] = useState(0)
@@ -68,8 +68,7 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
   }, [presente, palavras.length])
 
   const audio = useRef<HTMLAudioElement | null>(null)
-  const [somPrevia, setSomPrevia] = useState(false)
-  const semSom = previa && !somPrevia
+  const semSom = previa && !som
   useEffect(() => {
     if (!presente.musica || presente.musica.videoId || !presente.musica.preview || semSom) return
     const a = new Audio(presente.musica.preview)
@@ -154,9 +153,6 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
               <i key={i}><b style={{ transform: `scaleX(${i < idx ? 1 : i === idx ? (slides[i].dur === 0 ? 1 : prog) : 0})` }} /></i>
             ))}
           </div>
-          {presente.musica && (presente.musica.videoId || presente.musica.preview) && semSom && (
-            <button className="st-ouvir" onClick={() => setSomPrevia(true)}>♪ Ouvir música</button>
-          )}
           {presente.musica && !semSom && (
             <button className="st-som" onClick={alternaSom} aria-label={mudo ? 'Ligar som' : 'Desligar som'}>{mudo ? '♪̸' : '♪'}</button>
           )}

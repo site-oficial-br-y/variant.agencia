@@ -30,6 +30,7 @@ export function Criar() {
   const [aba, setAba] = useState<'motivos' | 'vales' | 'roleta' | 'quiz'>('motivos')
   const [fotos, setFotos] = useState<FotoLocal[]>([])
   const [previaAberta, setPreviaAberta] = useState(false)
+  const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 901px)').matches
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const tema = TEMAS[ocasiao]
@@ -202,7 +203,7 @@ export function Criar() {
         </main>
 
         <aside className={'cr-previa' + (previaAberta ? ' aberta' : '')}>
-          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa /></div>
+          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa som={previaAberta || desktop} /></div>
           <button className="cr-fechar" onClick={() => setPreviaAberta(false)}>Fechar prévia</button>
         </aside>
       </div>
