@@ -376,9 +376,9 @@ a{color:inherit}
 .pola{position:absolute;margin:0;padding:8px 8px 30px;background:#f6f1ea;border-radius:3px;box-shadow:0 20px 45px rgba(0,0,0,.6);width:170px;opacity:.45;animation:polaFlutua 9s ease-in-out infinite}
 .pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .pola figcaption{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14px;color:#3a2a2a}
-.pola.p1{left:-46px;top:600px;transform:rotate(-11deg)}
+.pola.p1{left:-60px;top:600px;transform:rotate(-11deg)}
 .pola.p2{right:-38px;top:96px;transform:rotate(12deg);width:150px;animation-delay:-3s}
-.pola.p3{right:2.5%;top:760px;transform:rotate(7deg);width:155px;animation-delay:-5s}
+.pola.p3{right:-50px;top:820px;transform:rotate(7deg);width:155px;animation-delay:-5s}
 .pola.p4{left:-70px;top:1230px;transform:rotate(9deg);width:150px;animation-delay:-7s}
 .pola.p5{right:-56px;top:1090px;transform:rotate(-8deg);width:160px;animation-delay:-2s}
 @keyframes polaFlutua{50%{translate:0 -14px}}
@@ -389,11 +389,11 @@ a{color:inherit}
 .flut.f6{left:33%;top:560px;animation-delay:-13s;width:14px;color:#fff}.flut.f7{left:5%;top:1150px;animation-delay:-8s}.flut.f8{left:56%;top:1250px;animation-delay:-1s;width:22px}.flut.f9{left:72%;top:1180px;animation-delay:-5s;width:28px}
 @keyframes flutSobe{0%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-60px) rotate(8deg)}100%{transform:translateY(0) rotate(-8deg)}}
 @media (max-width:860px){
-  .pola{width:118px;padding:6px 6px 22px}
-  .pola figcaption{font-size:11px;bottom:5px}
-  .pola.p1,.pola.p4,.pola.p5{display:none}
-  .pola.p2{top:150px;right:-44px;width:108px;opacity:.4}
-  .pola.p3{top:1520px;right:-30px}
+  .flut.f0,.flut.f2,.flut.f3,.flut.f6,.flut.f8{left:auto;right:3%}
+  .flut.f1,.flut.f4,.flut.f5,.flut.f7,.flut.f9{left:2%;right:auto}
   .ld-deco{height:2000px}
 }
 @media (prefers-reduced-motion:reduce){.pola,.flut{animation:none}}
+
+/* polaroids só onde há margem livre, nunca atrás de texto */
+@media (max-width:1359px){.pola{display:none}}
