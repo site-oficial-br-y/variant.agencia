@@ -5,7 +5,7 @@ import type { Ocasiao, Presente } from '../lib/tipos'
 import { navega } from '../App'
 
 const DEMO: Presente = {
-  ocasiao: 'namoro', para: 'Mãe', de: 'você', desde: '2004-03-12',
+  ocasiao: 'namoro', para: 'Mãe', de: 'seu filho', desde: '2004-03-12',
   fotos: [
     { key: '', legenda: 'Meu primeiro aniversário. Você já fazia tudo por mim.', url: '/demo/5.jpg' },
     { key: '', legenda: 'Vinte anos depois, sua cozinha ainda é meu lugar favorito.', url: '/demo/4.jpg' },
