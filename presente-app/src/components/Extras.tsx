@@ -31,25 +31,59 @@ export function CeuReal({ data, rotulo, hora, local }: { data: string; rotulo: s
     <div className="sl sl-ceureal">
       <svg viewBox={vb} preserveAspectRatio="xMidYMin slice" className="ceur-ceu" aria-hidden>
         <defs>
-          <radialGradient id="ceurVia" cx="50%" cy="45%" r="60%"><stop offset="0" stopColor="#24306b" stopOpacity=".55" /><stop offset="1" stopColor="#24306b" stopOpacity="0" /></radialGradient>
+          <radialGradient id="ceurVia" cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#2a2f78" stopOpacity=".5" /><stop offset="1" stopColor="#0a0d2a" stopOpacity="0" /></radialGradient>
+          <filter id="ceurBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" /></filter>
+          <filter id="ceurBlur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9" /></filter>
+          <radialGradient id="ceurBrilho"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".25" stopColor="#fff" stopOpacity=".35" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+          <radialGradient id="ceurLua" cx="40%" cy="38%" r="70%"><stop offset="0" stopColor="#fffbe9" /><stop offset=".7" stopColor="#e9e1c3" /><stop offset="1" stopColor="#cfc4a2" /></radialGradient>
+          <radialGradient id="ceurHalo"><stop offset="0" stopColor="#fff6d8" stopOpacity=".5" /><stop offset="1" stopColor="#fff6d8" stopOpacity="0" /></radialGradient>
+          <linearGradient id="ceurLinha" x1="0" x2="1"><stop offset="0" stopColor="var(--acento)" stopOpacity=".25" /><stop offset=".5" stopColor="var(--acento)" stopOpacity=".85" /><stop offset="1" stopColor="var(--acento)" stopOpacity=".25" /></linearGradient>
         </defs>
         <rect x="-50" y="-50" width="200" height="200" fill="url(#ceurVia)" />
-        {poeira.map((p, i) => <circle key={'p' + i} cx={p.x} cy={p.y} r={p.s} fill="#fff" opacity=".35" />)}
-        {c.linhas.map((l, i) => <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="var(--acento)" strokeOpacity=".6" strokeWidth=".22" className="ceur-linha" style={{ animationDelay: `${1 + i * 0.04}s` }} />)}
-        {c.estrelas.map((e, i) => (
-          <g key={e.nome} className="ceur-est" style={{ animationDelay: `${(i % 24) * 0.05}s` }}>
-            {e.mag < 1.2 && <circle cx={e.x} cy={e.y} r={2.2 - e.mag * 0.6} fill="#9fb4ff" opacity=".18" />}
-            <circle cx={e.x} cy={e.y} r={Math.max(0.2, 0.95 - e.mag * 0.22)} fill="#fff" />
-          </g>
-        ))}
-        {c.rotulos.map(r => <text key={r.nome} x={r.x} y={r.y} textAnchor="middle" fontSize="1.6" fill="rgba(255,255,255,.85)" fontFamily="Inter" fontWeight="600" letterSpacing=".05" className="ceur-rot">{r.nome}</text>)}
+        <g className="ceur-via">
+          {c.via.map((t, i) => {
+            const d = t.map((p, j) => `${j ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ')
+            const f = t.reduce((a, p) => a + p.forca, 0) / t.length
+            return (
+              <g key={i}>
+                <path d={d} fill="none" stroke="#5a5fc4" strokeOpacity={0.35 * f} strokeWidth="16" strokeLinecap="round" filter="url(#ceurBlur)" />
+                <path d={d} fill="none" stroke="#c9b8ff" strokeOpacity={0.22 * f} strokeWidth="7" strokeLinecap="round" filter="url(#ceurBlur)" />
+                <path d={d} fill="none" stroke="#fff3e0" strokeOpacity={0.18 * f} strokeWidth="2.2" strokeLinecap="round" filter="url(#ceurBlur2)" />
+              </g>
+            )
+          })}
+        </g>
+        {poeira.map((p, i) => <circle key={'p' + i} cx={p.x} cy={p.y} r={p.s} fill="#fff" opacity=".45" className={i % 5 === 0 ? 'ceur-pisca' : undefined} style={i % 5 === 0 ? { animationDelay: `${(i % 17) * 0.3}s` } : undefined} />)}
+        {c.linhas.map((l, i) => <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="var(--acento)" strokeOpacity=".7" strokeWidth=".18" strokeLinecap="round" className="ceur-linha" style={{ animationDelay: `${1.4 + i * 0.05}s` }} />)}
+        {c.estrelas.map((e, i) => {
+          const r = Math.max(0.22, 0.9 - e.mag * 0.22)
+          return (
+            <g key={e.nome} className="ceur-est" style={{ animationDelay: `${(i % 24) * 0.06}s`, ['--tw' as any]: `${2.5 + (i % 7) * 0.6}s` }}>
+              {e.mag < 2.2 && <circle cx={e.x} cy={e.y} r={r * 5} fill={e.cor} opacity={e.mag < 1 ? 0.35 : 0.18} filter="url(#ceurBlur2)" />}
+              {e.mag < 1.3 && (
+                <g opacity=".85">
+                  <path d={`M${e.x - r * 7} ${e.y}L${e.x + r * 7} ${e.y}M${e.x} ${e.y - r * 7}L${e.x} ${e.y + r * 7}`} stroke={e.cor} strokeWidth=".09" strokeLinecap="round" />
+                  <path d={`M${e.x - r * 3} ${e.y - r * 3}L${e.x + r * 3} ${e.y + r * 3}M${e.x - r * 3} ${e.y + r * 3}L${e.x + r * 3} ${e.y - r * 3}`} stroke={e.cor} strokeWidth=".05" opacity=".6" strokeLinecap="round" />
+                </g>
+              )}
+              <circle cx={e.x} cy={e.y} r={r} fill={e.cor} />
+              <circle cx={e.x} cy={e.y} r={r * 0.45} fill="#fff" />
+            </g>
+          )
+        })}
+        {c.rotulos.map(r => <text key={r.nome} x={r.x} y={r.y} textAnchor="middle" fontSize="1.75" fill="rgba(255,236,236,.9)" fontFamily="Fraunces, Georgia, serif" fontStyle="italic" className="ceur-rot">{r.nome}</text>)}
         {lua.visivel && (
           <g transform={`translate(${lua.x} ${lua.y})`} className="ceur-lua">
-            <circle r="5" fill="#f3eed8" opacity=".12" />
-            <circle r="2.2" fill="#2a2f45" />
-            <path d={`M0 -2.2 A2.2 2.2 0 0 ${lua.crescendo ? 1 : 0} 0 2.2 A${Math.abs(k) * 2.2} 2.2 0 0 ${(k > 0) === lua.crescendo ? 0 : 1} 0 -2.2Z`} fill="#f3eed8" />
+            <circle r="9" fill="url(#ceurHalo)" />
+            <circle r="2.3" fill="#20243a" />
+            <path d={`M0 -2.3 A2.3 2.3 0 0 ${lua.crescendo ? 1 : 0} 0 2.3 A${Math.abs(k) * 2.3} 2.3 0 0 ${(k > 0) === lua.crescendo ? 0 : 1} 0 -2.3Z`} fill="url(#ceurLua)" />
+            <circle cx=".6" cy="-.5" r=".35" fill="#000" opacity=".08" /><circle cx="-.5" cy=".7" r=".5" fill="#000" opacity=".07" /><circle cx=".9" cy=".9" r=".25" fill="#000" opacity=".08" />
           </g>
         )}
+      </svg>
+      <i className="ceur-cadente" />
+      <svg className="ceur-horizonte" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 60V38l18-4 10 3 14-9 12 6 20-12 16 10 9-3 18 7 22-14 14 8 12-2 20 9 16-11 24 12 18-5 14 6 22-16 16 10 12-3 18 8 16-6 10 4V60Z" fill="#04050d" />
       </svg>
       <div className="ceur-veu" />
       <div className="ceur-txt">

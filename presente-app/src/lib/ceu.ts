@@ -74,8 +74,14 @@ export function fusoBrasil(lon: number) { return lon < -66.8 ? -5 : lon < -57.5 
 
 const FASES = ['Lua nova', 'Lua crescente', 'Quarto crescente', 'Lua crescente gibosa', 'Lua cheia', 'Lua minguante gibosa', 'Quarto minguante', 'Lua minguante']
 
+const CORES: Record<string, string> = {
+  Betelgeuse: '#ffb07a', Antares: '#ff9a6b', Aldebaran: '#ffc08a', Arcturus: '#ffd29a', Pollux: '#ffd9a8', Mirach: '#ffc59a', Alphard: '#ffcf9e', Gacrux: '#ffb38a', Dubhe: '#ffdcaa', Enif: '#ffc796', Kochab: '#ffcf9a',
+  Rigel: '#bcd3ff', Spica: '#b8ccff', Achernar: '#bcd0ff', Hadar: '#c2d4ff', Acrux: '#c4d6ff', Mimosa: '#c0d2ff', Regulus: '#cfdcff', Vega: '#d6e2ff', Bellatrix: '#c4d6ff', Alnilam: '#c2d4ff', Alnitak: '#c4d6ff', Mintaka: '#c8d8ff', Shaula: '#c4d6ff', Adhara: '#c6d6ff', Sirius: '#dfe8ff', Canopus: '#fff6e6', Capella: '#fff1cf', Procyon: '#fff7e8',
+}
+
 export interface CeuReal {
-  estrelas: { x: number; y: number; mag: number; nome: string }[]
+  estrelas: { x: number; y: number; mag: number; nome: string; cor: string }[]
+  via: { x: number; y: number; forca: number }[][]
   linhas: { x1: number; y1: number; x2: number; y2: number }[]
   rotulos: { x: number; y: number; nome: string }[]
   lua: { x: number; y: number; visivel: boolean; ilum: number; crescendo: boolean; fase: string }
@@ -97,7 +103,7 @@ export function calculaCeu(dataISO: string, hora: string, lat: number, lon: numb
     if (alt < 0) continue
     const p = projeta(alt, az)
     pos.set(nome, { ...p, alt })
-    estrelas.push({ ...p, mag, nome })
+    estrelas.push({ ...p, mag, nome, cor: CORES[nome] || '#fff8ee' })
   }
   const linhas: CeuReal['linhas'] = []
   const rotulos: CeuReal['rotulos'] = []
@@ -127,5 +133,22 @@ export function calculaCeu(dataISO: string, hora: string, lat: number, lon: numb
   const fase = FASES[Math.round(elong / 45) % 8]
   const pl = projeta(Math.max(lp.alt, 0), lp.az)
 
-  return { estrelas, linhas, rotulos, lua: { ...pl, visivel: lp.alt > 0, ilum, crescendo: elong < 180, fase } }
+  // Via Láctea: plano galáctico (b = 0) convertido para o céu local
+  const aN = 192.85948 * rad, dN = 27.12825 * rad, lN = 122.93192
+  const via: CeuReal['via'] = []
+  let trecho: CeuReal['via'][number] = []
+  for (let l = 0; l <= 360; l += 4) {
+    const dl = (lN - l) * rad
+    const dec = Math.asin(Math.cos(dN) * Math.cos(dl))
+    const ra = aN + Math.atan2(Math.sin(dl), -Math.sin(dN) * Math.cos(dl))
+    const { alt, az } = altAz((((ra / rad) % 360) + 360) % 360 / 15, dec / rad, lst, lat)
+    if (alt > -25) {
+      const p = projeta(alt, az)
+      const dc = Math.min(l, 360 - l)
+      trecho.push({ ...p, forca: 0.35 + 0.65 * Math.max(0, 1 - dc / 70) })
+    } else if (trecho.length) { via.push(trecho); trecho = [] }
+  }
+  if (trecho.length) via.push(trecho)
+
+  return { estrelas, linhas, rotulos, via, lua: { ...pl, visivel: lp.alt > 0, ilum, crescendo: elong < 180, fase } }
 }
