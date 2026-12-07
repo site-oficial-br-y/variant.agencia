@@ -40,19 +40,6 @@ export function CeuReal({ data, rotulo, hora, local }: { data: string; rotulo: s
           <linearGradient id="ceurLinha" x1="0" x2="1"><stop offset="0" stopColor="var(--acento)" stopOpacity=".25" /><stop offset=".5" stopColor="var(--acento)" stopOpacity=".85" /><stop offset="1" stopColor="var(--acento)" stopOpacity=".25" /></linearGradient>
         </defs>
         <rect x="-50" y="-50" width="200" height="200" fill="url(#ceurVia)" />
-        <g className="ceur-via">
-          {c.via.map((t, i) => {
-            const d = t.map((p, j) => `${j ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ')
-            const f = t.reduce((a, p) => a + p.forca, 0) / t.length
-            return (
-              <g key={i}>
-                <path d={d} fill="none" stroke="#5a5fc4" strokeOpacity={0.35 * f} strokeWidth="16" strokeLinecap="round" filter="url(#ceurBlur)" />
-                <path d={d} fill="none" stroke="#c9b8ff" strokeOpacity={0.22 * f} strokeWidth="7" strokeLinecap="round" filter="url(#ceurBlur)" />
-                <path d={d} fill="none" stroke="#fff3e0" strokeOpacity={0.18 * f} strokeWidth="2.2" strokeLinecap="round" filter="url(#ceurBlur2)" />
-              </g>
-            )
-          })}
-        </g>
         {poeira.map((p, i) => <circle key={'p' + i} cx={p.x} cy={p.y} r={p.s} fill="#fff" opacity=".45" className={i % 5 === 0 ? 'ceur-pisca' : undefined} style={i % 5 === 0 ? { animationDelay: `${(i % 17) * 0.3}s` } : undefined} />)}
         {c.linhas.map((l, i) => <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="var(--acento)" strokeOpacity=".7" strokeWidth=".18" strokeLinecap="round" className="ceur-linha" style={{ animationDelay: `${1.4 + i * 0.05}s` }} />)}
         {c.estrelas.map((e, i) => {
