@@ -128,6 +128,8 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
           <div className="st-palco" key={idx}>
             {atual.tipo === 'abertura' && (
               <div className="sl sl-abertura">
+                {presente.fotos[0]?.url && <div className="sl-ab-foto" style={{ backgroundImage: `url(${presente.fotos[0].url})` }} />}
+                {presente.fotos[0]?.url && <div className="sl-ab-veu" />}
                 <p className="sl-sobre">{tema.abertura}</p>
                 <h1 className="sl-nome">{presente.para}</h1>
                 <p className="sl-de">com amor, {presente.de}</p>

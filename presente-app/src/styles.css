@@ -7,7 +7,7 @@ a{color:inherit}
 [hidden]{display:none!important}
 
 /* ===== Story ===== */
-.st{position:relative;width:100%;height:100%;overflow:hidden;color:var(--tinta);background:radial-gradient(120% 80% at 50% 0%,var(--fundo2),var(--fundo) 70%);user-select:none;-webkit-user-select:none}
+.st{container-type:size;position:relative;width:100%;height:100%;overflow:hidden;color:var(--tinta);background:radial-gradient(120% 80% at 50% 0%,var(--fundo2),var(--fundo) 70%);user-select:none;-webkit-user-select:none}
 .st:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
 .st-yt{position:absolute;width:2px;height:2px;left:-10px;top:-10px;opacity:0;pointer-events:none}
 .st-capa{position:absolute;inset:0;z-index:5;border:0;background:transparent;color:var(--tinta);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px;text-align:center}
@@ -26,13 +26,17 @@ a{color:inherit}
 .st-palco{position:absolute;inset:0}
 .sl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:56px 28px 48px}
 .sl-sobre{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acento);animation:sobe .7s .1s both}
-.sl-nome{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(56px,17vw,92px);line-height:.95;margin:14px 0 18px;animation:foca 1s .35s both}
-.sl-nome.menor{font-size:clamp(40px,11vw,60px)}
+.sl-nome{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:min(16cqw,84px);line-height:.95;overflow-wrap:break-word;margin:14px 0 18px;animation:foca 1s .35s both}
+.sl-nome.menor{font-size:min(13cqw,60px)}
 .sl-de{font-size:17px;opacity:.75;animation:sobe .7s .9s both}
 @keyframes sobe{from{opacity:0;transform:translateY(16px)}}
 @keyframes foca{from{opacity:0;filter:blur(12px);transform:scale(1.04)}}
 .sl-abertura{justify-content:flex-end;padding-bottom:110px}
-.sl-abertura:before{content:"";position:absolute;right:-60px;top:70px;width:260px;height:260px;border-radius:50%;border:1px solid var(--acento);opacity:.35;animation:anel 5s ease-out both}
+.sl-abertura>*{position:relative}
+.sl-abertura .sl-ab-foto,.sl-abertura .sl-ab-veu{position:absolute;inset:0}
+.sl-ab-foto{background-size:cover;background-position:center 30%;animation:kbB 6s linear both}
+.sl-ab-veu{background:linear-gradient(to top,var(--fundo) 18%,rgba(0,0,0,.35) 60%,rgba(0,0,0,.15))}
+.sl-abertura:before{content:"";position:absolute;z-index:1;right:-60px;top:70px;width:260px;height:260px;border-radius:50%;border:1px solid var(--acento);opacity:.35;animation:anel 5s ease-out both}
 @keyframes anel{from{transform:scale(.6);opacity:0}}
 .sl-data{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(34px,10vw,48px);line-height:1.05;margin:10px 0 34px;animation:foca .9s .3s both}
 .sl-rotulo{font-size:15px;opacity:.75;margin-bottom:12px;animation:sobe .6s .4s both}
@@ -159,8 +163,8 @@ a{color:inherit}
 .ld-topo-btn{border:0;background:var(--vinho);color:#fff;font-weight:700;padding:11px 18px;border-radius:99px;font-size:14px}
 .ld-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;max-width:1180px;margin:0 auto;padding:30px 24px 90px}
 .ld-sobre{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#ff3b45}
-.ld-hero h1{font-size:clamp(44px,7vw,92px);line-height:.95;letter-spacing:-.045em;font-weight:900;margin:16px 0 22px}
-.ld-hero h1 .serif{font-weight:500;letter-spacing:-.02em;color:#ff3b45}
+.ld-hero-txt h1{font-size:clamp(44px,7vw,92px);line-height:.95;letter-spacing:-.045em;font-weight:900;margin:16px 0 22px}
+.ld-hero-txt h1 .serif{font-weight:500;letter-spacing:-.02em;color:#ff3b45}
 .ld-lead{font-size:18px;line-height:1.6;color:rgba(243,235,230,.68);max-width:520px}
 .ld-cta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:30px}
 .ld-cta span{font-size:14px;font-weight:600;color:rgba(243,235,230,.5)}
