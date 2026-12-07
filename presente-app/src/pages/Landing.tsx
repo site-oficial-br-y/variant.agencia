@@ -13,6 +13,8 @@ const DEMO: Presente = {
   ],
   musica: { videoId: 'xxxxxxxxxxx', titulo: 'A música de vocês', artista: 'Qualquer uma do YouTube' },
   mensagem: 'Mãe, tudo de bom que eu sou começou com você. Obrigado por cada sim e por cada não.',
+  ceu: true, numeros: true,
+  motivos: ['Você nunca desistiu de mim', 'Seu abraço ainda é meu lugar seguro', 'Você fez tudo parecer fácil, mesmo quando não era'],
 }
 
 const FOTO_OC: Record<Ocasiao, string> = { namoro: '/demo/1.jpg', mae: '/demo/4.jpg', pai: '/demo/6.jpg', amizade: '/demo/7.jpg', aniversario: '/demo/3.jpg', natal: '/demo/8.jpg' }

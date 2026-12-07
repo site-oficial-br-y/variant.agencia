@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import qrcode from 'qrcode-generator'
 
 interface Dados { id: string; teste?: boolean; checkout?: string; pix?: { copiaECola: string; qrBase64: string } }
 
@@ -7,6 +8,7 @@ export function Pedido({ id }: { id: string }) {
   const [status, setStatus] = useState('aguardando')
   const [copiado, setCopiado] = useState('')
   const link = `${location.origin}/p/${id}`
+  const qr = useMemo(() => { const q = qrcode(0, 'M'); q.addData(link); q.make(); return q.createDataURL(8, 2) }, [link])
 
   useEffect(() => {
     if (status === 'pago') return
@@ -51,6 +53,14 @@ export function Pedido({ id }: { id: string }) {
         <div className="pd-acoes">
           <a className="pd-zap" href={`https://wa.me/?text=${encodeURIComponent('Fiz uma coisa pra você 💌 ' + link)}`} target="_blank" rel="noreferrer">Enviar no WhatsApp</a>
           <a className="pd-sec" href={`/p/${id}`} target="_blank" rel="noreferrer">Abrir presente</a>
+        </div>
+        <div className="pd-qrbox">
+          <img src={qr} alt="QR code do presente" />
+          <div>
+            <b>QR code do presente</b>
+            <span>Imprime e cola num cartão, numa caixa de bombom ou no espelho. A pessoa aponta a câmera e abre.</span>
+            <a href={qr} download="presente-qrcode.gif">Baixar QR code</a>
+          </div>
         </div>
         <p className="pd-dica">Guarda esse link. Ele fica no ar pra sempre.</p>
       </div>

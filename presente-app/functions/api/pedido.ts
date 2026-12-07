@@ -8,7 +8,14 @@ function limpa(p: any) {
   const fotos = Array.isArray(p.fotos) ? p.fotos.slice(0, 12).filter((f: any) => /^f\/[\w-]+\.jpg$/.test(f?.key)).map((f: any) => ({ key: f.key, legenda: txt(f.legenda, 90) })) : []
   const m = p.musica && /^[\w-]{11}$/.test(p.musica.videoId) ? { videoId: p.musica.videoId, titulo: txt(p.musica.titulo, 120), artista: txt(p.musica.artista, 80) } : null
   const desde = /^\d{4}-\d{2}-\d{2}$/.test(p.desde) ? p.desde : ''
-  const out = { ocasiao: p.ocasiao, para: txt(p.para, 40), de: txt(p.de, 40), desde, fotos, musica: m, mensagem: txt(p.mensagem, 900) }
+  const lista = (v: unknown, max: number, n: number) => Array.isArray(v) ? v.map(x => txt(x, n)).filter(Boolean).slice(0, max) : []
+  const q = p.quiz && typeof p.quiz === 'object' ? { pergunta: txt(p.quiz.pergunta, 120), opcoes: lista(p.quiz.opcoes, 4, 60), certa: Number(p.quiz.certa) || 0 } : null
+  const quiz = q && q.pergunta && q.opcoes.length >= 2 && q.certa >= 0 && q.certa < q.opcoes.length ? q : null
+  const out = {
+    ocasiao: p.ocasiao, para: txt(p.para, 40), de: txt(p.de, 40), desde, fotos, musica: m, mensagem: txt(p.mensagem, 900),
+    motivos: lista(p.motivos, 5, 120), vales: lista(p.vales, 4, 60), roleta: lista(p.roleta, 8, 40), quiz,
+    ceu: !!p.ceu, numeros: !!p.numeros,
+  }
   if (!out.para || !out.de || !fotos.length) return null
   return out
 }

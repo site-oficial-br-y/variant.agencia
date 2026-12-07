@@ -11,6 +11,12 @@ export interface Presente {
   fotos: Foto[]
   musica: Musica | null
   mensagem: string
+  motivos?: string[]
+  vales?: string[]
+  roleta?: string[]
+  quiz?: { pergunta: string; opcoes: string[]; certa: number } | null
+  ceu?: boolean
+  numeros?: boolean
 }
 
 export interface Tema {

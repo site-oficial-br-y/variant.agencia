@@ -21,6 +21,13 @@ export function Criar() {
   const [mensagem, setMensagem] = useState<string>(salvo.mensagem || '')
   const [musica, setMusica] = useState<Musica | null>(salvo.musica || null)
   const [email, setEmail] = useState<string>(salvo.email || '')
+  const [ceu, setCeu] = useState<boolean>(salvo.ceu ?? true)
+  const [numeros, setNumeros] = useState<boolean>(salvo.numeros ?? true)
+  const [motivos, setMotivos] = useState<string[]>(salvo.motivos || [])
+  const [vales, setVales] = useState<string[]>(salvo.vales || [])
+  const [roleta, setRoleta] = useState<string[]>(salvo.roleta || [])
+  const [quiz, setQuiz] = useState<{ pergunta: string; opcoes: string[]; certa: number }>(salvo.quiz || { pergunta: '', opcoes: ['', '', ''], certa: 0 })
+  const [aba, setAba] = useState<'motivos' | 'vales' | 'roleta' | 'quiz'>('motivos')
   const [fotos, setFotos] = useState<FotoLocal[]>([])
   const [previaAberta, setPreviaAberta] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -28,8 +35,8 @@ export function Criar() {
   const tema = TEMAS[ocasiao]
 
   useEffect(() => {
-    try { localStorage.setItem(RASCUNHO, JSON.stringify({ ocasiao, para, de, desde, mensagem, musica, email })) } catch { /* */ }
-  }, [ocasiao, para, de, desde, mensagem, musica, email])
+    try { localStorage.setItem(RASCUNHO, JSON.stringify({ ocasiao, para, de, desde, mensagem, musica, email, ceu, numeros, motivos, vales, roleta, quiz })) } catch { /* */ }
+  }, [ocasiao, para, de, desde, mensagem, musica, email, ceu, numeros, motivos, vales, roleta, quiz])
 
   async function enviaFoto(f: FotoLocal) {
     setFotos(l => l.map(x => x.id === f.id ? { ...x, estado: 'enviando' } : x))
@@ -62,6 +69,11 @@ export function Criar() {
   const presente: Presente = {
     ocasiao, para: para || 'Seu amor', de: de || 'Você', desde, mensagem, musica,
     fotos: fotos.map(f => ({ key: f.key || '', legenda: f.legenda, url: f.url })),
+    ceu, numeros,
+    motivos: motivos.map(x => x.trim()).filter(Boolean),
+    vales: vales.map(x => x.trim()).filter(Boolean),
+    roleta: roleta.map(x => x.trim()).filter(Boolean),
+    quiz: quiz.pergunta.trim() && quiz.opcoes.filter(o => o.trim()).length >= 2 && quiz.opcoes[quiz.certa]?.trim() ? { pergunta: quiz.pergunta.trim(), opcoes: quiz.opcoes.map(o => o.trim()).filter(Boolean), certa: quiz.opcoes.slice(0, quiz.certa).filter(o => o.trim()).length } : null,
   }
 
   const pronto = para.trim() && de.trim() && fotos.length > 0 && fotos.every(f => f.estado === 'ok')
@@ -147,7 +159,36 @@ export function Criar() {
             <p className="cr-dica">{mensagem.length}/900</p>
           </Secao>
 
-          <Secao n="7" t="Seu e-mail">
+          <Secao n="7" t="Deixa o presente inesquecível" opcional>
+            {desde ? (
+              <div className="cr-toggles">
+                <label className="cr-toggle"><input type="checkbox" checked={ceu} onChange={e => setCeu(e.target.checked)} /><span><b>O céu de vocês</b><em>Um céu estrelado com a data, e as estrelas formam um coração</em></span></label>
+                <label className="cr-toggle"><input type="checkbox" checked={numeros} onChange={e => setNumeros(e.target.checked)} /><span><b>Em números</b><em>Dias juntos, fins de semana, luas cheias…</em></span></label>
+              </div>
+            ) : <p className="cr-dica">Coloque a data no passo 3 pra liberar o céu estrelado e os números.</p>}
+            <div className="cr-abas">
+              {([['motivos', 'Motivos', motivos], ['vales', 'Vales', vales], ['roleta', 'Roleta', roleta], ['quiz', 'Quiz', quiz.pergunta ? [1] : []]] as const).map(([k, t, l]) => (
+                <button key={k} className={'cr-aba' + (aba === k ? ' on' : '')} onClick={() => setAba(k)}>{t}{(l as unknown[]).filter(Boolean).length > 0 && <i />}</button>
+              ))}
+            </div>
+            {aba === 'motivos' && <ListaEditavel titulo="Motivos pra eu te amar" dica="Eles aparecem um por um, numerados." itens={motivos} setItens={setMotivos} max={5} exemplo={['Seu abraço resolve qualquer dia ruim', 'Você ri das minhas piadas sem graça', 'Você me faz querer ser melhor']} />}
+            {aba === 'vales' && <ListaEditavel titulo="Vales-presente" dica="A pessoa toca pra resgatar e aparece um carimbo. Depois é só cobrar 😉" itens={vales} setItens={setVales} max={4} exemplo={['Um jantar onde você quiser', 'Uma massagem de 30 min', 'Um dia sem reclamar de nada']} />}
+            {aba === 'roleta' && <ListaEditavel titulo="Roleta: pra onde a gente vai?" dica="A pessoa gira e descobre o próximo encontro. Coloque de 2 a 8 opções." itens={roleta} setItens={setRoleta} max={8} exemplo={['Cinema', 'Praia', 'Pizza', 'Sorvete', 'Rodízio', 'Piquenique']} />}
+            {aba === 'quiz' && (
+              <div className="cr-quiz">
+                <p className="cr-dica">Uma pergunta sobre vocês. Marque a resposta certa.</p>
+                <label className="cr-campo"><input value={quiz.pergunta} maxLength={120} onChange={e => setQuiz({ ...quiz, pergunta: e.target.value })} placeholder="Ex: Onde foi nosso primeiro beijo?" /></label>
+                {quiz.opcoes.map((o, i) => (
+                  <div key={i} className="cr-quiz-op">
+                    <button className={'cr-certa' + (quiz.certa === i ? ' on' : '')} onClick={() => setQuiz({ ...quiz, certa: i })} aria-label="Marcar como certa">✓</button>
+                    <input value={o} maxLength={60} placeholder={`Opção ${i + 1}`} onChange={e => setQuiz({ ...quiz, opcoes: quiz.opcoes.map((x, j) => j === i ? e.target.value : x) })} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </Secao>
+
+          <Secao n="8" t="Seu e-mail">
             <label className="cr-campo"><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="voce@email.com" /></label>
             <p className="cr-dica">Mandamos o link do presente pra cá, caso você feche a página.</p>
           </Secao>
@@ -161,7 +202,7 @@ export function Criar() {
         </main>
 
         <aside className={'cr-previa' + (previaAberta ? ' aberta' : '')}>
-          <div className="cr-celular"><Story key={ocasiao + fotos.length + (desde ? 1 : 0) + (musica ? 1 : 0) + (mensagem ? 1 : 0)} presente={presente} previa /></div>
+          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa /></div>
           <button className="cr-fechar" onClick={() => setPreviaAberta(false)}>Fechar prévia</button>
         </aside>
       </div>
@@ -175,6 +216,27 @@ function Secao({ n, t, opcional, children }: { n: string; t: string; opcional?: 
       <h2><em>{n}</em>{t}{opcional && <small>opcional</small>}</h2>
       {children}
     </section>
+  )
+}
+
+function ListaEditavel({ titulo, dica, itens, setItens, max, exemplo }: { titulo: string; dica: string; itens: string[]; setItens: (l: string[]) => void; max: number; exemplo: string[] }) {
+  const lista = itens.length ? itens : ['']
+  return (
+    <div className="cr-lista">
+      <b>{titulo}</b>
+      <p className="cr-dica">{dica}</p>
+      {lista.map((v, i) => (
+        <div key={i} className="cr-lista-item">
+          <em>{i + 1}</em>
+          <input value={v} maxLength={120} placeholder={exemplo[i] ? `Ex: ${exemplo[i]}` : ''} onChange={e => setItens(lista.map((x, j) => j === i ? e.target.value : x))} />
+          <button onClick={() => setItens(lista.filter((_, j) => j !== i))} aria-label="Remover">✕</button>
+        </div>
+      ))}
+      <div className="cr-lista-acoes">
+        {lista.length < max && <button onClick={() => setItens([...lista, ''])}>+ Adicionar</button>}
+        {!itens.some(x => x.trim()) && <button onClick={() => setItens(exemplo.slice(0, max))}>Usar exemplos</button>}
+      </div>
+    </div>
   )
 }
 

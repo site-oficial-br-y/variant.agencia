@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Presente } from '../lib/tipos'
 import { TEMAS } from '../lib/tipos'
 import { carregarYT } from '../lib/youtube'
+import { Ceu, Numeros, Motivos, Vales, Roleta, Quiz } from './Extras'
 
 type Slide =
   | { tipo: 'abertura'; dur: number }
@@ -9,6 +10,12 @@ type Slide =
   | { tipo: 'foto'; dur: number; i: number }
   | { tipo: 'musica'; dur: number }
   | { tipo: 'mensagem'; dur: number }
+  | { tipo: 'ceu'; dur: number }
+  | { tipo: 'numeros'; dur: number }
+  | { tipo: 'motivos'; dur: number }
+  | { tipo: 'vales'; dur: number }
+  | { tipo: 'roleta'; dur: number }
+  | { tipo: 'quiz'; dur: number }
   | { tipo: 'fim'; dur: number }
 
 function tempoDesde(iso: string, agora: Date) {
@@ -41,11 +48,21 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
 
   const palavras = presente.mensagem.trim().split(/\s+/).filter(Boolean)
   const slides = useMemo<Slide[]>(() => {
+    const temData = !!presente.desde && !!tempoDesde(presente.desde, new Date())
     const s: Slide[] = [{ tipo: 'abertura', dur: 5200 }]
-    if (presente.desde && tempoDesde(presente.desde, new Date())) s.push({ tipo: 'contador', dur: 6500 })
-    presente.fotos.forEach((_, i) => s.push({ tipo: 'foto', dur: 5200, i }))
+    if (temData && presente.ceu) s.push({ tipo: 'ceu', dur: 7000 })
+    if (temData) s.push({ tipo: 'contador', dur: 6500 })
+    if (temData && presente.numeros) s.push({ tipo: 'numeros', dur: 6500 })
+    const fotos = presente.fotos.map((_, i) => ({ tipo: 'foto' as const, dur: 5200, i }))
+    const meio = Math.ceil(fotos.length / 2)
+    s.push(...fotos.slice(0, meio))
     if (presente.musica) s.push({ tipo: 'musica', dur: 6500 })
+    s.push(...fotos.slice(meio))
+    if (presente.motivos?.length) s.push({ tipo: 'motivos', dur: 2500 + presente.motivos.length * 1500 })
+    if (presente.quiz) s.push({ tipo: 'quiz', dur: 0 })
     if (palavras.length) s.push({ tipo: 'mensagem', dur: Math.max(7000, palavras.length * 330 + 3500) })
+    if (presente.vales?.length) s.push({ tipo: 'vales', dur: 0 })
+    if ((presente.roleta?.length || 0) >= 2) s.push({ tipo: 'roleta', dur: 0 })
     s.push({ tipo: 'fim', dur: 0 })
     return s
   }, [presente, palavras.length])
@@ -71,7 +88,7 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
   const atual = slides[Math.min(idx, slides.length - 1)]
 
   useEffect(() => {
-    if (!aberto || pausado || atual.tipo === 'fim') return
+    if (!aberto || pausado || atual.tipo === 'fim' || atual.dur === 0) return
     let raf = 0
     const ini = performance.now() - prog * atual.dur
     const passo = (t: number) => {
@@ -119,7 +136,7 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
         <>
           <div className="st-barras">
             {slides.slice(0, -1).map((_, i) => (
-              <i key={i}><b style={{ transform: `scaleX(${i < idx ? 1 : i === idx ? prog : 0})` }} /></i>
+              <i key={i}><b style={{ transform: `scaleX(${i < idx ? 1 : i === idx ? (slides[i].dur === 0 ? 1 : prog) : 0})` }} /></i>
             ))}
           </div>
           {presente.musica && !previa && (
@@ -176,6 +193,12 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
                 </p>
               </div>
             )}
+            {atual.tipo === 'ceu' && <Ceu data={presente.desde} rotulo={dataLonga(presente.desde)} />}
+            {atual.tipo === 'numeros' && <Numeros desde={presente.desde} />}
+            {atual.tipo === 'motivos' && presente.motivos && <Motivos itens={presente.motivos} />}
+            {atual.tipo === 'vales' && presente.vales && <Vales itens={presente.vales} de={presente.de} />}
+            {atual.tipo === 'roleta' && presente.roleta && <Roleta opcoes={presente.roleta} />}
+            {atual.tipo === 'quiz' && presente.quiz && <Quiz q={presente.quiz} para={presente.para} />}
             {atual.tipo === 'fim' && (
               <div className="sl sl-fim">
                 <h2 className="sl-nome menor">{tema.fim.replace('{nome}', presente.para)}</h2>
@@ -185,7 +208,13 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
               </div>
             )}
           </div>
-          {atual.tipo !== 'fim' && (
+          {atual.dur === 0 && atual.tipo !== 'fim' && (
+            <div className="st-manual">
+              <button className="st-voltar" onClick={() => vai(-1)} aria-label="Voltar">‹</button>
+              <button className="st-continuar" onClick={() => vai(1)}>Continuar →</button>
+            </div>
+          )}
+          {atual.tipo !== 'fim' && atual.dur > 0 && (
             <div className="st-toques">
               <button aria-label="Anterior" onClick={() => vai(-1)} />
               <button aria-label="Pausar" onPointerDown={() => setPausado(true)} onPointerUp={() => setPausado(false)} onPointerLeave={() => setPausado(false)} />
