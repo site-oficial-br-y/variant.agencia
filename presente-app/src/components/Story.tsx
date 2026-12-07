@@ -60,7 +60,7 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
     s.push(...fotos.slice(meio))
     if (presente.motivos?.length) s.push({ tipo: 'motivos', dur: 2500 + presente.motivos.length * 1500 })
     if (presente.quiz) s.push({ tipo: 'quiz', dur: 0 })
-    if (palavras.length) s.push({ tipo: 'mensagem', dur: Math.max(7000, palavras.length * 330 + 3500) })
+    if (palavras.length) s.push({ tipo: 'mensagem', dur: Math.max(6500, palavras.length * 280 + 3000) })
     if (presente.vales?.length) s.push({ tipo: 'vales', dur: 0 })
     if ((presente.roleta?.length || 0) >= 2) s.push({ tipo: 'roleta', dur: 0 })
     s.push({ tipo: 'fim', dur: 0 })
@@ -156,7 +156,7 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
           {presente.musica && !semSom && (
             <button className="st-som" onClick={alternaSom} aria-label={mudo ? 'Ligar som' : 'Desligar som'}>{mudo ? '♪̸' : '♪'}</button>
           )}
-          {atual.tipo !== 'foto' && atual.tipo !== 'ceu' && <Fundo key={'f' + idx} variante={idx} />}
+          {atual.tipo !== 'foto' && atual.tipo !== 'ceu' && <Fundo key={'f' + idx} variante={idx} ocasiao={presente.ocasiao} />}
           <div className="st-palco" key={idx}>
             {atual.tipo === 'abertura' && (
               <div className="sl sl-abertura">
@@ -204,13 +204,13 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
               <div className="sl sl-msg">
                 <p className="sl-sobre">Uma coisa que eu queria te dizer</p>
                 <p className="sl-msg-txt">
-                  {palavras.map((p, i) => <span key={i} style={{ animationDelay: `${0.6 + i * 0.33}s` }}>{p} </span>)}
+                  {palavras.map((p, i) => <span key={i} style={{ animationDelay: `${0.4 + i * 0.11}s` }}>{p} </span>)}
                 </p>
               </div>
             )}
             {atual.tipo === 'ceu' && <Ceu data={presente.desde} rotulo={dataLonga(presente.desde)} />}
             {atual.tipo === 'numeros' && <Numeros desde={presente.desde} />}
-            {atual.tipo === 'motivos' && presente.motivos && <Motivos itens={presente.motivos} />}
+            {atual.tipo === 'motivos' && presente.motivos && <Motivos itens={presente.motivos} frase={tema.motivos} />}
             {atual.tipo === 'vales' && presente.vales && <Vales itens={presente.vales} de={presente.de} />}
             {atual.tipo === 'roleta' && presente.roleta && <Roleta opcoes={presente.roleta} />}
             {atual.tipo === 'quiz' && presente.quiz && <Quiz q={presente.quiz} para={presente.para} />}
@@ -242,23 +242,55 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
   )
 }
 
-const VARIANTES = ['bolhas', 'listras', 'aneis', 'ondas', 'bolhas', 'grade'] as const
+type Particula = 'coracao' | 'neve' | 'confete' | 'petala' | 'estrela' | 'balao'
+const MOTIVO: Record<Presente['ocasiao'], Particula[]> = {
+  namoro: ['coracao', 'estrela'],
+  natal: ['neve', 'estrela'],
+  amizade: ['confete', 'estrela'],
+  mae: ['petala', 'coracao'],
+  pai: ['estrela', 'confete'],
+  aniversario: ['balao', 'confete'],
+}
+const BASES = ['bolhas', 'ondas', 'aneis', 'listras'] as const
+const CORES_CONFETE = ['var(--acento)', '#ffd65a', '#7fd0ff', '#ff8fb1', '#b8e07a', '#ffffff']
 
-function Fundo({ variante }: { variante: number }) {
-  const v = VARIANTES[variante % VARIANTES.length]
+function formaSvg(t: Particula, cor: string) {
+  if (t === 'coracao') return <svg viewBox="0 0 24 22"><path d="M12 21.5S1 14.6 1 7.4A5.9 5.9 0 0112 4.1a5.9 5.9 0 0111 3.3c0 7.2-11 14.1-11 14.1z" fill={cor} /></svg>
+  if (t === 'neve') return <svg viewBox="0 0 24 24"><g stroke={cor} strokeWidth="2" strokeLinecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" /></g></svg>
+  if (t === 'petala') return <svg viewBox="0 0 20 30"><path d="M10 0C17 8 18 20 10 30 2 20 3 8 10 0z" fill={cor} /></svg>
+  if (t === 'estrela') return <svg viewBox="0 0 24 24"><path d="M12 1l2.6 7.9H23l-6.8 4.9 2.6 8L12 16.9 5.2 21.8l2.6-8L1 8.9h8.4z" fill={cor} /></svg>
+  if (t === 'balao') return <svg viewBox="0 0 30 44"><ellipse cx="15" cy="15" rx="13" ry="15" fill={cor} /><path d="M15 30l-2 3h4z" fill={cor} /><path d="M15 33c-3 4 3 6 0 11" stroke="rgba(255,255,255,.5)" fill="none" /></svg>
+  return <svg viewBox="0 0 10 16"><rect width="10" height="16" rx="2" fill={cor} /></svg>
+}
+
+function Fundo({ variante, ocasiao }: { variante: number; ocasiao: Presente['ocasiao'] }) {
+  const base = BASES[variante % BASES.length]
+  const tipo = MOTIVO[ocasiao][variante % 2]
+  const sobe = tipo === 'balao' || (tipo === 'coracao' && ocasiao === 'namoro')
+  const parts = useMemo(() => Array.from({ length: tipo === 'neve' ? 26 : 16 }, (_, i) => {
+    const r = (n: number) => { const x = Math.sin((i + 1) * 9301 + n * 49297 + variante * 233) * 233280; return x - Math.floor(x) }
+    return { x: r(1) * 100, tam: tipo === 'balao' ? 28 + r(2) * 26 : tipo === 'neve' ? 8 + r(2) * 12 : 10 + r(2) * 16, dur: 7 + r(3) * 7, atraso: -r(4) * 14, gira: (r(5) - 0.5) * 720, balanco: (r(6) - 0.5) * 60, cor: tipo === 'confete' || tipo === 'balao' ? CORES_CONFETE[Math.floor(r(7) * CORES_CONFETE.length)] : tipo === 'neve' ? '#ffffff' : tipo === 'estrela' ? (r(7) > 0.5 ? 'var(--acento)' : '#ffffff') : 'var(--acento)', opa: tipo === 'neve' ? 0.5 + r(8) * 0.5 : 0.35 + r(8) * 0.4 }
+  }), [tipo, variante])
   return (
-    <div className={'fd fd-' + v} aria-hidden>
-      {v === 'bolhas' && <><i /><i /><i /></>}
-      {v === 'listras' && <i />}
-      {v === 'aneis' && <><i /><i /></>}
-      {v === 'ondas' && (
+    <div className={'fd fd-' + base} aria-hidden>
+      {base === 'bolhas' && <><i /><i /><i /></>}
+      {base === 'listras' && <i />}
+      {base === 'aneis' && <><i /><i /></>}
+      {base === 'ondas' && (
         <svg viewBox="0 0 400 800" preserveAspectRatio="none">
           {[0, 1, 2].map(k => (
-            <path key={k} className={'onda o' + k} d={`M0 ${520 + k * 70} C 100 ${470 + k * 70}, 200 ${590 + k * 70}, 400 ${520 + k * 70} L400 800 L0 800Z`} />
+            <path key={k} className={'onda o' + k} d={`M0 ${560 + k * 70} C 100 ${510 + k * 70}, 200 ${630 + k * 70}, 400 ${560 + k * 70} L400 800 L0 800Z`} />
           ))}
         </svg>
       )}
-      {v === 'grade' && <><i /><b /></>}
+      <div className={'fd-parts' + (sobe ? ' sobe' : '') + (tipo === 'estrela' ? ' brilha' : '')}>
+        {parts.map((p, i) => (
+          <span key={i} style={{ left: `${p.x}%`, width: p.tam, height: p.tam * (tipo === 'balao' ? 1.45 : tipo === 'petala' ? 1.5 : tipo === 'confete' ? 1.6 : 1), animationDuration: `${p.dur}s`, animationDelay: `${p.atraso}s`, opacity: p.opa, ['--gira' as any]: `${p.gira}deg`, ['--bal' as any]: `${p.balanco}px` }}>
+            {formaSvg(tipo, p.cor)}
+          </span>
+        ))}
+      </div>
+      <div className="fd-leitura" />
     </div>
   )
 }

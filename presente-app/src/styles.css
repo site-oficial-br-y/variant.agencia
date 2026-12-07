@@ -60,7 +60,7 @@ a{color:inherit}
 @keyframes roda{to{transform:rotate(360deg)}}
 .sl-msg{justify-content:center}
 .sl-msg-txt{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:clamp(26px,7.4vw,36px);line-height:1.25;margin-top:18px}
-.sl-msg-txt span{opacity:.18;animation:acende .5s both}
+.sl-msg-txt span{opacity:.25;animation:acende .25s both}
 @keyframes acende{to{opacity:1}}
 .sl-fim{align-items:flex-start;justify-content:center}
 .sl-rebobinar{margin-top:34px;padding:14px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--tinta);font-size:15px;font-weight:700;animation:sobe .6s 1.2s both;position:relative;z-index:4}
@@ -298,10 +298,10 @@ a{color:inherit}
 .fd-bolhas i:nth-child(3){width:60cqw;height:60cqw;left:10%;bottom:-25cqw;background:radial-gradient(closest-side,color-mix(in srgb,var(--acento) 55%,#ffb347),transparent);opacity:.55;animation:boia1 13s ease-in-out infinite alternate-reverse}
 @keyframes boia1{to{transform:translate(18cqw,22cqw) scale(1.25)}}
 @keyframes boia2{to{transform:translate(-22cqw,-18cqw) scale(.85)}}
-.fd-listras i{inset:-60%;background:repeating-linear-gradient(-35deg,transparent 0 26px,color-mix(in srgb,var(--acento) 22%,transparent) 26px 52px);animation:desliza 14s linear infinite}
+.fd-listras i{inset:-60%;background:repeating-linear-gradient(-35deg,transparent 0 26px,color-mix(in srgb,var(--acento) 14%,transparent) 26px 52px);animation:desliza 14s linear infinite}
 @keyframes desliza{to{transform:translate(104px,0)}}
 .fd-listras:after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 55%,var(--fundo) 30%,transparent 80%)}
-.fd-aneis i{left:50%;top:38%;width:180cqw;height:180cqw;margin:-90cqw 0 0 -90cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,color-mix(in srgb,var(--acento) 30%,transparent) 22px 24px);animation:pulsaAnel 6s ease-in-out infinite}
+.fd-aneis i{left:50%;top:38%;width:180cqw;height:180cqw;margin:-90cqw 0 0 -90cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,color-mix(in srgb,var(--acento) 20%,transparent) 22px 24px);animation:pulsaAnel 6s ease-in-out infinite}
 .fd-aneis i:nth-child(2){left:85%;top:85%;width:120cqw;height:120cqw;margin:-60cqw 0 0 -60cqw;opacity:.6;animation-delay:-3s}
 @keyframes pulsaAnel{50%{transform:scale(1.12) rotate(8deg)}}
 .fd-ondas svg{position:absolute;inset:0;width:100%;height:100%}
@@ -318,3 +318,14 @@ a{color:inherit}
 .cr-musica-tipo{display:block;font-style:normal;font-size:12px;margin-top:6px;color:#4ade80}
 .cr-resultados img{width:52px!important;height:52px!important;border-radius:8px}
 .st-ouvir{position:absolute;right:12px;top:26px;z-index:7;padding:9px 14px;border-radius:99px;border:0;background:var(--tinta);color:var(--fundo);font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+
+/* partículas por ocasião + camada de leitura */
+.fd-parts{position:absolute;inset:0}
+.fd-parts span{position:absolute;top:-12%;display:block;animation:cai linear infinite;will-change:transform}
+.fd-parts span svg{display:block;width:100%;height:100%}
+.fd-parts.sobe span{top:auto;bottom:-14%;animation-name:subir}
+.fd-parts.brilha span{animation-name:caiBrilha}
+@keyframes cai{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--bal),62cqh) rotate(calc(var(--gira)/2))}100%{transform:translate(0,125cqh) rotate(var(--gira))}}
+@keyframes subir{0%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(var(--bal),-62cqh) rotate(6deg)}100%{transform:translate(0,-125cqh) rotate(-6deg)}}
+@keyframes caiBrilha{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}50%{transform:translate(var(--bal),62cqh) scale(1)}85%{opacity:1}100%{transform:translate(0,125cqh) scale(.6);opacity:0}}
+.fd-leitura{position:absolute;inset:0;background:radial-gradient(95% 55% at 30% 52%,color-mix(in srgb,var(--fundo) 82%,transparent) 0%,color-mix(in srgb,var(--fundo) 55%,transparent) 55%,transparent 100%)}

@@ -172,7 +172,7 @@ export function Criar() {
                 <button key={k} className={'cr-aba' + (aba === k ? ' on' : '')} onClick={() => setAba(k)}>{t}{(l as unknown[]).filter(Boolean).length > 0 && <i />}</button>
               ))}
             </div>
-            {aba === 'motivos' && <ListaEditavel titulo="Motivos pra eu te amar" dica="Eles aparecem um por um, numerados." itens={motivos} setItens={setMotivos} max={5} exemplo={['Seu abraço resolve qualquer dia ruim', 'Você ri das minhas piadas sem graça', 'Você me faz querer ser melhor']} />}
+            {aba === 'motivos' && <ListaEditavel titulo={`Motivos ${tema.motivos}`} dica="Eles aparecem um por um, numerados." itens={motivos} setItens={setMotivos} max={5} exemplo={['Seu abraço resolve qualquer dia ruim', 'Você ri das minhas piadas sem graça', 'Você me faz querer ser melhor']} />}
             {aba === 'vales' && <ListaEditavel titulo="Vales-presente" dica="A pessoa toca pra resgatar e aparece um carimbo. Depois é só cobrar 😉" itens={vales} setItens={setVales} max={4} exemplo={['Um jantar onde você quiser', 'Uma massagem de 30 min', 'Um dia sem reclamar de nada']} />}
             {aba === 'roleta' && <ListaEditavel titulo="Roleta: pra onde a gente vai?" dica="A pessoa gira e descobre o próximo encontro. Coloque de 2 a 8 opções." itens={roleta} setItens={setRoleta} max={8} exemplo={['Cinema', 'Praia', 'Pizza', 'Sorvete', 'Rodízio', 'Piquenique']} />}
             {aba === 'quiz' && (

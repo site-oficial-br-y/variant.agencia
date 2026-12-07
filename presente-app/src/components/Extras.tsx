@@ -59,10 +59,10 @@ export function Numeros({ desde }: { desde: string }) {
   )
 }
 
-export function Motivos({ itens }: { itens: string[] }) {
+export function Motivos({ itens, frase }: { itens: string[]; frase: string }) {
   return (
     <div className="sl sl-motivos">
-      <p className="sl-sobre">{itens.length} motivo{itens.length > 1 ? 's' : ''} pra eu te amar</p>
+      <p className="sl-sobre">{itens.length} motivo{itens.length > 1 ? 's' : ''} {frase}</p>
       <ol>
         {itens.map((m, i) => <li key={i} style={{ animationDelay: `${0.5 + i * 1.1}s` }}><em>{i + 1}</em><span>{m}</span></li>)}
       </ol>
