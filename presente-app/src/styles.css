@@ -373,7 +373,7 @@ a{color:inherit}
 /* ===== Decoração do fundo da página inicial ===== */
 .ld-deco{position:absolute;left:0;right:0;top:0;height:1400px;pointer-events:none;overflow:hidden;z-index:0}
 .ld>*:not(.ld-deco){position:relative;z-index:1}
-.pola{position:absolute;margin:0;padding:8px 8px 30px;background:#f6f1ea;border-radius:3px;box-shadow:0 20px 45px rgba(0,0,0,.6);width:170px;opacity:.92;animation:polaFlutua 9s ease-in-out infinite}
+.pola{position:absolute;margin:0;padding:8px 8px 30px;background:#f6f1ea;border-radius:3px;box-shadow:0 20px 45px rgba(0,0,0,.6);width:170px;opacity:.45;animation:polaFlutua 9s ease-in-out infinite}
 .pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .pola figcaption{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14px;color:#3a2a2a}
 .pola.p1{left:-46px;top:600px;transform:rotate(-11deg)}
@@ -392,7 +392,7 @@ a{color:inherit}
   .pola{width:118px;padding:6px 6px 22px}
   .pola figcaption{font-size:11px;bottom:5px}
   .pola.p1,.pola.p4,.pola.p5{display:none}
-  .pola.p2{top:150px;right:-44px;width:108px;opacity:.85}
+  .pola.p2{top:150px;right:-44px;width:108px;opacity:.4}
   .pola.p3{top:1520px;right:-30px}
   .ld-deco{height:2000px}
 }
