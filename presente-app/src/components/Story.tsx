@@ -142,6 +142,7 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
           {presente.musica && !previa && (
             <button className="st-som" onClick={alternaSom} aria-label={mudo ? 'Ligar som' : 'Desligar som'}>{mudo ? '♪̸' : '♪'}</button>
           )}
+          {atual.tipo !== 'foto' && atual.tipo !== 'ceu' && <Fundo key={'f' + idx} variante={idx} />}
           <div className="st-palco" key={idx}>
             {atual.tipo === 'abertura' && (
               <div className="sl sl-abertura">
@@ -223,6 +224,27 @@ export function Story({ presente, previa = false, aoFim }: { presente: Presente;
           )}
         </>
       )}
+    </div>
+  )
+}
+
+const VARIANTES = ['bolhas', 'listras', 'aneis', 'ondas', 'bolhas', 'grade'] as const
+
+function Fundo({ variante }: { variante: number }) {
+  const v = VARIANTES[variante % VARIANTES.length]
+  return (
+    <div className={'fd fd-' + v} aria-hidden>
+      {v === 'bolhas' && <><i /><i /><i /></>}
+      {v === 'listras' && <i />}
+      {v === 'aneis' && <><i /><i /></>}
+      {v === 'ondas' && (
+        <svg viewBox="0 0 400 800" preserveAspectRatio="none">
+          {[0, 1, 2].map(k => (
+            <path key={k} className={'onda o' + k} d={`M0 ${520 + k * 70} C 100 ${470 + k * 70}, 200 ${590 + k * 70}, 400 ${520 + k * 70} L400 800 L0 800Z`} />
+          ))}
+        </svg>
+      )}
+      {v === 'grade' && <><i /><b /></>}
     </div>
   )
 }
