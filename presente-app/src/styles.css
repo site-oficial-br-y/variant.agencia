@@ -399,15 +399,18 @@ a{color:inherit}
 @media (max-width:1359px){.pola{display:none}}
 
 /* ===== Céu real ===== */
-.sl-ceureal{align-items:center;text-align:center;justify-content:center;background:radial-gradient(120% 80% at 50% 30%,#141a3a,#05060f 75%)}
-.ceur-mapa{width:min(86cqw,420px);aspect-ratio:1;margin:14px 0 16px;animation:foca 1.2s .2s both}
-.ceur-mapa svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 30px rgba(80,110,255,.18))}
+.sl-ceureal{padding:0;justify-content:flex-end;background:radial-gradient(130% 90% at 50% 35%,#121a44,#04050d 80%)}
+.ceur-ceu{position:absolute;inset:0;width:100%;height:100%;animation:ceuGira 60s linear infinite;transform-origin:50% 45%}
+@keyframes ceuGira{to{transform:rotate(2deg) scale(1.02)}}
+.ceur-veu{position:absolute;inset:0;background:linear-gradient(to top,#04050d 4%,rgba(4,5,13,.75) 30%,rgba(4,5,13,0) 55%)}
+.ceur-txt{position:relative;padding:0 28px 64px}
 .ceur-est{opacity:0;animation:acende .6s both,pisca 3.5s 1.5s ease-in-out infinite}
 .ceur-linha{stroke-dasharray:60;stroke-dashoffset:60;animation:traca 1.6s ease forwards}
 .ceur-rot{opacity:0;animation:acende .8s 2.6s both}
 .ceur-lua{opacity:0;animation:acende 1s 1.8s both}
 .ceur-titulo{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(26px,7.5cqw,34px);line-height:1.1;animation:sobe .7s .6s both}
 .ceur-frase{margin-top:10px;font-size:14px;opacity:.7;animation:sobe .7s 3s both;max-width:300px}
+.ceur-titulo{margin-top:8px}
 .cr-ceu{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(243,235,230,.08)}
 .cr-ceu .cr-campo span{font-size:12px}
 .cr-cidade-ok{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#1f1a1b;font-weight:700;font-size:14px}
