@@ -350,6 +350,64 @@ function MpPaymentsCard({ mp }: { mp: MpSummary | null }) {
   )
 }
 
+/* ── vendas do site Retrospectiva (mesma conta do Mercado Pago) ── */
+function RetrospectivaCard({ mp }: { mp: MpSummary | null }) {
+  const [showAll, setShowAll] = useState(false)
+  if (!mp?.retro) return null
+  const { retro } = mp
+  const mesAtual = new Date().toISOString().slice(0, 7)
+  const doMes = retro.list.filter(p => p.approvedAt.slice(0, 7) === mesAtual)
+  const shown = showAll ? retro.list : retro.list.slice(0, 8)
+  return (
+    <Card delay={540}>
+      <div className="flex items-baseline justify-between gap-3 mb-4">
+        <div className="text-sm font-bold">Retrospectiva <span className="text-white/40 font-normal">· site de presente</span></div>
+        <div className="text-xs text-white/40 tabular-nums">{retro.count} venda{retro.count === 1 ? '' : 's'}</div>
+      </div>
+      <div className="grid grid-cols-3 gap-3 mb-4">
+        <div>
+          <div className="text-xs text-white/40">Total líquido</div>
+          <div className="text-2xl font-extrabold tabular-nums text-[#4ade80]">{BRL(retro.netCents)}</div>
+        </div>
+        <div>
+          <div className="text-xs text-white/40">Neste mês</div>
+          <div className="text-2xl font-extrabold tabular-nums">{BRL(doMes.reduce((a, p) => a + p.netCents, 0))}</div>
+        </div>
+        <div>
+          <div className="text-xs text-white/40">Vendas no mês</div>
+          <div className="text-2xl font-extrabold tabular-nums">{doMes.length}</div>
+        </div>
+      </div>
+      {retro.count === 0 ? (
+        <div className="text-sm text-white/40">Nenhuma venda ainda.</div>
+      ) : (
+        <div className={`space-y-2 ${showAll ? 'max-h-[50vh] overflow-y-auto pr-1' : ''}`}>
+          {shown.map(p => (
+            <div key={p.id} className="flex items-center justify-between text-sm border-b border-white/5 last:border-0 pb-2 last:pb-0">
+              <div className="min-w-0">
+                <div className="font-medium truncate">{p.email || 'e-mail não informado'}</div>
+                <div className="text-xs text-white/40 truncate">
+                  {new Date(p.approvedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                  {p.description && ` · ${p.description}`}
+                </div>
+              </div>
+              <div className="text-right shrink-0 pl-3">
+                <div className="font-bold tabular-nums text-[#4ade80]">{BRL(p.netCents)}</div>
+                {p.feeCents > 0 && <div className="text-xs text-white/30 tabular-nums">bruto {BRL(p.grossCents)}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {retro.count > 8 && (
+        <button onClick={() => setShowAll(v => !v)} className="mt-4 w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-sm font-semibold text-[#f8b6c8] transition-colors hover:bg-white/[0.08]">
+          {showAll ? 'Mostrar menos' : `Ver todas as ${retro.count} vendas`}
+        </button>
+      )}
+    </Card>
+  )
+}
+
 /* ── receita fora do sistema (freela/bico) ── */
 function ExtraRevenueCard({ rows }: { rows: ExtraRevenueRow[] | null }) {
   return (
@@ -758,6 +816,7 @@ export function AdminClient({
             </div>
 
             <MpPaymentsCard mp={payments} />
+            <RetrospectivaCard mp={payments} />
           </div>
         )}
 

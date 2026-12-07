@@ -43,6 +43,9 @@ export interface MpSummary {
    *  dos totais. A conta do Mercado Pago é compartilhada, então isso não é
    *  erro — é só o que pertence a outra pessoa. */
   ignoredCount: number
+  /** Vendas do site de presente Retrospectiva, que usa a mesma conta. Ficam
+   *  fora dos totais do Honk Ponk e aparecem numa seção própria. */
+  retro: { count: number; grossCents: number; netCents: number; list: MpPayment[] }
 }
 
 /**
@@ -54,6 +57,10 @@ export interface MpSummary {
  */
 function isHonkPonk(description: string | null): boolean {
   return (description || '').toLowerCase().includes('honk ponk')
+}
+
+function isRetrospectiva(description: string | null): boolean {
+  return (description || '').toLowerCase().startsWith('retrospectiva')
 }
 
 const toCents = (v: unknown) => Math.round((typeof v === 'number' ? v : 0) * 100)
@@ -117,8 +124,7 @@ export async function getMercadoPagoSummary(): Promise<MpSummary | null> {
   }
 
   const approved = all.filter(p => p.status === 'approved')
-  const payments: MpPayment[] = approved
-    .filter(p => isHonkPonk(p.description ?? null))
+  const converte = (lista: RawPayment[]): MpPayment[] => lista
     .map(p => {
       const gross = toCents(p.transaction_amount)
       const fee = (p.fee_details || []).reduce((acc, f) => acc + toCents(f.amount), 0)
@@ -139,6 +145,9 @@ export async function getMercadoPagoSummary(): Promise<MpSummary | null> {
     .filter(p => p.approvedAt)
     .sort((a, b) => b.approvedAt.localeCompare(a.approvedAt))
 
+  const payments = converte(approved.filter(p => isHonkPonk(p.description ?? null)))
+  const retroList = converte(approved.filter(p => isRetrospectiva(p.description ?? null)))
+
   const monthMap = new Map<string, MpMonthPoint>()
   for (const p of payments) {
     const month = p.approvedAt.slice(0, 7)
@@ -158,6 +167,12 @@ export async function getMercadoPagoSummary(): Promise<MpSummary | null> {
     list: payments,
     firstApprovedAt: payments.length ? payments[payments.length - 1].approvedAt : null,
     truncated,
-    ignoredCount: approved.length - payments.length,
+    ignoredCount: approved.length - payments.length - retroList.length,
+    retro: {
+      count: retroList.length,
+      grossCents: retroList.reduce((a, p) => a + p.grossCents, 0),
+      netCents: retroList.reduce((a, p) => a + p.netCents, 0),
+      list: retroList,
+    },
   }
 }
