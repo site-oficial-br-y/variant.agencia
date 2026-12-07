@@ -49,7 +49,7 @@ export function Landing() {
           </div>
         </div>
         <div className="ld-hero-tel">
-          <div className="ld-celular"><Story key={ciclo} presente={DEMO} previa aoFim={() => setTimeout(() => setCiclo(c => c + 1), 3500)} /></div>
+          <div className="ld-celular"><Story key={ciclo} presente={DEMO} previa autoAbrir aoFim={() => setTimeout(() => setCiclo(c => c + 1), 3500)} /></div>
           <p className="ld-legenda">Prévia real. Toque nas laterais pra passar.</p>
         </div>
       </section>

@@ -5,6 +5,7 @@ import type { Musica, Ocasiao, Presente } from '../lib/tipos'
 import { comprimir } from '../lib/imagem'
 import { idDoLink } from '../lib/youtube'
 import { navega } from '../App'
+import { IconeOcasiao } from '../components/Icones'
 
 interface FotoLocal { id: string; url: string; key?: string; estado: 'enviando' | 'ok' | 'erro'; legenda: string; blob?: Blob }
 
@@ -21,7 +22,8 @@ export function Criar() {
   const [mensagem, setMensagem] = useState<string>(salvo.mensagem || '')
   const [musica, setMusica] = useState<Musica | null>(salvo.musica || null)
   const [email, setEmail] = useState<string>(salvo.email || '')
-  const [ceu, setCeu] = useState<boolean>(salvo.ceu ?? true)
+  const [ceu, setCeu] = useState<boolean>(salvo.ceu ?? (ocInicial === 'namoro'))
+  const [capa, setCapa] = useState<number>(0)
   const [numeros, setNumeros] = useState<boolean>(salvo.numeros ?? true)
   const [motivos, setMotivos] = useState<string[]>(salvo.motivos || [])
   const [vales, setVales] = useState<string[]>(salvo.vales || [])
@@ -30,7 +32,6 @@ export function Criar() {
   const [aba, setAba] = useState<'motivos' | 'vales' | 'roleta' | 'quiz'>('motivos')
   const [fotos, setFotos] = useState<FotoLocal[]>([])
   const [previaAberta, setPreviaAberta] = useState(false)
-  const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 901px)').matches
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const tema = TEMAS[ocasiao]
@@ -70,7 +71,7 @@ export function Criar() {
   const presente: Presente = {
     ocasiao, para: para || 'Seu amor', de: de || 'Você', desde, mensagem, musica,
     fotos: fotos.map(f => ({ key: f.key || '', legenda: f.legenda, url: f.url })),
-    ceu, numeros,
+    ceu, numeros, capa: Math.min(capa, Math.max(0, fotos.length - 1)),
     motivos: motivos.map(x => x.trim()).filter(Boolean),
     vales: vales.map(x => x.trim()).filter(Boolean),
     roleta: roleta.map(x => x.trim()).filter(Boolean),
@@ -106,8 +107,8 @@ export function Criar() {
           <Secao n="1" t="Qual a ocasião?">
             <div className="cr-ocasioes">
               {(Object.keys(TEMAS) as Ocasiao[]).map(k => (
-                <button key={k} className={'cr-oc' + (k === ocasiao ? ' on' : '')} onClick={() => setOcasiao(k)}>
-                  <i style={{ background: `linear-gradient(135deg, ${TEMAS[k].fundo2}, ${TEMAS[k].fundo})` }}><b style={{ background: TEMAS[k].acento }} /></i>
+                <button key={k} className={'cr-oc' + (k === ocasiao ? ' on' : '')} onClick={() => { setOcasiao(k); setCeu(k === 'namoro') }}>
+                  <i style={{ background: `linear-gradient(135deg, ${TEMAS[k].fundo2}, ${TEMAS[k].fundo})`, color: TEMAS[k].acento }}><IconeOcasiao o={k} /></i>
                   {TEMAS[k].nome}
                 </button>
               ))}
@@ -127,12 +128,14 @@ export function Criar() {
           </Secao>
 
           <Secao n="4" t={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
+            <p className="cr-dica" style={{ marginTop: -8, marginBottom: 12 }}>Marque a <b>capa</b>: ela vira a capa do álbum na primeira tela.</p>
             <div className="cr-fotos">
               {fotos.map((f, i) => (
                 <div key={f.id} className="cr-foto">
                   <div className="cr-foto-img" style={{ backgroundImage: `url(${f.url})` }}>
                     {f.estado === 'enviando' && <span className="giro" />}
                     {f.estado === 'erro' && <button className="cr-reenviar" onClick={() => enviaFoto(f)}>Reenviar</button>}
+                    <button className={'cr-capa-btn' + (capa === i ? ' on' : '')} onClick={() => setCapa(i)}>{capa === i ? '★ Capa' : '☆ Capa'}</button>
                     <div className="cr-foto-acoes">
                       <button onClick={() => move(i, -1)} aria-label="Mover pra esquerda">←</button>
                       <button onClick={() => move(i, 1)} aria-label="Mover pra direita">→</button>
@@ -161,12 +164,10 @@ export function Criar() {
           </Secao>
 
           <Secao n="7" t="Deixa o presente inesquecível" opcional>
-            {desde ? (
-              <div className="cr-toggles">
-                <label className="cr-toggle"><input type="checkbox" checked={ceu} onChange={e => setCeu(e.target.checked)} /><span><b>O céu de vocês</b><em>Um céu estrelado com a data, e as estrelas formam um coração</em></span></label>
-                <label className="cr-toggle"><input type="checkbox" checked={numeros} onChange={e => setNumeros(e.target.checked)} /><span><b>Em números</b><em>Dias juntos, fins de semana, luas cheias…</em></span></label>
-              </div>
-            ) : <p className="cr-dica">Coloque a data no passo 3 pra liberar o céu estrelado e os números.</p>}
+            <div className="cr-toggles">
+              <label className={'cr-toggle' + (desde ? '' : ' off')}><input type="checkbox" disabled={!desde} checked={ceu && !!desde} onChange={e => setCeu(e.target.checked)} /><span><b>O céu de vocês</b><em>{desde ? 'Céu estrelado com a data, e as estrelas formam um coração' : 'Precisa da data do passo 3'}</em></span></label>
+              <label className={'cr-toggle' + (desde ? '' : ' off')}><input type="checkbox" disabled={!desde} checked={numeros && !!desde} onChange={e => setNumeros(e.target.checked)} /><span><b>Em números</b><em>{desde ? 'Dias juntos, fins de semana, luas cheias…' : 'Precisa da data do passo 3'}</em></span></label>
+            </div>
             <div className="cr-abas">
               {([['motivos', 'Motivos', motivos], ['vales', 'Vales', vales], ['roleta', 'Roleta', roleta], ['quiz', 'Quiz', quiz.pergunta ? [1] : []]] as const).map(([k, t, l]) => (
                 <button key={k} className={'cr-aba' + (aba === k ? ' on' : '')} onClick={() => setAba(k)}>{t}{(l as unknown[]).filter(Boolean).length > 0 && <i />}</button>
@@ -203,7 +204,7 @@ export function Criar() {
         </main>
 
         <aside className={'cr-previa' + (previaAberta ? ' aberta' : '')}>
-          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa som={previaAberta || desktop} /></div>
+          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa /></div>
           <button className="cr-fechar" onClick={() => setPreviaAberta(false)}>Fechar prévia</button>
         </aside>
       </div>

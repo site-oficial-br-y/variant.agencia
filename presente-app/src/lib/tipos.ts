@@ -16,6 +16,7 @@ export interface Presente {
   roleta?: string[]
   quiz?: { pergunta: string; opcoes: string[]; certa: number } | null
   ceu?: boolean
+  capa?: number
   numeros?: boolean
 }
 

@@ -35,15 +35,17 @@ function dataLonga(iso: string) {
   return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-export function Story({ presente, previa = false, som = false, aoFim }: { presente: Presente; previa?: boolean; som?: boolean; aoFim?: () => void }) {
+export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { presente: Presente; previa?: boolean; autoAbrir?: boolean; som?: boolean; aoFim?: () => void }) {
   const tema = TEMAS[presente.ocasiao]
-  const [aberto, setAberto] = useState(previa)
+  const [aberto, setAberto] = useState(false)
+  useEffect(() => { if (!autoAbrir) return; const t = setTimeout(() => setAberto(true), 2200); return () => clearTimeout(t) }, [autoAbrir])
   const [idx, setIdx] = useState(0)
   const [prog, setProg] = useState(0)
   const [pausado, setPausado] = useState(false)
   const [mudo, setMudo] = useState(false)
   const [agora, setAgora] = useState(() => new Date())
   const player = useRef<any>(null)
+  const querTocar = useRef(false)
   const caixaYT = useRef<HTMLDivElement>(null)
 
   const palavras = presente.mensagem.trim().split(/\s+/).filter(Boolean)
@@ -68,13 +70,12 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
   }, [presente, palavras.length])
 
   const audio = useRef<HTMLAudioElement | null>(null)
-  const semSom = previa && !som
+  const semSom = false
   useEffect(() => {
     if (!presente.musica || presente.musica.videoId || !presente.musica.preview || semSom) return
     const a = new Audio(presente.musica.preview)
     a.loop = true
     audio.current = a
-    if (previa) a.play().catch(() => {})
     return () => { a.pause(); audio.current = null }
   }, [presente.musica, semSom, previa])
 
@@ -85,8 +86,8 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
       if (!vivo || !caixaYT.current) return
       player.current = new YT.Player(caixaYT.current, {
         videoId: presente.musica!.videoId,
-        playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: presente.musica!.videoId, autoplay: previa ? 1 : 0 },
-        events: { onReady: (e: any) => { if (previa) e.target.playVideo() } },
+        playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: presente.musica!.videoId },
+        events: { onReady: (e: any) => { if (querTocar.current) e.target.playVideo() } },
       })
     })
     return () => { vivo = false; try { player.current?.destroy() } catch { /* */ } }
@@ -119,6 +120,7 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
   const vai = useCallback((d: number) => { setProg(0); setIdx(i => Math.max(0, Math.min(slides.length - 1, i + d))) }, [slides.length])
 
   function abrir() {
+    querTocar.current = true
     setAberto(true)
     try { player.current?.playVideo?.() } catch { /* */ }
     audio.current?.play().catch(() => {})
@@ -133,18 +135,35 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
   function rebobinar() { setIdx(0); setProg(0); try { player.current?.seekTo?.(0, true); player.current?.playVideo?.() } catch { /* */ } if (audio.current) { audio.current.currentTime = 0; audio.current.play().catch(() => {}) } }
 
   const t = tempoDesde(presente.desde, agora)
+  const capaUrl = presente.fotos[presente.capa ?? 0]?.url || presente.fotos[0]?.url
+  const totalSeg = Math.round(slides.reduce((a, x) => a + (x.dur || 12000), 0) / 1000)
+  const duracaoTxt = `${Math.floor(totalSeg / 60)}:${String(totalSeg % 60).padStart(2, '0')}`
   const vars = { ['--fundo' as any]: tema.fundo, ['--fundo2' as any]: tema.fundo2, ['--tinta' as any]: tema.tinta, ['--acento' as any]: tema.acento }
 
   return (
     <div className="st" style={vars}>
       <div ref={caixaYT} className="st-yt" />
       {!aberto && (
-        <button className="st-capa" onClick={abrir}>
-          <span className="st-capa-de">De {presente.de || '…'}</span>
-          <span className="st-capa-para">Pra {presente.para || '…'}</span>
-          <span className="st-capa-fita"><Fita girando /></span>
-          <span className="st-capa-toque">Toque pra abrir</span>
-        </button>
+        <div className="pl">
+          <div className="pl-topo"><span>⌄</span><div><small>Tocando agora</small><b>Pra {presente.para || '…'}</b></div><span>⋯</span></div>
+          <div className="pl-capa">
+            {capaUrl ? <img src={capaUrl} alt="" /> : <div className="pl-capa-vazia"><Fita /></div>}
+          </div>
+          <div className="pl-info">
+            <div><b>{presente.musica?.titulo || `Retrospectiva de ${presente.para || '…'}`}</b><span>{presente.musica?.artista || `com amor, ${presente.de || '…'}`}</span></div>
+            <i className="pl-check">✓</i>
+          </div>
+          <div className="pl-barra"><i /></div>
+          <div className="pl-tempo"><span>0:00</span><span>-{duracaoTxt}</span></div>
+          <div className="pl-ctrl">
+            <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>
+            <svg viewBox="0 0 24 24" className="cheio"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
+            <button className="pl-play" onClick={abrir} aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></button>
+            <svg viewBox="0 0 24 24" className="cheio"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3" /></svg>
+          </div>
+          <p className="pl-dica">Aperta o play ▶</p>
+        </div>
       )}
       {aberto && (
         <>
@@ -153,8 +172,11 @@ export function Story({ presente, previa = false, som = false, aoFim }: { presen
               <i key={i}><b style={{ transform: `scaleX(${i < idx ? 1 : i === idx ? (slides[i].dur === 0 ? 1 : prog) : 0})` }} /></i>
             ))}
           </div>
-          {presente.musica && !semSom && (
-            <button className="st-som" onClick={alternaSom} aria-label={mudo ? 'Ligar som' : 'Desligar som'}>{mudo ? '♪̸' : '♪'}</button>
+          {presente.musica && (
+            <button className="st-mini" onClick={alternaSom} aria-label={mudo ? 'Ligar som' : 'Desligar som'}>
+              <span className={'st-eq' + (mudo ? ' parado' : '')}><i /><i /><i /></span>
+              <b>{presente.musica.titulo}</b><em>· {presente.musica.artista}</em>
+            </button>
           )}
           {atual.tipo !== 'foto' && atual.tipo !== 'ceu' && <Fundo key={'f' + idx} variante={idx} ocasiao={presente.ocasiao} />}
           <div className="st-palco" key={idx}>
