@@ -46,10 +46,11 @@ export function Landing() {
       </header>
 
       <div className="ld-deco" aria-hidden>
-        <figure className="pola p1"><img src="/demo/1.jpg" alt="" /><figcaption>nosso primeiro rolê</figcaption></figure>
-        <figure className="pola p2"><img src="/demo/7.jpg" alt="" /><figcaption>amigas pra sempre</figcaption></figure>
-        <figure className="pola p3"><img src="/demo/6.jpg" alt="" /><figcaption>meu herói</figcaption></figure>
-        <figure className="pola p4"><img src="/demo/8.jpg" alt="" /><figcaption>natal em família</figcaption></figure>
+        <figure className="pola p1"><img src="/demo/p1.jpg" alt="" /><figcaption>festa junina ♥</figcaption></figure>
+        <figure className="pola p2"><img src="/demo/p2.jpg" alt="" /><figcaption>rolê sem destino</figcaption></figure>
+        <figure className="pola p3"><img src="/demo/p3.jpg" alt="" /><figcaption>vó e eu</figcaption></figure>
+        <figure className="pola p4"><img src="/demo/p4.jpg" alt="" /><figcaption>primeiro gol</figcaption></figure>
+        <figure className="pola p5"><img src="/demo/p5.jpg" alt="" /><figcaption>25 anos da Lu</figcaption></figure>
         {['presente', 'nota', 'coracao', 'nota', 'presente', 'coracao', 'estrela', 'nota', 'coracao', 'presente'].map((t, i) => (
           <span key={i} className={'flut f' + i}><Deco t={t} /></span>
         ))}

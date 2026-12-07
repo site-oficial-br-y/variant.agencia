@@ -373,13 +373,14 @@ a{color:inherit}
 /* ===== Decoração do fundo da página inicial ===== */
 .ld-deco{position:absolute;left:0;right:0;top:0;height:1400px;pointer-events:none;overflow:hidden;z-index:0}
 .ld>*:not(.ld-deco){position:relative;z-index:1}
-.pola{position:absolute;margin:0;padding:8px 8px 26px;background:#f4efe8;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.55);width:150px;opacity:.55;animation:polaFlutua 9s ease-in-out infinite}
-.pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:saturate(.85)}
-.pola figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:12px;color:#3a2a2a}
-.pola.p1{left:-30px;top:520px;transform:rotate(-12deg)}
-.pola.p2{right:5%;top:760px;transform:rotate(9deg);animation-delay:-3s}
-.pola.p3{left:41%;top:520px;transform:rotate(-6deg);width:115px;opacity:.4;animation-delay:-5s}
-.pola.p4{right:-20px;top:120px;transform:rotate(14deg);width:120px;opacity:.35;animation-delay:-7s}
+.pola{position:absolute;margin:0;padding:8px 8px 30px;background:#f6f1ea;border-radius:3px;box-shadow:0 20px 45px rgba(0,0,0,.6);width:170px;opacity:.92;animation:polaFlutua 9s ease-in-out infinite}
+.pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.pola figcaption{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14px;color:#3a2a2a}
+.pola.p1{left:-46px;top:600px;transform:rotate(-11deg)}
+.pola.p2{right:-38px;top:96px;transform:rotate(12deg);width:150px;animation-delay:-3s}
+.pola.p3{right:2.5%;top:760px;transform:rotate(7deg);width:155px;animation-delay:-5s}
+.pola.p4{left:-70px;top:1230px;transform:rotate(9deg);width:150px;animation-delay:-7s}
+.pola.p5{right:-56px;top:1090px;transform:rotate(-8deg);width:160px;animation-delay:-2s}
 @keyframes polaFlutua{50%{translate:0 -14px}}
 .flut{position:absolute;width:26px;height:26px;color:#ff3b45;opacity:.28;animation:flutSobe 16s linear infinite}
 .flut svg{width:100%;height:100%;display:block}
@@ -388,8 +389,11 @@ a{color:inherit}
 .flut.f6{left:33%;top:560px;animation-delay:-13s;width:14px;color:#fff}.flut.f7{left:5%;top:1150px;animation-delay:-8s}.flut.f8{left:56%;top:1250px;animation-delay:-1s;width:22px}.flut.f9{left:72%;top:1180px;animation-delay:-5s;width:28px}
 @keyframes flutSobe{0%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-60px) rotate(8deg)}100%{transform:translateY(0) rotate(-8deg)}}
 @media (max-width:860px){
-  .pola{width:110px;opacity:.4}
-  .pola.p1{top:1150px;left:-40px}.pola.p2{top:1600px}.pola.p3{display:none}.pola.p4{top:40px;right:-50px;width:100px;opacity:.25}
+  .pola{width:118px;padding:6px 6px 22px}
+  .pola figcaption{font-size:11px;bottom:5px}
+  .pola.p1,.pola.p4,.pola.p5{display:none}
+  .pola.p2{top:150px;right:-44px;width:108px;opacity:.85}
+  .pola.p3{top:1520px;right:-30px}
   .ld-deco{height:2000px}
 }
 @media (prefers-reduced-motion:reduce){.pola,.flut{animation:none}}
