@@ -16,7 +16,9 @@ function limpa(p: any) {
   const out = {
     ocasiao: p.ocasiao, para: txt(p.para, 40), de: txt(p.de, 40), desde, fotos, musica: m, mensagem: txt(p.mensagem, 900),
     motivos: lista(p.motivos, 5, 120), vales: lista(p.vales, 4, 60), roleta: lista(p.roleta, 8, 40), quiz,
-    ceu: !!p.ceu, numeros: !!p.numeros, capa: Math.max(0, Math.min(fotos.length - 1, Number(p.capa) || 0)),
+    ceu: !!p.ceu, numeros: !!p.numeros,
+    ceuLocal: p.ceuLocal && Number.isFinite(+p.ceuLocal.lat) && Number.isFinite(+p.ceuLocal.lon) && Math.abs(+p.ceuLocal.lat) <= 90 && Math.abs(+p.ceuLocal.lon) <= 180 ? { nome: txt(p.ceuLocal.nome, 80), lat: +p.ceuLocal.lat, lon: +p.ceuLocal.lon } : null,
+    ceuHora: /^\d{2}:\d{2}$/.test(p.ceuHora || '') ? p.ceuHora : '21:00', capa: Math.max(0, Math.min(fotos.length - 1, Number(p.capa) || 0)),
   }
   if (!out.para || !out.de || !fotos.length) return null
   return out

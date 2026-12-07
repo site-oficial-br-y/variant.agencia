@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Presente } from '../lib/tipos'
 import { TEMAS } from '../lib/tipos'
 import { carregarYT } from '../lib/youtube'
-import { Ceu, Numeros, Motivos, Vales, Roleta, Quiz } from './Extras'
+import { Ceu, CeuReal, Numeros, Motivos, Vales, Roleta, Quiz } from './Extras'
 
 type Slide =
   | { tipo: 'abertura'; dur: number }
@@ -52,7 +52,7 @@ export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { 
   const slides = useMemo<Slide[]>(() => {
     const temData = !!presente.desde && !!tempoDesde(presente.desde, new Date())
     const s: Slide[] = [{ tipo: 'abertura', dur: 5200 }]
-    if (temData && presente.ceu) s.push({ tipo: 'ceu', dur: 7000 })
+    if (temData && presente.ceu) s.push({ tipo: 'ceu', dur: presente.ceuLocal ? 9000 : 7000 })
     if (temData) s.push({ tipo: 'contador', dur: 6500 })
     if (temData && presente.numeros) s.push({ tipo: 'numeros', dur: 6500 })
     const fotos = presente.fotos.map((_, i) => ({ tipo: 'foto' as const, dur: 5200, i }))
@@ -230,7 +230,7 @@ export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { 
                 </p>
               </div>
             )}
-            {atual.tipo === 'ceu' && <Ceu data={presente.desde} rotulo={dataLonga(presente.desde)} />}
+            {atual.tipo === 'ceu' && (presente.ceuLocal ? <CeuReal data={presente.desde} rotulo={dataLonga(presente.desde)} hora={presente.ceuHora || '21:00'} local={presente.ceuLocal} /> : <Ceu data={presente.desde} rotulo={dataLonga(presente.desde)} />)}
             {atual.tipo === 'numeros' && <Numeros desde={presente.desde} />}
             {atual.tipo === 'motivos' && presente.motivos && <Motivos itens={presente.motivos} frase={tema.motivos} />}
             {atual.tipo === 'vales' && presente.vales && <Vales itens={presente.vales} de={presente.de} />}

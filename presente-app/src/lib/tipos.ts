@@ -17,6 +17,8 @@ export interface Presente {
   quiz?: { pergunta: string; opcoes: string[]; certa: number } | null
   ceu?: boolean
   capa?: number
+  ceuLocal?: { nome: string; lat: number; lon: number } | null
+  ceuHora?: string
   numeros?: boolean
 }
 

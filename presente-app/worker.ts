@@ -7,6 +7,7 @@ import * as testePagar from './functions/api/pedido/[id]/teste-pagar'
 import * as presente from './functions/api/presente/[id]'
 import * as webhook from './functions/api/webhook'
 import * as musica from './functions/api/musica'
+import * as cidade from './functions/api/cidade'
 
 interface EnvWorker extends Env { ASSETS: Fetcher }
 type H = (ctx: any) => Promise<Response> | Response
@@ -20,6 +21,7 @@ const rotas: [string, RegExp, H, (m: RegExpMatchArray) => Record<string, unknown
   ['GET', /^\/api\/presente\/(\w+)$/, presente.onRequestGet, m => ({ id: m[1] })],
   ['POST', /^\/api\/webhook$/, webhook.onRequestPost, () => ({})],
   ['GET', /^\/api\/musica$/, musica.onRequestGet, () => ({})],
+  ['GET', /^\/api\/cidade$/, cidade.onRequestGet, () => ({})],
 ]
 
 export default {

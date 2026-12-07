@@ -24,6 +24,8 @@ export function Criar() {
   const [email, setEmail] = useState<string>(salvo.email || '')
   const [ceu, setCeu] = useState<boolean>(salvo.ceu ?? (ocInicial === 'namoro'))
   const [capa, setCapa] = useState<number>(0)
+  const [ceuLocal, setCeuLocal] = useState<{ nome: string; lat: number; lon: number } | null>(salvo.ceuLocal || null)
+  const [ceuHora, setCeuHora] = useState<string>(salvo.ceuHora || '21:00')
   const [numeros, setNumeros] = useState<boolean>(salvo.numeros ?? true)
   const [motivos, setMotivos] = useState<string[]>(salvo.motivos || [])
   const [vales, setVales] = useState<string[]>(salvo.vales || [])
@@ -37,8 +39,8 @@ export function Criar() {
   const tema = TEMAS[ocasiao]
 
   useEffect(() => {
-    try { localStorage.setItem(RASCUNHO, JSON.stringify({ ocasiao, para, de, desde, mensagem, musica, email, ceu, numeros, motivos, vales, roleta, quiz })) } catch { /* */ }
-  }, [ocasiao, para, de, desde, mensagem, musica, email, ceu, numeros, motivos, vales, roleta, quiz])
+    try { localStorage.setItem(RASCUNHO, JSON.stringify({ ocasiao, para, de, desde, mensagem, musica, email, ceu, numeros, motivos, vales, roleta, quiz, ceuLocal, ceuHora })) } catch { /* */ }
+  }, [ocasiao, para, de, desde, mensagem, musica, email, ceu, numeros, motivos, vales, roleta, quiz, ceuLocal, ceuHora])
 
   async function enviaFoto(f: FotoLocal) {
     setFotos(l => l.map(x => x.id === f.id ? { ...x, estado: 'enviando' } : x))
@@ -71,7 +73,7 @@ export function Criar() {
   const presente: Presente = {
     ocasiao, para: para || 'Seu amor', de: de || 'Você', desde, mensagem, musica,
     fotos: fotos.map(f => ({ key: f.key || '', legenda: f.legenda, url: f.url })),
-    ceu, numeros, capa: Math.min(capa, Math.max(0, fotos.length - 1)),
+    ceu, numeros, ceuLocal, ceuHora, capa: Math.min(capa, Math.max(0, fotos.length - 1)),
     motivos: motivos.map(x => x.trim()).filter(Boolean),
     vales: vales.map(x => x.trim()).filter(Boolean),
     roleta: roleta.map(x => x.trim()).filter(Boolean),
@@ -165,7 +167,22 @@ export function Criar() {
 
           <Secao n="7" t="Deixa o presente inesquecível" opcional>
             <div className="cr-toggles">
-              <label className={'cr-toggle' + (desde ? '' : ' off')}><input type="checkbox" disabled={!desde} checked={ceu && !!desde} onChange={e => setCeu(e.target.checked)} /><span><b>O céu de vocês</b><em>{desde ? 'Céu estrelado com a data, e as estrelas formam um coração' : 'Precisa da data do passo 3'}</em></span></label>
+              <label className={'cr-toggle' + (desde ? '' : ' off')}><input type="checkbox" disabled={!desde} checked={ceu && !!desde} onChange={e => setCeu(e.target.checked)} /><span><b>O céu daquela noite</b><em>{desde ? 'O mapa real das estrelas e da Lua na cidade e na hora em que tudo começou' : 'Precisa da data do passo 3'}</em></span></label>
+              {ceu && desde && (
+                <div className="cr-ceu">
+                  <BuscaCidade local={ceuLocal} onEscolhe={setCeuLocal} />
+                  <div className="cr-periodo">
+                    <span>Que horas, mais ou menos?</span>
+                    <div>
+                      {PERIODOS.map(([rot, h]) => (
+                        <button key={rot} className={ceuHora === h ? 'on' : ''} onClick={() => setCeuHora(h)}>{rot}</button>
+                      ))}
+                      <button className={!PERIODOS.some(([, h]) => h === ceuHora) ? 'on' : ''} onClick={() => setCeuHora('21:01')}>Sei a hora</button>
+                    </div>
+                    {!PERIODOS.some(([, h]) => h === ceuHora) && <input type="time" value={ceuHora} onChange={e => setCeuHora(e.target.value || '21:00')} />}
+                  </div>
+                </div>
+              )}
               <label className={'cr-toggle' + (desde ? '' : ' off')}><input type="checkbox" disabled={!desde} checked={numeros && !!desde} onChange={e => setNumeros(e.target.checked)} /><span><b>Em números</b><em>{desde ? 'Dias juntos, fins de semana, luas cheias…' : 'Precisa da data do passo 3'}</em></span></label>
             </div>
             <div className="cr-abas">
@@ -204,7 +221,7 @@ export function Criar() {
         </main>
 
         <aside className={'cr-previa' + (previaAberta ? ' aberta' : '')}>
-          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa /></div>
+          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, ceuLocal?.nome, ceuHora, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa /></div>
           <button className="cr-fechar" onClick={() => setPreviaAberta(false)}>Fechar prévia</button>
         </aside>
       </div>
@@ -218,6 +235,33 @@ function Secao({ n, t, opcional, children }: { n: string; t: string; opcional?: 
       <h2><em>{n}</em>{t}{opcional && <small>opcional</small>}</h2>
       {children}
     </section>
+  )
+}
+
+const PERIODOS: [string, string][] = [['Noite', '21:00'], ['Fim de tarde', '18:30'], ['Madrugada', '01:00']]
+
+function BuscaCidade({ local, onEscolhe }: { local: { nome: string; lat: number; lon: number } | null; onEscolhe: (l: { nome: string; lat: number; lon: number } | null) => void }) {
+  const [q, setQ] = useState('')
+  const [itens, setItens] = useState<{ nome: string; lat: number; lon: number }[]>([])
+  useEffect(() => {
+    const t = q.trim()
+    if (t.length < 3) { setItens([]); return }
+    const id = setTimeout(() => { fetch(`/api/cidade?q=${encodeURIComponent(t)}`).then(r => r.json()).then(d => setItens(d.itens || [])).catch(() => {}) }, 350)
+    return () => clearTimeout(id)
+  }, [q])
+  if (local) return (
+    <div className="cr-cidade-ok"><span>{local.nome}</span><button onClick={() => { onEscolhe(null); setQ('') }}>Trocar</button></div>
+  )
+  return (
+    <div className="cr-cidade">
+      <label className="cr-campo"><span>Cidade onde vocês estavam</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Ex: Santos" /></label>
+      {itens.length > 0 && (
+        <ul className="cr-resultados">
+          {itens.map((c, i) => <li key={i}><button onClick={() => { onEscolhe(c); setItens([]) }}><span><b>{c.nome}</b></span></button></li>)}
+        </ul>
+      )}
+      <p className="cr-dica">Sem cidade, o céu vira um desenho de estrelas com um coração.</p>
+    </div>
   )
 }
 

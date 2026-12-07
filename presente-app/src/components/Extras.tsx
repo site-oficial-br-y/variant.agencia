@@ -1,9 +1,44 @@
 import { useMemo, useState } from 'react'
+import { calculaCeu } from '../lib/ceu'
 
 function semente(txt: string) {
   let h = 2166136261
   for (const c of txt) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296 }
+}
+
+export function CeuReal({ data, rotulo, hora, local }: { data: string; rotulo: string; hora: string; local: { nome: string; lat: number; lon: number } }) {
+  const c = useMemo(() => calculaCeu(data, hora, local.lat, local.lon), [data, hora, local.lat, local.lon])
+  const lua = c.lua
+  const k = 1 - 2 * lua.ilum
+  return (
+    <div className="sl sl-ceureal">
+      <p className="sl-sobre">O céu daquela noite</p>
+      <div className="ceur-mapa">
+        <svg viewBox="0 0 100 100" aria-hidden>
+          <defs>
+            <radialGradient id="ceurFundo" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#1b2350" /><stop offset="1" stopColor="#070a1c" /></radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="47" fill="url(#ceurFundo)" />
+          <circle cx="50" cy="50" r="47" fill="none" stroke="var(--acento)" strokeWidth=".5" />
+          <circle cx="50" cy="50" r="23.5" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth=".25" />
+          {c.linhas.map((l, i) => <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="var(--acento)" strokeOpacity=".55" strokeWidth=".3" className="ceur-linha" style={{ animationDelay: `${1.2 + i * 0.04}s` }} />)}
+          {c.estrelas.map((e, i) => <circle key={e.nome} cx={e.x} cy={e.y} r={Math.max(0.28, 1.25 - e.mag * 0.3)} fill="#fff" className="ceur-est" style={{ animationDelay: `${(i % 20) * 0.05}s` }} />)}
+          {c.rotulos.map(r => <text key={r.nome} x={r.x} y={r.y} textAnchor="middle" fontSize="2.3" fill="rgba(255,255,255,.75)" fontFamily="Inter" fontWeight="600" className="ceur-rot">{r.nome}</text>)}
+          {lua.visivel && (
+            <g transform={`translate(${lua.x} ${lua.y})`} className="ceur-lua">
+              <circle r="2.6" fill="#2a2f45" />
+              <path d={`M0 -2.6 A2.6 2.6 0 0 ${lua.crescendo ? 1 : 0} 0 2.6 A${Math.abs(k) * 2.6} 2.6 0 0 ${(k > 0) === lua.crescendo ? 0 : 1} 0 -2.6Z`} fill="#f3eed8" />
+            </g>
+          )}
+          {[['N', 50, 6.2], ['S', 50, 96], ['L', 4.6, 51], ['O', 95.4, 51]].map(([t, x, y]) => <text key={t as string} x={x as number} y={y as number} textAnchor="middle" fontSize="2.8" fill="var(--acento)" fontWeight="800" fontFamily="Inter">{t}</text>)}
+        </svg>
+      </div>
+      <h2 className="ceur-titulo">{local.nome.split(',').slice(0, 2).join(' –')}</h2>
+      <p className="sl-de">{rotulo} · {({ '21:00': 'à noite', '18:30': 'no fim da tarde', '01:00': 'de madrugada' } as Record<string, string>)[hora] || `às ${hora}`}{lua.visivel ? ` · ${lua.fase}` : ''}</p>
+      <p className="ceur-frase">Foi exatamente esse o céu que estava em cima de vocês.</p>
+    </div>
+  )
 }
 
 export function Ceu({ data, rotulo }: { data: string; rotulo: string }) {
