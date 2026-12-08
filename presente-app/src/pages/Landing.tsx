@@ -13,7 +13,7 @@ const DEMO: Presente = {
   ],
   musica: { videoId: '', titulo: 'Trem-Bala', artista: 'Ana Vilela' },
   mensagem: 'Mãe, tudo de bom que eu sou começou com você. Obrigado por cada sim e por cada não.',
-  ceu: true, numeros: true,
+  ceu: true, numeros: true, ceuLocal: { nome: 'Santos, São Paulo', lat: -23.96, lon: -46.33 }, ceuHora: '21:00',
   motivos: ['Você nunca desistiu de mim', 'Seu abraço ainda é meu lugar seguro', 'Você fez tudo parecer fácil, mesmo quando não era'],
 }
 
