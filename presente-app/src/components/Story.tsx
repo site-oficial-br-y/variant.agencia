@@ -16,6 +16,7 @@ type Slide =
   | { tipo: 'vales'; dur: number }
   | { tipo: 'roleta'; dur: number }
   | { tipo: 'quiz'; dur: number }
+  | { tipo: 'linha'; dur: number }
   | { tipo: 'fim'; dur: number }
 
 function tempoDesde(iso: string, agora: Date) {
@@ -27,6 +28,11 @@ function tempoDesde(iso: string, agora: Date) {
   if (dias < 0) { meses--; dias += new Date(agora.getFullYear(), agora.getMonth(), 0).getDate() }
   if (meses < 0) { anos--; meses += 12 }
   return { anos, meses, dias, horas: agora.getHours(), min: agora.getMinutes(), seg: agora.getSeconds() }
+}
+
+function mesAno(ym: string) {
+  const [a, m] = ym.split('-').map(Number)
+  return new Date(a, (m || 1) - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(' de ', ' ')
 }
 
 function dataLonga(iso: string) {
@@ -60,6 +66,8 @@ export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { 
     s.push(...fotos.slice(0, meio))
     if (presente.musica) s.push({ tipo: 'musica', dur: 6500 })
     s.push(...fotos.slice(meio))
+    const datadas = presente.fotos.filter(f => f.data).length
+    if (datadas >= 2) s.push({ tipo: 'linha', dur: 3000 + datadas * 900 })
     if (presente.motivos?.length) s.push({ tipo: 'motivos', dur: 2500 + presente.motivos.length * 1500 })
     if (presente.quiz) s.push({ tipo: 'quiz', dur: 0 })
     if (palavras.length) s.push({ tipo: 'mensagem', dur: Math.max(6500, palavras.length * 280 + 3000) })
@@ -208,7 +216,7 @@ export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { 
                   <div className="sl-foto-img" style={{ backgroundImage: `url(${f.url})`, animationName: atual.i % 2 ? 'kbA' : 'kbB' }} />
                   <div className="sl-foto-veu" />
                   <div className="sl-foto-txt">
-                    <span>Capítulo {String(atual.i + 1).padStart(2, '0')}</span>
+                    <span>{f.data ? mesAno(f.data) : `Capítulo ${String(atual.i + 1).padStart(2, '0')}`}</span>
                     {f.legenda && <p>{f.legenda}</p>}
                   </div>
                 </div>
@@ -230,6 +238,24 @@ export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { 
                 </p>
               </div>
             )}
+            {atual.tipo === 'linha' && (() => {
+              const todas = presente.fotos.filter(f => f.data).sort((a, b) => a.data!.localeCompare(b.data!))
+              const itens = todas.length > 6 ? [...todas.slice(0, 5), todas[todas.length - 1]] : todas
+              return (
+                <div className="sl sl-linha">
+                  <p className="sl-sobre">A nossa linha do tempo</p>
+                  <ol className="linha-lista">
+                    {itens.map((f, i) => (
+                      <li key={i} style={{ animationDelay: `${0.4 + i * 0.75}s` }}>
+                        <i style={{ backgroundImage: `url(${f.url})` }} />
+                        <div><b>{mesAno(f.data!)}</b>{f.legenda && <span>{f.legenda}</span>}</div>
+                      </li>
+                    ))}
+                    <li className="linha-hoje" style={{ animationDelay: `${0.4 + itens.length * 0.75}s` }}><i /><div><b>Hoje</b><span>e a história continua…</span></div></li>
+                  </ol>
+                </div>
+              )
+            })()}
             {atual.tipo === 'ceu' && (presente.ceuLocal ? <CeuReal data={presente.desde} rotulo={dataLonga(presente.desde)} hora={presente.ceuHora || '21:00'} local={presente.ceuLocal} /> : <Ceu data={presente.desde} rotulo={dataLonga(presente.desde)} />)}
             {atual.tipo === 'numeros' && <Numeros desde={presente.desde} />}
             {atual.tipo === 'motivos' && presente.motivos && <Motivos itens={presente.motivos} frase={tema.motivos} />}

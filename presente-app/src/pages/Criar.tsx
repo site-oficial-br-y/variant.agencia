@@ -7,7 +7,7 @@ import { idDoLink } from '../lib/youtube'
 import { navega } from '../App'
 import { IconeOcasiao } from '../components/Icones'
 
-interface FotoLocal { id: string; url: string; key?: string; estado: 'enviando' | 'ok' | 'erro'; legenda: string; blob?: Blob }
+interface FotoLocal { id: string; url: string; key?: string; estado: 'enviando' | 'ok' | 'erro'; legenda: string; data?: string; blob?: Blob }
 
 const RASCUNHO = 'retrospectiva-rascunho'
 const MAX_FOTOS = 10
@@ -72,7 +72,7 @@ export function Criar() {
 
   const presente: Presente = {
     ocasiao, para: para || 'Seu amor', de: de || 'Você', desde, mensagem, musica,
-    fotos: fotos.map(f => ({ key: f.key || '', legenda: f.legenda, url: f.url })),
+    fotos: fotos.map(f => ({ key: f.key || '', legenda: f.legenda, url: f.url, data: f.data || '' })),
     ceu, numeros, ceuLocal, ceuHora, capa: Math.min(capa, Math.max(0, fotos.length - 1)),
     motivos: motivos.map(x => x.trim()).filter(Boolean),
     vales: vales.map(x => x.trim()).filter(Boolean),
@@ -89,10 +89,14 @@ export function Criar() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErro('Coloque um e-mail válido pra receber o link.'); return }
     setEnviando(true)
     try {
-      const r = await fetch('/api/pedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, presente: { ...presente, para: para.trim(), de: de.trim(), fotos: fotos.map(f => ({ key: f.key, legenda: f.legenda })) } }) })
+      const r = await fetch('/api/pedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, presente: { ...presente, para: para.trim(), de: de.trim(), fotos: fotos.map(f => ({ key: f.key, legenda: f.legenda, data: f.data || '' })) } }) })
       const d = await r.json()
       if (!r.ok) throw new Error(d.erro || 'Não deu pra criar o pedido.')
-      try { sessionStorage.setItem('pedido-' + d.id, JSON.stringify(d)) } catch { /* */ }
+      try {
+        sessionStorage.setItem('pedido-' + d.id, JSON.stringify(d))
+        const meus = JSON.parse(localStorage.getItem('foryou-meus') || '[]')
+        localStorage.setItem('foryou-meus', JSON.stringify([{ id: d.id, chave: d.chave, para: para.trim(), em: new Date().toISOString() }, ...meus.filter((m: any) => m.id !== d.id)].slice(0, 30)))
+      } catch { /* */ }
       if (d.checkout) { location.href = d.checkout; return }
       navega('/pedido/' + d.id)
     } catch (e: any) {
@@ -130,6 +134,7 @@ export function Criar() {
           </Secao>
 
           <Secao n="4" t={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
+            <p className="cr-dica" style={{ marginTop: -8, marginBottom: 6 }}>Coloque o mês e o ano em cada foto pra montar a <b>linha do tempo</b> de vocês.</p>
             <p className="cr-dica" style={{ marginTop: -8, marginBottom: 12 }}>Marque a <b>capa</b>: ela vira a capa do álbum na primeira tela.</p>
             <div className="cr-fotos">
               {fotos.map((f, i) => (
@@ -145,6 +150,7 @@ export function Criar() {
                     </div>
                   </div>
                   <input value={f.legenda} maxLength={90} placeholder="Legenda (opcional)" onChange={e => setFotos(l => l.map(x => x.id === f.id ? { ...x, legenda: e.target.value } : x))} />
+                  <input type="month" className="cr-foto-data" value={f.data || ''} max={new Date().toISOString().slice(0, 7)} onChange={e => setFotos(l => l.map(x => x.id === f.id ? { ...x, data: e.target.value } : x))} aria-label="Mês e ano da foto" />
                 </div>
               ))}
               {fotos.length < MAX_FOTOS && (
@@ -216,7 +222,7 @@ export function Criar() {
             <button className="cr-ver" onClick={() => setPreviaAberta(true)}>Ver prévia</button>
             <button className="cr-btn" disabled={enviando} onClick={pagar}>{enviando ? 'Preparando pagamento…' : `Finalizar · R$ ${PRECO.toFixed(2).replace('.', ',')}`}</button>
             {erro && <p className="cr-erro">{erro}</p>}
-            <p className="cr-dica">Pagamento único. O link fica no ar pra sempre.</p>
+            <p className="cr-dica">Pagamento único. O link fica no ar pra sempre. Ao finalizar você aceita os <a href="/termos" target="_blank">termos</a> e a <a href="/privacidade" target="_blank">privacidade</a>.</p>
           </div>
         </main>
 
@@ -265,7 +271,7 @@ function BuscaCidade({ local, onEscolhe }: { local: { nome: string; lat: number;
   )
 }
 
-function ListaEditavel({ titulo, dica, itens, setItens, max, exemplo }: { titulo: string; dica: string; itens: string[]; setItens: (l: string[]) => void; max: number; exemplo: string[] }) {
+export function ListaEditavel({ titulo, dica, itens, setItens, max, exemplo }: { titulo: string; dica: string; itens: string[]; setItens: (l: string[]) => void; max: number; exemplo: string[] }) {
   const lista = itens.length ? itens : ['']
   return (
     <div className="cr-lista">
@@ -291,6 +297,19 @@ function BuscaMusica({ musica, onEscolhe }: { musica: Musica | null; onEscolhe: 
   const [itens, setItens] = useState<Musica[]>([])
   const [estado, setEstado] = useState<'' | 'buscando' | 'semBusca' | 'vazio' | 'erro' | 'achando'>('')
   const ultima = useRef('')
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const [tocando, setTocando] = useState('')
+  useEffect(() => () => { audio.current?.pause() }, [])
+  function ouvir(url?: string) {
+    if (!url) return
+    if (tocando === url) { audio.current?.pause(); setTocando(''); return }
+    audio.current?.pause()
+    const a = new Audio(url)
+    a.onended = () => setTocando('')
+    a.play().catch(() => setTocando(''))
+    audio.current = a
+    setTocando(url)
+  }
 
   async function buscar() {
     const t = q.trim()
@@ -310,6 +329,7 @@ function BuscaMusica({ musica, onEscolhe }: { musica: Musica | null; onEscolhe: 
   }
 
   async function escolher(m: Musica) {
+    audio.current?.pause(); setTocando('')
     setItens([])
     setEstado('achando')
     let videoId = ''
@@ -330,7 +350,10 @@ function BuscaMusica({ musica, onEscolhe }: { musica: Musica | null; onEscolhe: 
       <div>
         <b>{musica.titulo}</b><span>{musica.artista}</span>
         <em className="cr-musica-tipo">{musica.videoId ? '✓ Música completa' : 'Prévia de 30 segundos · cole o link do YouTube pra completa'}</em>
-        <button onClick={() => { onEscolhe(null); ultima.current = '' }}>Trocar música</button>
+        <div className="cr-musica-botoes">
+          {musica.preview && <button onClick={() => ouvir(musica.preview)}>{tocando === musica.preview ? '❚❚ Pausar' : '▶ Ouvir'}</button>}
+          <button onClick={() => { audio.current?.pause(); setTocando(''); onEscolhe(null); ultima.current = '' }}>Trocar música</button>
+        </div>
       </div>
     </div>
   )
@@ -348,9 +371,12 @@ function BuscaMusica({ musica, onEscolhe }: { musica: Musica | null; onEscolhe: 
       {estado === 'erro' && <p className="cr-dica">Não deu pra buscar agora. Tente de novo ou cole o link do YouTube.</p>}
       <ul className="cr-resultados">
         {itens.map((m, i) => (
-          <li key={i}><button onClick={() => escolher(m)}>
-            {m.capa && <img src={m.capa} alt="" />}<span><b>{m.titulo}</b><em>{m.artista}</em></span>
-          </button></li>
+          <li key={i} className="cr-res-item">
+            {m.preview && <button className={'cr-res-play' + (tocando === m.preview ? ' on' : '')} onClick={() => ouvir(m.preview)} aria-label="Ouvir prévia">{tocando === m.preview ? '❚❚' : '▶'}</button>}
+            <button onClick={() => escolher(m)}>
+              {m.capa && <img src={m.capa} alt="" />}<span><b>{m.titulo}</b><em>{m.artista}</em></span><small>Escolher</small>
+            </button>
+          </li>
         ))}
       </ul>
     </div>

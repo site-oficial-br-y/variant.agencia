@@ -42,7 +42,7 @@ export function Landing() {
     <div className="ld">
       <header className="ld-topo">
         <a href="/" className="logo"><img src="/logo.png" alt="For You" /></a>
-        <button className="ld-topo-btn" onClick={() => ir()}>Criar presente</button>
+        <nav className="ld-topo-nav"><a href="/meus">Meus presentes</a><button className="ld-topo-btn" onClick={() => ir()}>Criar presente</button></nav>
       </header>
 
       <div className="ld-deco" aria-hidden>
@@ -108,7 +108,7 @@ export function Landing() {
         <h2>Tem presente que <span className="serif">não cabe numa caixa.</span></h2>
         <button className="ld-btn" onClick={() => ir()}>Criar meu presente · R$ 9,90</button>
       </section>
-      <footer className="ld-rodape">For You · feito no Brasil</footer>
+      <footer className="ld-rodape"><span>For You · feito no Brasil</span><nav><a href="/meus">Meus presentes</a><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a></nav></footer>
     </div>
   )
 }

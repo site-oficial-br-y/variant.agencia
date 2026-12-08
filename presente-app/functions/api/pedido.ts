@@ -2,10 +2,10 @@ import { type Env, json, novoId, honk } from '../_tipos'
 
 const OCASIOES = ['namoro', 'mae', 'pai', 'amizade', 'aniversario', 'natal']
 
-function limpa(p: any) {
+export function limpa(p: any) {
   const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
   if (!p || !OCASIOES.includes(p.ocasiao)) return null
-  const fotos = Array.isArray(p.fotos) ? p.fotos.slice(0, 12).filter((f: any) => /^f\/[\w-]+\.jpg$/.test(f?.key)).map((f: any) => ({ key: f.key, legenda: txt(f.legenda, 90) })) : []
+  const fotos = Array.isArray(p.fotos) ? p.fotos.slice(0, 12).filter((f: any) => /^f\/[\w-]+\.jpg$/.test(f?.key)).map((f: any) => ({ key: f.key, legenda: txt(f.legenda, 90), data: /^\d{4}-\d{2}$/.test(f.data || '') ? f.data : '' })) : []
   const vid = p.musica && /^[\w-]{11}$/.test(p.musica.videoId || '') ? p.musica.videoId : ''
   const prev = p.musica && /^https:\/\/[\w.-]+\.dzcdn\.net\//.test(p.musica.preview || '') ? String(p.musica.preview).slice(0, 300) : ''
   const m = p.musica && (vid || prev) ? { videoId: vid, preview: prev, titulo: txt(p.musica.titulo, 120), artista: txt(p.musica.artista, 80), capa: /^https:\/\//.test(p.musica.capa || '') ? String(p.musica.capa).slice(0, 300) : '' } : null
@@ -32,9 +32,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ erro: 'E-mail inválido.' }, 400)
 
   const id = novoId()
-  await env.DB.prepare('INSERT INTO presentes (id, dados, email) VALUES (?, ?, ?)').bind(id, JSON.stringify(presente), email).run()
+  const chave = novoId(16)
+  await env.DB.prepare('INSERT INTO presentes (id, dados, email) VALUES (?, ?, ?)').bind(id, JSON.stringify({ ...presente, _chave: chave }), email).run()
 
-  if (env.MODO_TESTE === '1') return json({ id, teste: true })
+  if (env.MODO_TESTE === '1') return json({ id, chave, teste: true })
 
   const r = await fetch(`${honk(env)}/api/retro/checkout`, {
     method: 'POST',
@@ -43,5 +44,5 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   })
   const d = (await r.json().catch(() => null)) as { url?: string } | null
   if (!r.ok || !d?.url) return json({ erro: 'Não deu pra gerar o pagamento agora. Tente de novo.' }, 502)
-  return json({ id, checkout: d.url })
+  return json({ id, chave, checkout: d.url })
 }

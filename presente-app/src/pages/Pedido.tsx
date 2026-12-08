@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import qrcode from 'qrcode-generator'
 
-interface Dados { id: string; teste?: boolean; checkout?: string; pix?: { copiaECola: string; qrBase64: string } }
+interface Dados { id: string; chave?: string; teste?: boolean; checkout?: string; pix?: { copiaECola: string; qrBase64: string } }
 
 export function Pedido({ id }: { id: string }) {
   const [dados] = useState<Dados | null>(() => { try { return JSON.parse(sessionStorage.getItem('pedido-' + id) || 'null') } catch { return null } })
   const [status, setStatus] = useState('aguardando')
   const [copiado, setCopiado] = useState('')
   const link = `${location.origin}/p/${id}`
+  const chaveEdicao = useMemo(() => {
+    if (dados?.chave) return dados.chave
+    try { return (JSON.parse(localStorage.getItem('foryou-meus') || '[]').find((m: any) => m.id === id) || {}).chave || '' } catch { return '' }
+  }, [dados, id])
   const qr = useMemo(() => { const q = qrcode(0, 'M'); q.addData(link); q.make(); return q.createDataURL(8, 2) }, [link])
 
   useEffect(() => {
@@ -29,8 +33,8 @@ export function Pedido({ id }: { id: string }) {
     if (status !== 'pago') return
     try {
       localStorage.removeItem('retrospectiva-rascunho')
-      const l: string[] = JSON.parse(localStorage.getItem('retrospectiva-meus') || '[]')
-      if (!l.includes(id)) localStorage.setItem('retrospectiva-meus', JSON.stringify([id, ...l].slice(0, 20)))
+      const meus = JSON.parse(localStorage.getItem('foryou-meus') || '[]')
+      if (!meus.some((m: any) => m.id === id)) localStorage.setItem('foryou-meus', JSON.stringify([{ id, chave: dados?.chave || '', para: '', em: new Date().toISOString() }, ...meus].slice(0, 30)))
     } catch { /* */ }
   }, [status, id])
 
@@ -62,7 +66,11 @@ export function Pedido({ id }: { id: string }) {
             <a href={qr} download="presente-qrcode.gif">Baixar QR code</a>
           </div>
         </div>
-        <p className="pd-dica">Guarda esse link. Ele fica no ar pra sempre.</p>
+        <div className="pd-extras">
+          {chaveEdicao && <a href={`/editar/${id}#${chaveEdicao}`}>Corrigir algo no presente</a>}
+          <a href="/meus">Meus presentes</a>
+        </div>
+        <p className="pd-dica">Guarda esse link. Ele fica no ar pra sempre. Seus presentes ficam salvos em <b>Meus presentes</b> neste celular.</p>
       </div>
     </div>
   )
