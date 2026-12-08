@@ -181,9 +181,13 @@ function TotalReceivedCard({ mp, extraCents }: { mp: MpSummary | null; extraCent
     <Card delay={140}>
       <div className="flex items-baseline justify-between flex-wrap gap-2">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-white/40 font-semibold">Total recebido</div>
+          <div className="text-[11px] uppercase tracking-wider text-white/40 font-semibold">Total recebido · Honk + For You</div>
           <div className="text-4xl font-extrabold mt-1.5 tracking-tight tabular-nums text-[#4ade80]">
-            {BRL(mp.netCents + (extraCents || 0))}
+            {BRL(mp.netCents + (mp.retro?.netCents || 0) + (extraCents || 0))}
+          </div>
+          <div className="flex flex-wrap gap-2 mt-2.5">
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full tabular-nums" style={{ background: 'rgba(232,121,160,.14)', color: '#f8b6c8', border: '1px solid rgba(232,121,160,.3)', display: 'inline-flex', alignItems: 'center', gap: 6 }}><img src="/icone-honk.png" alt="" width={16} height={16} />Honk {BRL(mp.netCents)}</span>
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full tabular-nums" style={{ background: 'rgba(229,36,47,.16)', color: '#ff6b73', border: '1px solid rgba(229,36,47,.4)', display: 'inline-flex', alignItems: 'center', gap: 6 }}><img src="/icone-foryou.png" alt="" width={16} height={16} />For You {BRL(mp.retro?.netCents || 0)}</span>
           </div>
           <div className="text-xs text-white/40 mt-1.5">
             tudo que já entrou, líquido · {mp.count} pagamento{mp.count === 1 ? '' : 's'} do Honk Ponk
@@ -306,8 +310,10 @@ function MpPaymentsCard({ mp }: { mp: MpSummary | null }) {
   const [showAll, setShowAll] = useState(false)
   if (!mp) return null
 
-  const total = mp.list.length
-  const shown = showAll ? mp.list : mp.list.slice(0, PAYMENTS_PREVIEW)
+  const fy = new Set((mp.retro?.list || []).map(p => p.id))
+  const todos = [...mp.list, ...(mp.retro?.list || [])].sort((x, y) => y.approvedAt.localeCompare(x.approvedAt))
+  const total = todos.length
+  const shown = showAll ? todos : todos.slice(0, PAYMENTS_PREVIEW)
 
   return (
     <Card delay={500}>
@@ -321,9 +327,24 @@ function MpPaymentsCard({ mp }: { mp: MpSummary | null }) {
         <div className="text-sm text-white/40">Nenhum pagamento aprovado ainda.</div>
       ) : (
         <div className={`space-y-2 ${showAll ? 'max-h-[60vh] overflow-y-auto pr-1' : ''}`}>
-          {shown.map(p => (
-            <div key={p.id} className="flex items-center justify-between text-sm border-b border-white/5 last:border-0 pb-2 last:pb-0">
-              <div className="min-w-0">
+          {shown.map(p => fy.has(p.id) ? (
+            <div key={'fy' + p.id} className="flex items-center gap-3 text-sm rounded-xl px-3 py-2" style={{ background: 'linear-gradient(90deg, rgba(229,36,47,.16), rgba(229,36,47,.04))', borderLeft: '3px solid #e5242f' }}>
+              <img src="/icone-foryou.png" alt="For You" width={34} height={34} className="shrink-0 rounded-lg" style={{ background: 'rgba(229,36,47,.14)', padding: 3 }} />
+              <div className="min-w-0 flex-1">
+                <div className="font-medium truncate">{p.email || 'e-mail não informado'}</div>
+                <div className="text-xs text-white/45 truncate">
+                  {new Date(p.approvedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · For You — presente digital
+                </div>
+              </div>
+              <div className="text-right shrink-0 pl-2">
+                <div className="font-extrabold tabular-nums" style={{ color: '#ff6b73' }}>{BRL(p.netCents)}</div>
+                {p.feeCents > 0 && <div className="text-xs text-white/30 tabular-nums">bruto {BRL(p.grossCents)}</div>}
+              </div>
+            </div>
+          ) : (
+            <div key={p.id} className="flex items-center gap-3 text-sm rounded-xl px-3 py-2" style={{ background: 'rgba(232,121,160,.05)', borderLeft: '3px solid rgba(232,121,160,.55)' }}>
+              <img src="/icone-honk.png" alt="Honk Ponk" width={34} height={34} className="shrink-0 rounded-lg" style={{ background: 'rgba(232,121,160,.12)', padding: 3 }} />
+              <div className="min-w-0 flex-1">
                 <div className="font-medium truncate">{p.email || 'e-mail não informado'}</div>
                 <div className="text-xs text-white/40 truncate">
                   {new Date(p.approvedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
@@ -344,64 +365,6 @@ function MpPaymentsCard({ mp }: { mp: MpSummary | null }) {
           className="mt-4 w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-sm font-semibold text-[#f8b6c8] transition-colors hover:bg-white/[0.08]"
         >
           {showAll ? 'Mostrar menos' : `Ver todas as ${total} transações`}
-        </button>
-      )}
-    </Card>
-  )
-}
-
-/* ── vendas do site Retrospectiva (mesma conta do Mercado Pago) ── */
-function RetrospectivaCard({ mp }: { mp: MpSummary | null }) {
-  const [showAll, setShowAll] = useState(false)
-  if (!mp?.retro) return null
-  const { retro } = mp
-  const mesAtual = new Date().toISOString().slice(0, 7)
-  const doMes = retro.list.filter(p => p.approvedAt.slice(0, 7) === mesAtual)
-  const shown = showAll ? retro.list : retro.list.slice(0, 8)
-  return (
-    <Card delay={540}>
-      <div className="flex items-baseline justify-between gap-3 mb-4">
-        <div className="text-sm font-bold">For You <span className="text-white/40 font-normal">· site de presente</span></div>
-        <div className="text-xs text-white/40 tabular-nums">{retro.count} venda{retro.count === 1 ? '' : 's'}</div>
-      </div>
-      <div className="grid grid-cols-3 gap-3 mb-4">
-        <div>
-          <div className="text-xs text-white/40">Total líquido</div>
-          <div className="text-2xl font-extrabold tabular-nums text-[#4ade80]">{BRL(retro.netCents)}</div>
-        </div>
-        <div>
-          <div className="text-xs text-white/40">Neste mês</div>
-          <div className="text-2xl font-extrabold tabular-nums">{BRL(doMes.reduce((a, p) => a + p.netCents, 0))}</div>
-        </div>
-        <div>
-          <div className="text-xs text-white/40">Vendas no mês</div>
-          <div className="text-2xl font-extrabold tabular-nums">{doMes.length}</div>
-        </div>
-      </div>
-      {retro.count === 0 ? (
-        <div className="text-sm text-white/40">Nenhuma venda ainda.</div>
-      ) : (
-        <div className={`space-y-2 ${showAll ? 'max-h-[50vh] overflow-y-auto pr-1' : ''}`}>
-          {shown.map(p => (
-            <div key={p.id} className="flex items-center justify-between text-sm border-b border-white/5 last:border-0 pb-2 last:pb-0">
-              <div className="min-w-0">
-                <div className="font-medium truncate">{p.email || 'e-mail não informado'}</div>
-                <div className="text-xs text-white/40 truncate">
-                  {new Date(p.approvedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                  {p.description && ` · ${p.description}`}
-                </div>
-              </div>
-              <div className="text-right shrink-0 pl-3">
-                <div className="font-bold tabular-nums text-[#4ade80]">{BRL(p.netCents)}</div>
-                {p.feeCents > 0 && <div className="text-xs text-white/30 tabular-nums">bruto {BRL(p.grossCents)}</div>}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {retro.count > 8 && (
-        <button onClick={() => setShowAll(v => !v)} className="mt-4 w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-sm font-semibold text-[#f8b6c8] transition-colors hover:bg-white/[0.08]">
-          {showAll ? 'Mostrar menos' : `Ver todas as ${retro.count} vendas`}
         </button>
       )}
     </Card>
@@ -593,8 +556,9 @@ export function AdminClient({
   // haver duas contas diferentes do mesmo valor na mesma tela.
   const currentMonth = generatedAt.slice(0, 7)
   const thisMonth = payments?.byMonth.find(m => m.month === currentMonth)
-  const monthNetCents = payments ? (thisMonth?.netCents ?? 0) : null
-  const monthCount = thisMonth?.count ?? 0
+  const fyMes = (payments?.retro?.list || []).filter(p => p.approvedAt.slice(0, 7) === currentMonth)
+  const monthNetCents = payments ? (thisMonth?.netCents ?? 0) + fyMes.reduce((a, p) => a + p.netCents, 0) : null
+  const monthCount = (thisMonth?.count ?? 0) + fyMes.length
   const conv = users.total > 0 ? (plans.paying / users.total) * 100 : 0
   const periodLabel = PERIODS.find(p => p.key === period)!.label
 
@@ -701,7 +665,7 @@ export function AdminClient({
                 <div className="text-xs text-white/40 mt-1.5">
                   {monthNetCents === null
                     ? 'sem dados do Mercado Pago'
-                    : <>já recebido em {MONTH_LABEL(currentMonth)} · {monthCount} pagamento{monthCount === 1 ? '' : 's'}</>}
+                    : <>já recebido em {MONTH_LABEL(currentMonth)} · {monthCount} pagamento{monthCount === 1 ? '' : 's'}{fyMes.length > 0 && <span style={{ color: '#ff6b73' }}> · {fyMes.length} For You</span>}</>}
                 </div>
               </Card>
             </div>
@@ -816,7 +780,6 @@ export function AdminClient({
             </div>
 
             <MpPaymentsCard mp={payments} />
-            <RetrospectivaCard mp={payments} />
           </div>
         )}
 
