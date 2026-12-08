@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${MP_ACCESS_TOKEN}`, 'X-Idempotency-Key': `retro-${ref}` },
     body: JSON.stringify({
-      items: [{ id: 'retrospectiva', title: 'Retrospectiva — presente digital', quantity: 1, unit_price: PRECO, currency_id: 'BRL' }],
+      items: [{ id: 'retrospectiva', title: 'For You — presente digital', quantity: 1, unit_price: PRECO, currency_id: 'BRL' }],
       payer: pagador ? { email: pagador } : undefined,
       back_urls: {
         success: `${RETRO_URL}/pedido/${ref}`,
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
       },
       auto_return: 'approved',
       external_reference: ref,
-      statement_descriptor: 'RETROSPECTIVA',
+      statement_descriptor: 'FORYOU',
     }),
   })
   const data = await res.json().catch(() => ({}))

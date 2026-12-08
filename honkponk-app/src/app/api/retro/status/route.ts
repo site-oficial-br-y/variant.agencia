@@ -14,6 +14,6 @@ export async function GET(request: NextRequest) {
   if (!res.ok) return NextResponse.json({ error: 'indisponivel' }, { status: 502 })
   const data = await res.json().catch(() => ({}))
   const pago = (data?.results || []).some((p: { status?: string; external_reference?: string; description?: string | null }) =>
-    p.status === 'approved' && p.external_reference === ref && (p.description || '').toLowerCase().startsWith('retrospectiva'))
+    p.status === 'approved' && p.external_reference === ref && /^(retrospectiva|for you)/.test((p.description || '').toLowerCase()))
   return NextResponse.json({ status: pago ? 'pago' : 'aguardando' })
 }

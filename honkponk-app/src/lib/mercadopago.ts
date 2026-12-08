@@ -60,7 +60,7 @@ function isHonkPonk(description: string | null): boolean {
 }
 
 function isRetrospectiva(description: string | null): boolean {
-  return (description || '').toLowerCase().startsWith('retrospectiva')
+  return /^(retrospectiva|for you)/.test((description || '').toLowerCase())
 }
 
 const toCents = (v: unknown) => Math.round((typeof v === 'number' ? v : 0) * 100)

@@ -361,7 +361,7 @@ function RetrospectivaCard({ mp }: { mp: MpSummary | null }) {
   return (
     <Card delay={540}>
       <div className="flex items-baseline justify-between gap-3 mb-4">
-        <div className="text-sm font-bold">Retrospectiva <span className="text-white/40 font-normal">· site de presente</span></div>
+        <div className="text-sm font-bold">For You <span className="text-white/40 font-normal">· site de presente</span></div>
         <div className="text-xs text-white/40 tabular-nums">{retro.count} venda{retro.count === 1 ? '' : 's'}</div>
       </div>
       <div className="grid grid-cols-3 gap-3 mb-4">
