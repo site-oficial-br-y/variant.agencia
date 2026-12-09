@@ -292,27 +292,32 @@ a{color:inherit}
 .fd{position:absolute;inset:0;overflow:hidden;pointer-events:none;animation:fdEntra .7s ease both}
 @keyframes fdEntra{from{opacity:0;transform:scale(1.08)}}
 .fd i,.fd b{position:absolute;display:block}
-.fd-bolhas i{border-radius:50%;opacity:.85;will-change:transform}
-.fd-bolhas i:nth-child(1){width:90cqw;height:90cqw;left:-30cqw;top:-20cqw;background:radial-gradient(closest-side,var(--acento),transparent);animation:boia1 9s ease-in-out infinite alternate}
-.fd-bolhas i:nth-child(2){width:70cqw;height:70cqw;right:-25cqw;top:35%;background:radial-gradient(closest-side,var(--fundo2),transparent);opacity:1;animation:boia2 11s ease-in-out infinite alternate}
-.fd-bolhas i:nth-child(3){width:60cqw;height:60cqw;left:10%;bottom:-25cqw;background:radial-gradient(closest-side,color-mix(in srgb,var(--acento) 55%,#ffb347),transparent);opacity:.55;animation:boia1 13s ease-in-out infinite alternate-reverse}
+.fd{--quente:color-mix(in srgb,var(--acento) 55%,#ffb347);--frio:color-mix(in srgb,var(--fundo2) 70%,#3b2a6b)}
+.fd:before{content:"";position:absolute;inset:-20%;z-index:0}
+.fd>i{border-radius:50%;filter:blur(38px);will-change:transform;z-index:0}
+.fd:after{content:"";position:absolute;inset:0;z-index:0;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fd-parts,.fd-leitura{z-index:1}
+/* aurora: manchas de cor que se misturam */
+.fd-aurora:before{background:linear-gradient(170deg,var(--fundo2),var(--fundo) 60%)}
+.fd-aurora i:nth-child(1){width:110cqw;height:90cqw;left:-35cqw;top:-25cqw;background:var(--acento);opacity:.55;animation:boia1 10s ease-in-out infinite alternate}
+.fd-aurora i:nth-child(2){width:90cqw;height:90cqw;right:-40cqw;top:30%;background:var(--frio);opacity:.8;animation:boia2 12s ease-in-out infinite alternate}
+.fd-aurora i:nth-child(3){width:80cqw;height:70cqw;left:0;bottom:-30cqw;background:var(--quente);opacity:.4;animation:boia1 14s ease-in-out infinite alternate-reverse}
+/* maré: degradê diagonal que respira */
+.fd-mare:before{background:linear-gradient(155deg,color-mix(in srgb,var(--acento) 70%,var(--fundo)) 0%,var(--fundo2) 38%,var(--fundo) 70%,color-mix(in srgb,var(--frio) 80%,var(--fundo)) 100%);background-size:100% 160%;animation:mare 12s ease-in-out infinite alternate}
+.fd-mare i:nth-child(1){width:90cqw;height:90cqw;right:-30cqw;bottom:-20cqw;background:var(--quente);opacity:.35;animation:boia2 11s ease-in-out infinite alternate}
+@keyframes mare{to{background-position:0 100%}}
+/* luz: redemoinho suave de cor girando */
+.fd-luz:before{background:var(--fundo)}
+.fd-luz i:nth-child(1){left:50%;top:40%;width:170cqw;height:170cqw;margin:-85cqw 0 0 -85cqw;filter:blur(60px);opacity:.75;background:conic-gradient(from 0deg,var(--acento),var(--fundo2),var(--frio),var(--quente),var(--acento));animation:gira 22s linear infinite}
+.fd-luz i:nth-child(2){left:-10%;right:-10%;bottom:-10%;height:55%;border-radius:0;filter:none;background:linear-gradient(transparent,var(--fundo) 80%)}
+@keyframes gira{to{transform:rotate(1turn)}}
+/* nascer: luz quente subindo do pé da tela */
+.fd-nascer:before{background:linear-gradient(180deg,var(--fundo) 0%,var(--fundo2) 55%,color-mix(in srgb,var(--acento) 60%,var(--fundo2)) 100%)}
+.fd-nascer i:nth-child(1){width:150cqw;height:90cqw;left:-25cqw;bottom:-45cqw;background:var(--quente);opacity:.55;animation:nasce 8s ease-in-out infinite alternate}
+.fd-nascer i:nth-child(2){width:70cqw;height:70cqw;right:-25cqw;top:-20cqw;background:var(--frio);opacity:.5;animation:boia2 13s ease-in-out infinite alternate}
+@keyframes nasce{to{transform:translateY(-14cqw) scale(1.15)}}
 @keyframes boia1{to{transform:translate(18cqw,22cqw) scale(1.25)}}
 @keyframes boia2{to{transform:translate(-22cqw,-18cqw) scale(.85)}}
-.fd-listras i{inset:-60%;background:repeating-linear-gradient(-35deg,transparent 0 26px,color-mix(in srgb,var(--acento) 14%,transparent) 26px 52px);animation:desliza 14s linear infinite}
-@keyframes desliza{to{transform:translate(104px,0)}}
-.fd-listras:after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 55%,var(--fundo) 30%,transparent 80%)}
-.fd-aneis i{left:50%;top:38%;width:180cqw;height:180cqw;margin:-90cqw 0 0 -90cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,color-mix(in srgb,var(--acento) 20%,transparent) 22px 24px);animation:pulsaAnel 6s ease-in-out infinite}
-.fd-aneis i:nth-child(2){left:85%;top:85%;width:120cqw;height:120cqw;margin:-60cqw 0 0 -60cqw;opacity:.6;animation-delay:-3s}
-@keyframes pulsaAnel{50%{transform:scale(1.12) rotate(8deg)}}
-.fd-ondas svg{position:absolute;inset:0;width:100%;height:100%}
-.onda{animation:ondula 7s ease-in-out infinite alternate;transform-origin:center}
-.onda.o0{fill:color-mix(in srgb,var(--acento) 35%,transparent)}
-.onda.o1{fill:color-mix(in srgb,var(--acento) 55%,var(--fundo2));opacity:.7;animation-duration:9s;animation-direction:alternate-reverse}
-.onda.o2{fill:var(--fundo2);opacity:.9;animation-duration:11s}
-@keyframes ondula{to{transform:translateY(-40px) scaleY(1.15)}}
-.fd-grade i{inset:-20%;background-image:linear-gradient(color-mix(in srgb,var(--acento) 25%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--acento) 25%,transparent) 1px,transparent 1px);background-size:38px 38px;transform:perspective(500px) rotateX(55deg) translateY(30%);transform-origin:50% 100%;animation:gradeAnda 3s linear infinite}
-@keyframes gradeAnda{to{background-position:0 38px}}
-.fd-grade b{left:50%;bottom:52%;width:70cqw;height:70cqw;margin-left:-35cqw;border-radius:50%;background:linear-gradient(var(--acento),color-mix(in srgb,var(--acento) 40%,#ffb347));opacity:.55;mask:repeating-linear-gradient(#000 0 14px,transparent 14px 20px);-webkit-mask:repeating-linear-gradient(#000 0 14px,transparent 14px 20px)}
 @media (prefers-reduced-motion:reduce){.fd *{animation:none!important}}
 .cr-musica-capa{width:96px;height:96px;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .cr-musica-tipo{display:block;font-style:normal;font-size:12px;margin-top:6px;color:#4ade80}

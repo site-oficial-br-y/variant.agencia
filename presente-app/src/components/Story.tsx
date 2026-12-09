@@ -299,7 +299,7 @@ const MOTIVO: Record<Presente['ocasiao'], Particula[]> = {
   pai: ['estrela', 'confete'],
   aniversario: ['balao', 'confete'],
 }
-const BASES = ['bolhas', 'ondas', 'aneis', 'listras'] as const
+const BASES = ['aurora', 'mare', 'luz', 'nascer'] as const
 const CORES_CONFETE = ['var(--acento)', '#ffd65a', '#7fd0ff', '#ff8fb1', '#b8e07a', '#ffffff']
 
 function formaSvg(t: Particula, cor: string) {
@@ -321,16 +321,9 @@ function Fundo({ variante, ocasiao }: { variante: number; ocasiao: Presente['oca
   }), [tipo, variante])
   return (
     <div className={'fd fd-' + base} aria-hidden>
-      {base === 'bolhas' && <><i /><i /><i /></>}
-      {base === 'listras' && <i />}
-      {base === 'aneis' && <><i /><i /></>}
-      {base === 'ondas' && (
-        <svg viewBox="0 0 400 800" preserveAspectRatio="none">
-          {[0, 1, 2].map(k => (
-            <path key={k} className={'onda o' + k} d={`M0 ${560 + k * 70} C 100 ${510 + k * 70}, 200 ${630 + k * 70}, 400 ${560 + k * 70} L400 800 L0 800Z`} />
-          ))}
-        </svg>
-      )}
+      {base === 'aurora' && <><i /><i /><i /></>}
+      {base === 'mare' && <i />}
+      {base !== 'aurora' && base !== 'mare' && <><i /><i /></>}
       <div className={'fd-parts' + (sobe ? ' sobe' : '') + (tipo === 'estrela' ? ' brilha' : '')}>
         {parts.map((p, i) => (
           <span key={i} style={{ left: `${p.x}%`, width: p.tam, height: p.tam * (tipo === 'balao' ? 1.45 : tipo === 'petala' ? 1.5 : tipo === 'confete' ? 1.6 : 1), animationDuration: `${p.dur}s`, animationDelay: `${p.atraso}s`, opacity: p.opa, ['--gira' as any]: `${p.gira}deg`, ['--bal' as any]: `${p.balanco}px` }}>
