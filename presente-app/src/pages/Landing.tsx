@@ -5,7 +5,7 @@ import type { Ocasiao, Presente } from '../lib/tipos'
 import { navega } from '../App'
 import qrcode from 'qrcode-generator'
 
-const QR_DEMO = (() => { const q = qrcode(0, 'M'); q.addData('https://retrospectiva.vininami16.workers.dev'); q.make(); return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) })()
+const QR_DEMO = (() => { const q = qrcode(0, 'M'); q.addData(location.origin); q.make(); return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) })()
 
 const DEMO: Presente = {
   ocasiao: 'namoro', para: 'Mãe', de: 'seu filho', desde: '2004-03-12',
@@ -88,7 +88,7 @@ export function Landing() {
         <div className="ld-entrega-grade">
           <div className="ld-ent rv">
             <div className="ld-ent-vis ld-ent-zap">
-              <div className="ld-zap-bolha">Fiz uma coisa pra você ❤️<u>retrospectiva.vininami16.workers.dev/p/…</u><small>21:04 ✓✓</small></div>
+              <div className="ld-zap-bolha"><div className="ld-zap-prev"><img src="/icone.png" alt="" /><div><b>Pra Marina ❤️</b><span>Toque pra abrir seu presente</span></div></div>Fiz uma coisa pra você<small>21:04 ✓✓</small></div>
             </div>
             <h3>Link</h3>
             <p>Manda no WhatsApp, no Direct ou onde quiser. Perfeito pra surpreender de longe ou à meia-noite do aniversário.</p>
