@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 // Mercado Pago, mas o external_reference não tem "|", então o webhook do
 // Honk Ponk ignora esses pagamentos e nenhum plano é ativado por engano.
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
-const RETRO_URL = process.env.RETRO_URL || 'https://retrospectiva.vininami16.workers.dev'
+const RETRO_URL = process.env.RETRO_URL || 'https://retrospectiva.foryou-presentes.workers.dev'
 const PRECO = 9.9
 
 export async function POST(request: NextRequest) {
