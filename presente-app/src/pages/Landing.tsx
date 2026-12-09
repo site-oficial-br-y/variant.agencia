@@ -3,6 +3,9 @@ import { Story } from '../components/Story'
 import { TEMAS } from '../lib/tipos'
 import type { Ocasiao, Presente } from '../lib/tipos'
 import { navega } from '../App'
+import qrcode from 'qrcode-generator'
+
+const QR_DEMO = (() => { const q = qrcode(0, 'M'); q.addData('https://retrospectiva.vininami16.workers.dev'); q.make(); return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) })()
 
 const DEMO: Presente = {
   ocasiao: 'namoro', para: 'Mãe', de: 'seu filho', desde: '2004-03-12',
@@ -59,7 +62,7 @@ export function Landing() {
         <div className="ld-hero-txt">
           <p className="ld-sobre">Presente digital · pronto em 5 minutos</p>
           <h1>A história de vocês, <span className="serif">em retrospectiva.</span></h1>
-          <p className="ld-lead">Fotos, a música de vocês e uma mensagem, montadas numa retrospectiva animada. Você manda o link e a pessoa abre no celular, sem baixar nada.</p>
+          <p className="ld-lead">Fotos, a música de vocês e uma mensagem, montadas numa retrospectiva animada. Você manda por link ou entrega num QR code, e a pessoa abre no celular, sem baixar nada.</p>
           <div className="ld-cta">
             <button className="ld-btn" onClick={() => ir()}>Criar meu presente</button>
             <span>R$ 9,90 · pagamento único</span>
@@ -74,9 +77,30 @@ export function Landing() {
       <section className="ld-passos">
         {[['01', 'Escolhe a ocasião', 'Namoro, mãe, pai, amizade, aniversário ou Natal. Cada uma tem sua paleta e seus textos.'],
           ['02', 'Sobe as fotos e a música', 'Até 10 fotos com legenda, qualquer música do YouTube e a data em que tudo começou.'],
-          ['03', 'Paga o Pix e manda o link', 'Liberou na hora. A pessoa abre, toca na tela e a retrospectiva começa com a música.']].map(([n, t, d]) => (
+          ['03', 'Paga o Pix e entrega', 'Liberou na hora: você recebe o link e o QR code. A pessoa abre, toca na tela e a retrospectiva começa com a música.']].map(([n, t, d]) => (
           <div key={n} className="ld-passo rv"><em className="serif">{n}</em><h3>{t}</h3><p>{d}</p></div>
         ))}
+      </section>
+
+      <section className="ld-entrega">
+        <h2 className="rv">Entrega do <span className="serif">seu jeito</span></h2>
+        <p className="ld-entrega-sub rv">Todo presente vem com as duas opções. Usa a que combinar com o momento.</p>
+        <div className="ld-entrega-grade">
+          <div className="ld-ent rv">
+            <div className="ld-ent-vis ld-ent-zap">
+              <div className="ld-zap-bolha">Fiz uma coisa pra você ❤️<u>retrospectiva.vininami16.workers.dev/p/…</u><small>21:04 ✓✓</small></div>
+            </div>
+            <h3>Link</h3>
+            <p>Manda no WhatsApp, no Direct ou onde quiser. Perfeito pra surpreender de longe ou à meia-noite do aniversário.</p>
+          </div>
+          <div className="ld-ent rv" style={{ transitionDelay: '90ms' }}>
+            <div className="ld-ent-vis ld-ent-qr">
+              <div className="ld-qr-cartao"><div className="ld-qr" dangerouslySetInnerHTML={{ __html: QR_DEMO }} /><span className="serif">Aponta a câmera</span></div>
+            </div>
+            <h3>QR code</h3>
+            <p>Imprime num cartão, cola na caixa do presente ou no buquê. A pessoa aponta a câmera e a retrospectiva começa ali, na sua frente.</p>
+          </div>
+        </div>
       </section>
 
       <section className="ld-ocasioes">
@@ -99,7 +123,8 @@ export function Landing() {
         {[['A pessoa precisa ter Spotify ou baixar app?', 'Não. Abre direto no navegador do celular. A música toca dentro da página.'],
           ['Quanto tempo o presente fica no ar?', 'Pra sempre. Pagou uma vez, o link não expira.'],
           ['Posso colocar qualquer música?', 'Qualquer uma que esteja no YouTube e que o dono permita tocar fora de lá. A gente avisa se não der.'],
-          ['E se eu errar alguma coisa?', 'Confere tudo na prévia antes de pagar. Ela mostra exatamente o que a pessoa vai ver.']].map(([q, r]) => (
+          ['Como eu entrego o presente?', 'Do jeito que preferir: pelo link (WhatsApp, Instagram, onde quiser) ou pelo QR code, que dá pra imprimir num cartão ou colar no presente físico. Os dois chegam juntos depois do pagamento.'],
+          ['E se eu errar alguma coisa?', 'Confere tudo na prévia antes de pagar. E mesmo depois de pago, dá pra corrigir nomes, textos e fotos pelo link de edição.']].map(([q, r]) => (
           <details key={q} className="rv"><summary>{q}</summary><p>{r}</p></details>
         ))}
       </section>
