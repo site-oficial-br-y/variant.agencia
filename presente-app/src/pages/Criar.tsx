@@ -34,6 +34,7 @@ export function Criar() {
   const [aba, setAba] = useState<'motivos' | 'vales' | 'roleta' | 'quiz'>('motivos')
   const [fotos, setFotos] = useState<FotoLocal[]>([])
   const [previaAberta, setPreviaAberta] = useState(false)
+  const [aberturas, setAberturas] = useState(0)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const tema = TEMAS[ocasiao]
@@ -135,14 +136,14 @@ export function Criar() {
 
           <Secao n="4" t={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
             <p className="cr-dica" style={{ marginTop: -8, marginBottom: 6 }}>Coloque o mês e o ano em cada foto pra montar a <b>linha do tempo</b> de vocês.</p>
-            <p className="cr-dica" style={{ marginTop: -8, marginBottom: 12 }}>Marque a <b>capa</b>: ela vira a capa do álbum na primeira tela.</p>
+            <p className="cr-dica" style={{ marginTop: -8, marginBottom: 12 }}>A foto marcada com ★ vira a <b>capa do álbum</b>: é a primeira coisa que a pessoa vê, antes de apertar o play.</p>
             <div className="cr-fotos">
               {fotos.map((f, i) => (
                 <div key={f.id} className="cr-foto">
                   <div className="cr-foto-img" style={{ backgroundImage: `url(${f.url})` }}>
                     {f.estado === 'enviando' && <span className="giro" />}
                     {f.estado === 'erro' && <button className="cr-reenviar" onClick={() => enviaFoto(f)}>Reenviar</button>}
-                    <button className={'cr-capa-btn' + (capa === i ? ' on' : '')} onClick={() => setCapa(i)}>{capa === i ? '★ Capa' : '☆ Capa'}</button>
+                    <button className={'cr-capa-btn' + (capa === i ? ' on' : '')} onClick={() => setCapa(i)}>{capa === i ? '★ Capa do álbum' : '☆ Usar de capa'}</button>
                     <div className="cr-foto-acoes">
                       <button onClick={() => move(i, -1)} aria-label="Mover pra esquerda">←</button>
                       <button onClick={() => move(i, 1)} aria-label="Mover pra direita">→</button>
@@ -219,7 +220,7 @@ export function Criar() {
           </Secao>
 
           <div className="cr-pagar">
-            <button className="cr-ver" onClick={() => setPreviaAberta(true)}>Ver prévia</button>
+            <button className="cr-ver" onClick={() => { setAberturas(n => n + 1); setPreviaAberta(true) }}>Ver prévia</button>
             <button className="cr-btn" disabled={enviando} onClick={pagar}>{enviando ? 'Preparando pagamento…' : `Finalizar · R$ ${PRECO.toFixed(2).replace('.', ',')}`}</button>
             {erro && <p className="cr-erro">{erro}</p>}
             <p className="cr-dica">Pagamento único. O link fica no ar pra sempre. Ao finalizar você aceita os <a href="/termos" target="_blank">termos</a> e a <a href="/privacidade" target="_blank">privacidade</a>.</p>
@@ -227,7 +228,7 @@ export function Criar() {
         </main>
 
         <aside className={'cr-previa' + (previaAberta ? ' aberta' : '')}>
-          <div className="cr-celular"><Story key={[ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, ceuLocal?.nome, ceuHora, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa /></div>
+          <div className="cr-celular"><Story key={[aberturas, ocasiao, fotos.length, desde ? 1 : 0, musica ? 1 : 0, mensagem ? 1 : 0, ceu, numeros, ceuLocal?.nome, ceuHora, presente.motivos?.length, presente.vales?.length, presente.roleta?.length, presente.quiz ? 1 : 0].join('-')} presente={presente} previa /></div>
           <button className="cr-fechar" onClick={() => setPreviaAberta(false)}>Fechar prévia</button>
         </aside>
       </div>

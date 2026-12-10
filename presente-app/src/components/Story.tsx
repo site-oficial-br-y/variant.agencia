@@ -156,6 +156,7 @@ export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { 
           <div className="pl-topo"><span>⌄</span><div><small>Tocando agora</small><b>Pra {presente.para || '…'}</b></div><span>⋯</span></div>
           <div className="pl-capa">
             {capaUrl ? <img src={capaUrl} alt="" /> : <div className="pl-capa-vazia"><Fita /></div>}
+            {previa && <span className="pl-capa-tag">capa do álbum</span>}
           </div>
           <div className="pl-info">
             <div><b>{presente.musica?.titulo || `Retrospectiva de ${presente.para || '…'}`}</b><span>{presente.musica?.artista || `com amor, ${presente.de || '…'}`}</span></div>
@@ -170,7 +171,7 @@ export function Story({ presente, previa = false, autoAbrir = false, aoFim }: { 
             <svg viewBox="0 0 24 24" className="cheio"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
             <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3" /></svg>
           </div>
-          <p className="pl-dica">Aperta o play ▶</p>
+          <p className="pl-dica">{previa ? 'É assim que a pessoa vai receber. Aperta o play ▶ pra começar' : 'Aperta o play ▶'}</p>
         </div>
       )}
       {aberto && (
