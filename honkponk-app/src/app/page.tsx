@@ -149,21 +149,44 @@ export default function HomePage() {
             <span className="hp-label">Recursos</span>
             <h2 className="hp-h2">Feito pra quem vive<br /><span className="hp-rosa">de fechar cliente.</span></h2>
           </div>
-          <div className="hp-bento">
+          <div className="hp-bento" onMouseMove={e => { const c = (e.target as HTMLElement).closest('.hp-b') as HTMLElement | null; if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`) }}>
+            <i className="hp-blob hp-blob1" aria-hidden /><i className="hp-blob hp-blob2" aria-hidden /><i className="hp-blob hp-blob3" aria-hidden />
             <div className="reveal hp-b hp-b1">
               <small>Filtro inteligente</small>
               <h3>Só aparece quem precisa do seu serviço.</h3>
               <p>Vende site? Some quem já tem. Vende tráfego? Aparece quem tem pouca presença online.</p>
               <div className="hp-tags"><span className="on">sem site</span><span>poucas avaliações</span><span>presença fraca</span></div>
+              <div className="hp-filtro" aria-hidden>
+                <div><b>Pizzaria do Zé</b><em>sem site</em></div>
+                <div className="sai"><b>Burger House</b><em className="tem">tem site</em></div>
+                <div><b>Doceria da Bia</b><em>sem site</em></div>
+              </div>
             </div>
             <div className="reveal hp-b hp-b2">
               <small>Contato pronto</small>
               <h3>WhatsApp, Instagram e telefone.</h3>
-              <div className="hp-zap">Oi! Vi que a barbearia ainda não tem site. Posso te mostrar uma ideia? 🙂</div>
+              <div className="hp-canais" aria-hidden><span className="wa">WhatsApp</span><span className="ig">Instagram</span><span className="tel">Telefone</span></div>
+              <div className="hp-zap">Oi! Vi que a barbearia ainda não tem site. Posso te mostrar uma ideia? 🙂<small>✓✓</small></div>
+              <div className="hp-resp" aria-hidden><div className="hp-digitando"><i /><i /><i /></div><div className="hp-zap-in">Opa! Tava precisando mesmo. Quanto fica? 👀</div></div>
+              <div className="hp-fechou" aria-hidden><b>Lead respondeu</b><span>mensagem pronta, é só enviar</span></div>
             </div>
-            <div className="reveal hp-b hp-b3"><small>Dados reais</small><h3>Negócios de verdade, atualizados.</h3></div>
-            <div className="reveal hp-b hp-b4"><small>Agência</small><h3>Exporta tudo pra Excel.</h3></div>
-            <div className="reveal hp-b hp-b5"><small>Velocidade</small><h3>Resultado em segundos.</h3></div>
+            <div className="reveal hp-b hp-b3">
+              <small>Dados reais</small><h3>Negócios de verdade, atualizados.</h3>
+              <div className="hp-mapa" aria-hidden><i style={{ left: '18%', top: '30%' }} /><i style={{ left: '46%', top: '58%', animationDelay: '.6s' }} /><i style={{ left: '72%', top: '26%', animationDelay: '1.2s' }} /><i style={{ left: '30%', top: '72%', animationDelay: '1.8s' }} /><span>★ 4,8 · 312 avaliações</span></div>
+            </div>
+            <div className="reveal hp-b hp-b4">
+              <small>Agência</small><h3>Exporta tudo pra Excel.</h3>
+              <div className="hp-planilha" aria-hidden>
+                <div className="cab"><span>Empresa</span><span>WhatsApp</span><span>Nota</span></div>
+                <div><span>Pizzaria do Zé</span><span>(11) 9…</span><span>4,9</span></div>
+                <div><span>Clínica Sorriso</span><span>(21) 9…</span><span>4,8</span></div>
+                <div><span>Auto Lopes</span><span>(13) 9…</span><span>4,7</span></div>
+              </div>
+            </div>
+            <div className="reveal hp-b hp-b5">
+              <div><small>Velocidade</small><h3>Resultado em segundos.</h3></div>
+              <div className="hp-vel" aria-hidden><div className="barra"><i /></div><span>32 empresas encontradas</span></div>
+            </div>
           </div>
         </div>
       </section>
@@ -279,19 +302,65 @@ export default function HomePage() {
         .hp-passo em{font-style:normal;font-size:3.4rem;font-weight:900;letter-spacing:-.05em;color:rgba(232,121,160,.25);line-height:1}
         .hp-passo h3{font-size:1.2rem;font-weight:800;margin:14px 0 8px;letter-spacing:-.02em}
         .hp-passo p{font-size:.92rem;color:rgba(255,255,255,.5);line-height:1.65;max-width:300px}
-        .hp-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-        .hp-b{border-radius:24px;padding:28px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:transform .25s,border-color .25s}
-        .hp-b:hover{transform:translateY(-3px);border-color:rgba(232,121,160,.35)}
+        .hp-bento{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;isolation:isolate}
+        .hp-blob{position:absolute;border-radius:50%;filter:blur(70px);z-index:-1;pointer-events:none;opacity:.55;animation:hpBlob 14s ease-in-out infinite alternate}
+        .hp-blob1{width:420px;height:420px;left:-60px;top:-40px;background:#c2185b}
+        .hp-blob2{width:360px;height:360px;right:-40px;top:30%;background:#7c3aed;animation-duration:18s;animation-direction:alternate-reverse}
+        .hp-blob3{width:300px;height:300px;left:40%;bottom:-80px;background:#f59e0b;opacity:.28;animation-duration:22s}
+        @keyframes hpBlob{to{transform:translate(60px,40px) scale(1.15)}}
+        .hp-b{position:relative;overflow:hidden;border-radius:26px;padding:28px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025) 55%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 20px 50px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
+        .hp-b::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(420px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.13),transparent 45%);pointer-events:none;transition:opacity .3s}
+        .hp-b::after{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);opacity:.6;pointer-events:none}
+        .hp-b:hover{transform:translateY(-4px);border-color:rgba(248,182,200,.35)}
+        .hp-b>*{position:relative}
+        .hp-zap small{display:block;text-align:right;font-size:.7rem;color:#53bdeb;margin-top:4px}
+        .hp-filtro{margin-top:18px;display:grid;gap:8px}
+        .hp-filtro div{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:.85rem}
+        .hp-filtro em{font-style:normal;font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(232,121,160,.18);color:#f8b6c8}
+        .hp-filtro em.tem{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45)}
+        .hp-filtro .sai{animation:hpSai 5s ease-in-out infinite}
+        @keyframes hpSai{0%,30%{opacity:1;max-height:50px;transform:none}45%,85%{opacity:0;max-height:0;padding-block:0;margin-top:-8px;border-width:0;transform:translateX(30px)}100%{opacity:1;max-height:50px;transform:none}}
+        .hp-canais{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+        .hp-canais span{font-size:.72rem;font-weight:800;padding:6px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.12)}
+        .hp-canais .wa{background:rgba(37,211,102,.16);color:#86efac}.hp-canais .ig{background:rgba(225,48,108,.16);color:#f9a8d4}.hp-canais .tel{background:rgba(255,255,255,.07);color:rgba(255,255,255,.7)}
+        .hp-digitando{display:inline-flex;gap:4px;margin-top:10px;padding:10px 14px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.07)}
+        .hp-digitando i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.6);animation:hpPonto 1.2s infinite}
+        .hp-digitando i:nth-child(2){animation-delay:.15s}.hp-digitando i:nth-child(3){animation-delay:.3s}
+        @keyframes hpPonto{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+        .hp-resp{position:relative;height:64px;margin-top:10px}
+        .hp-resp>*{position:absolute;left:0;top:0}
+        .hp-resp .hp-digitando{margin-top:0;animation:hpTroca1 6s infinite}
+        .hp-zap-in{max-width:88%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:.88rem;line-height:1.45;animation:hpTroca2 6s infinite}
+        @keyframes hpTroca1{0%,40%{opacity:1}45%,100%{opacity:0}}
+        @keyframes hpTroca2{0%,42%{opacity:0;transform:translateY(8px)}50%,100%{opacity:1;transform:none}}
+        .hp-fechou{margin-top:18px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(74,222,128,.16),rgba(74,222,128,.04));border:1px solid rgba(74,222,128,.3)}
+        .hp-fechou b{display:block;color:#86efac;font-size:.95rem}
+        .hp-fechou span{font-size:.78rem;color:rgba(255,255,255,.55)}
+        .hp-mapa{position:relative;height:110px;margin-top:16px;border-radius:16px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 22px),rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+        .hp-mapa i{position:absolute;width:10px;height:10px;border-radius:50%;background:#e879a0;box-shadow:0 0 0 0 rgba(232,121,160,.6);animation:hpPin 2.4s infinite}
+        @keyframes hpPin{70%{box-shadow:0 0 0 14px rgba(232,121,160,0)}100%{box-shadow:0 0 0 0 rgba(232,121,160,0)}}
+        .hp-mapa span{position:absolute;right:10px;bottom:10px;font-size:.72rem;font-weight:800;color:#fbbf24;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:99px}
+        .hp-planilha{margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);font-size:.75rem}
+        .hp-planilha div{display:grid;grid-template-columns:1.5fr 1fr .6fr;gap:8px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.75)}
+        .hp-planilha .cab{background:rgba(33,163,102,.28);color:#bbf7d0;font-weight:800;border-top:0}
+        .hp-planilha span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .hp-b5{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+        .hp-vel{flex:1;min-width:240px;max-width:520px}
+        .hp-vel .barra{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+        .hp-vel .barra i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e879a0,#c2185b);animation:hpBarra 3.2s cubic-bezier(.2,.8,.2,1) infinite}
+        @keyframes hpBarra{0%{width:0}55%,100%{width:100%}}
+        .hp-vel span{display:block;margin-top:10px;font-size:.85rem;font-weight:700;color:rgba(255,255,255,.7)}
+        @media (prefers-reduced-motion:reduce){.hp-resp .hp-digitando{display:none}.hp-zap-in{animation:none;opacity:1}.hp-blob,.hp-filtro .sai,.hp-digitando i,.hp-mapa i,.hp-vel .barra i{animation:none}.hp-vel .barra i{width:100%}}
         .hp-b small{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#e879a0}
         .hp-b h3{font-size:1.35rem;font-weight:900;letter-spacing:-.03em;margin:12px 0 10px;line-height:1.15}
-        .hp-b p{font-size:.9rem;color:rgba(255,255,255,.5);line-height:1.6}
-        .hp-b1{grid-column:span 4;background:linear-gradient(135deg,rgba(232,121,160,.14),rgba(255,255,255,.03))}
+        .hp-b p{font-size:.9rem;color:rgba(255,255,255,.55);line-height:1.6}
+        .hp-b1{grid-column:span 4;background:linear-gradient(160deg,rgba(232,121,160,.2),rgba(255,255,255,.03) 60%)}
         .hp-b2{grid-column:span 2;grid-row:span 2}
         .hp-b3,.hp-b4{grid-column:span 2}
         .hp-b5{grid-column:span 6}
         .hp-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-        .hp-tags span{font-size:.75rem;font-weight:700;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.55)}
-        .hp-tags span.on{background:#e879a0;color:#fff}
+        .hp-tags span{font-size:.75rem;font-weight:700;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6)}
+        .hp-tags span.on{background:#e879a0;border-color:#e879a0;color:#fff}
         .hp-zap{margin-top:18px;background:#005c4b;border-radius:18px 18px 18px 4px;padding:14px 16px;font-size:.88rem;line-height:1.5}
         .hp-depo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
         .hp-com{display:flex;gap:14px;padding:22px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
