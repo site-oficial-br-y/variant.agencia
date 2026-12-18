@@ -1,0 +1,8 @@
+VOZ KOKORO (gratis, roda no seu PC)
+
+1. Instale o Python: https://www.python.org/downloads/  (marque "Add Python to PATH")
+2. Instale o eSpeak NG (arquivo .msi): https://github.com/espeak-ng/espeak-ng/releases
+3. Dois cliques em instalar.bat
+4. Dois cliques em testar.bat  -> a voz fala uma frase de teste
+
+Trocar a voz: abra falar.py no Bloco de Notas e mude VOZ para 'pm_alex' ou 'pm_santa'.
