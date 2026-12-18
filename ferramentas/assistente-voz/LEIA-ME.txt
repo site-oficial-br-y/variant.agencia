@@ -1,0 +1,35 @@
+ASSISTENTE DE LIGACAO (voz Dora, roda no seu PC)
+
+O QUE ELE FAZ
+Voce liga pra empresa. Quando atenderem, aperta ENTER. Ele se apresenta,
+ouve a pessoa, pensa com o Claude e responde com a voz da Dora, sozinho,
+ate a conversa acabar. Tudo aparece escrito na tela preta tambem.
+
+1. INSTALAR (uma vez)
+   Dois cliques em instalar.bat e espere terminar.
+
+2. CHAVE DO CLAUDE (uma vez)
+   O "cerebro" e o Claude pela API, que e pago por uso (centavos por ligacao).
+   a) Crie uma conta em console.anthropic.com e coloque credito (minimo US$ 5).
+   b) Em "API Keys", crie uma chave.
+   c) Abra o cmd e rode (trocando pela sua chave):
+        setx ANTHROPIC_API_KEY "sua-chave-aqui"
+   d) Feche e abra o cmd de novo.
+   Nunca mande essa chave pra ninguem nem cole em chat.
+
+3. CONFIGURAR
+   Abra config.json no Bloco de Notas e preencha:
+   - "empresa": nome da empresa que voce vai ligar (ou deixe vazio)
+   - "preco", "cidade", "objetivo": do seu jeito
+   - "voz": pf_dora (feminina), pm_alex ou pm_santa (masculinas)
+   - "pausa_segundos": quanto silencio ele espera antes de responder
+
+4. USAR
+   Dois cliques em iniciar.bat. Na primeira vez ele baixa o reconhecimento de fala.
+   Fique 1 segundo em silencio quando ele "medir o barulho".
+   Ligue pra empresa e, quando atenderem, aperte ENTER.
+
+SOM
+- Ele ouve pelo microfone padrao do PC e fala pela saida padrao.
+- Sem caixa de som: use o cabo virtual (VB-CABLE). Rode ver-dispositivos.bat
+  pra ver os nomes e coloque em "entrada_audio" e "saida_audio" no config.json.

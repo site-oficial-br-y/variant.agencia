@@ -1,0 +1,16 @@
+{
+  "nome": "Vinícius",
+  "cidade": "Santos",
+  "empresa": "",
+  "oferta": "criação de site profissional, com botão de WhatsApp e aparecendo no Google",
+  "preco": "a partir de R$ 800",
+  "objetivo": "Conseguir autorização pra mandar um exemplo de site no WhatsApp e confirmar o número.",
+  "voz": "pf_dora",
+  "velocidade": 1.0,
+  "pausa_segundos": 1.2,
+  "modelo_fala": "small",
+  "modelo_claude": "claude-opus-5-5",
+  "esforco": "low",
+  "entrada_audio": "",
+  "saida_audio": ""
+}
