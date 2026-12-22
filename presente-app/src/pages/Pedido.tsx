@@ -32,6 +32,10 @@ export function Pedido({ id }: { id: string }) {
   useEffect(() => {
     if (status !== 'pago') return
     try {
+      if (!localStorage.getItem('ga-compra-' + id)) {
+        localStorage.setItem('ga-compra-' + id, '1')
+        ;(window as any).gtag?.('event', 'purchase', { transaction_id: id, value: 9.9, currency: 'BRL', items: [{ item_id: 'retrospectiva', item_name: 'For You', price: 9.9, quantity: 1 }] })
+      }
       localStorage.removeItem('retrospectiva-rascunho')
       const meus = JSON.parse(localStorage.getItem('foryou-meus') || '[]')
       if (!meus.some((m: any) => m.id === id)) localStorage.setItem('foryou-meus', JSON.stringify([{ id, chave: dados?.chave || '', para: '', em: new Date().toISOString() }, ...meus].slice(0, 30)))

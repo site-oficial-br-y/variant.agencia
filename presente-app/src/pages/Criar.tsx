@@ -98,7 +98,8 @@ export function Criar() {
         const meus = JSON.parse(localStorage.getItem('foryou-meus') || '[]')
         localStorage.setItem('foryou-meus', JSON.stringify([{ id: d.id, chave: d.chave, para: para.trim(), em: new Date().toISOString() }, ...meus.filter((m: any) => m.id !== d.id)].slice(0, 30)))
       } catch { /* */ }
-      if (d.checkout) { location.href = d.checkout; return }
+      try { (window as any).gtag?.('event', 'begin_checkout', { value: 9.9, currency: 'BRL' }) } catch { /* */ }
+      if (d.checkout) { setTimeout(() => { location.href = d.checkout }, 250); return }
       navega('/pedido/' + d.id)
     } catch (e: any) {
       setErro(e.message || 'Sem conexão. Tente de novo.')
