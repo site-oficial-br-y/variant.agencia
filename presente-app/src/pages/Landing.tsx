@@ -39,6 +39,7 @@ export function Landing() {
     els.forEach(e => io.observe(e))
     return () => io.disconnect()
   }, [])
+  const natal = (() => { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 25 })()
   const ir = (o?: Ocasiao) => navega('/criar' + (o ? `?ocasiao=${o}` : ''))
 
   return (
@@ -60,13 +61,20 @@ export function Landing() {
       </div>
       <section className="ld-hero">
         <div className="ld-hero-txt">
-          <p className="ld-sobre">Presente digital · pronto em 5 minutos</p>
-          <h1>A história de vocês, <span className="serif">em retrospectiva.</span></h1>
-          <p className="ld-lead">Fotos, a música de vocês e uma mensagem, montadas numa retrospectiva animada. Você manda por link ou entrega num QR code, e a pessoa abre no celular, sem baixar nada.</p>
+          {natal ? <>
+            <p className="ld-sobre">Presente de Natal · pronto em 5 minutos</p>
+            <h1>Sem tempo pro presente? <span className="serif">Esse fica pronto hoje.</span></h1>
+            <p className="ld-lead">As fotos e a música de vocês viram uma retrospectiva animada. Você manda o link no WhatsApp e a pessoa abre no celular, até na noite de Natal.</p>
+          </> : <>
+            <p className="ld-sobre">Presente digital · pronto em 5 minutos</p>
+            <h1>A história de vocês, <span className="serif">em retrospectiva.</span></h1>
+            <p className="ld-lead">Fotos, a música de vocês e uma mensagem, montadas numa retrospectiva animada. Você manda por link ou entrega num QR code, e a pessoa abre no celular, sem baixar nada.</p>
+          </>}
           <div className="ld-cta">
             <button className="ld-btn" onClick={() => ir()}>Criar meu presente</button>
-            <span>R$ 9,90 · pagamento único</span>
+            <a className="ld-btn2" href="/natal-mae.html" target="_blank" rel="noopener">Ver um pronto</a>
           </div>
+          <p className="ld-confia">Você vê a prévia antes de pagar · Pix ou cartão pelo Mercado Pago</p>
         </div>
         <div className="ld-hero-tel">
           <div className="ld-celular"><Story key={ciclo} presente={DEMO} previa autoAbrir aoFim={() => setTimeout(() => setCiclo(c => c + 1), 3500)} /></div>

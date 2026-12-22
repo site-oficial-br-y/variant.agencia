@@ -168,6 +168,9 @@ a{color:inherit}
 .ld-lead{font-size:18px;line-height:1.6;color:rgba(243,235,230,.68);max-width:520px}
 .ld-cta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:30px}
 .ld-cta span{font-size:14px;font-weight:600;color:rgba(243,235,230,.5)}
+.ld-btn2{display:inline-block;color:#f3ebe6;font-weight:700;font-size:16px;padding:17px 24px;border-radius:16px;border:1.5px solid rgba(243,235,230,.22);text-decoration:none;transition:border-color .2s}
+.ld-btn2:hover{border-color:rgba(243,235,230,.5)}
+.ld-confia{margin-top:16px;font-size:13px;font-weight:600;color:rgba(243,235,230,.5);line-height:1.5}
 .ld-btn{border:0;background:var(--vinho);color:#fff;font-weight:800;font-size:17px;padding:18px 28px;border-radius:16px;box-shadow:0 16px 40px rgba(229,36,47,.35);transition:transform .2s}
 .ld-btn:hover{transform:translateY(-2px)}
 .ld-hero-tel{display:flex;flex-direction:column;align-items:center;gap:12px;transform:rotate(2deg)}
