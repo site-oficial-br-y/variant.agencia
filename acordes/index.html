@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1e22">
+<title>Mão Sonora</title>
+<style>
+:root{--bg:#0b1e22;--ink:#eaf3ec;--dim:rgba(234,243,236,.55);--lime:#d4ff4f;--coral:#ff6b4a;--line:rgba(234,243,236,.14)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:grayscale(.85) contrast(1.1) brightness(.55)}
+#fx{position:absolute;inset:0;width:100%;height:100%}
+.tint{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 20% 90%,rgba(11,30,34,.2),rgba(11,30,34,.85) 75%),linear-gradient(180deg,rgba(11,30,34,.6),transparent 30%,transparent 60%,rgba(11,30,34,.9))}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-2%,-4%)}}
+
+.top{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-weight:900;letter-spacing:-.03em;font-size:17px}
+.logo span{color:var(--lime)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(11,30,34,.55);backdrop-filter:blur(6px)}
+.seg button{font:inherit;font-size:12px;font-weight:700;color:var(--dim);background:none;border:0;padding:7px 13px;border-radius:999px;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--ink);color:var(--bg)}
+
+.now{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom) + 26px);max-width:62%}
+.now small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+#chord{font-size:clamp(84px,24vw,190px);font-weight:900;letter-spacing:-.06em;line-height:.82;color:var(--ink);transition:color .2s}
+#chord.on{color:var(--lime);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.86) translateY(8px);opacity:.4}}
+#notes{margin-top:12px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.04em;min-height:1em}
+#count{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(212,255,79,.12);color:var(--lime)}
+
+.map{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
+.map div{display:flex;align-items:center;justify-content:flex-end;gap:9px;font-size:12px;color:var(--dim);padding:4px 8px;border-radius:8px;transition:.2s}
+.map b{font-weight:800;color:var(--ink);min-width:46px;text-align:right;font-size:14px}
+.map i{font-style:normal;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);font-size:11px}
+.map div.on{background:var(--lime);color:var(--bg);transform:translateX(-6px)}
+.map div.on b{color:var(--bg)}.map div.on i{border-color:rgba(11,30,34,.3)}
+
+.hint{position:absolute;left:18px;top:calc(env(safe-area-inset-top) + 64px);font-size:12px;color:var(--dim);max-width:230px;line-height:1.5}
+
+#start{position:absolute;inset:0;background:var(--bg);display:grid;grid-template-rows:1fr auto;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 28px);overflow:hidden}
+#start .big{align-self:end;font-size:clamp(64px,19vw,150px);font-weight:900;letter-spacing:-.065em;line-height:.84}
+#start .big em{font-style:normal;color:var(--lime);display:block;padding-left:.5em}
+#start .big span{color:var(--coral)}
+#start .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;margin-top:26px}
+#start p{font-size:14px;line-height:1.55;color:var(--dim);max-width:340px}
+#start p b{color:var(--ink)}
+#go{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:999px;background:var(--lime);color:var(--bg);padding:18px 26px;cursor:pointer;white-space:nowrap;transition:transform .15s}
+#go:active{transform:scale(.95)}
+#go[disabled]{opacity:.5}
+#start .waves{position:absolute;right:-12%;top:8%;width:70%;opacity:.5;pointer-events:none}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;color:var(--dim);background:rgba(11,30,34,.8);padding:12px 18px;border-radius:12px;text-align:center;max-width:80%}
+@media (max-width:560px){.map{right:8px}.map div{padding:3px 6px;font-size:0;gap:6px}.map b{font-size:13px;min-width:40px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="cam" playsinline muted></video>
+  <canvas id="fx"></canvas>
+  <div class="tint"></div>
+  <div class="grain"></div>
+
+  <div class="top">
+    <div class="logo">mão<span>.</span>sonora</div>
+    <div class="seg" id="mode"><button class="on" data-m="pad">Pad</button><button data-m="arp">Arpejo</button><button data-m="pluck">Batida</button></div>
+  </div>
+  <div class="hint">Levante os dedos: cada quantidade é um acorde. Mão fechada silencia. Mão no alto deixa o som mais brilhante.</div>
+
+  <div class="map" id="map"></div>
+
+  <div class="now">
+    <small>Tocando</small>
+    <div id="chord">—</div>
+    <div id="notes"></div>
+    <div id="count">0 dedos</div>
+  </div>
+  <div id="status" hidden></div>
+
+  <div id="start">
+    <svg class="waves" viewBox="0 0 200 200" fill="none" stroke="#d4ff4f" stroke-width="1.2"><path d="M0 100 Q25 20 50 100 T100 100 T150 100 T200 100"/><path d="M0 110 Q25 50 50 110 T100 110 T150 110 T200 110" stroke="#ff6b4a"/><path d="M0 120 Q25 80 50 120 T100 120 T150 120 T200 120" opacity=".5"/></svg>
+    <div class="big">Toque<em>com a</em><span>mão.</span></div>
+    <div class="row">
+      <p>A câmera lê seus dedos e transforma cada sinal num acorde. <b>1 dedo é Dó, 2 é Sol, 3 é Lá menor…</b> Com as duas mãos vai até 10.</p>
+      <button id="go">Começar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {FilesetResolver,HandLandmarker} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs";
+const WASM="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm";
+const MODEL="https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+
+const CHORDS=[
+  null,
+  {n:"C",  pt:"Dó",          m:[48,55,60,64]},
+  {n:"G",  pt:"Sol",         m:[43,55,59,62]},
+  {n:"Am", pt:"Lá menor",    m:[45,57,60,64]},
+  {n:"F",  pt:"Fá",          m:[41,53,57,60]},
+  {n:"Dm", pt:"Ré menor",    m:[50,57,62,65]},
+  {n:"Em", pt:"Mi menor",    m:[40,55,59,64]},
+  {n:"G7", pt:"Sol com 7ª",  m:[43,53,59,62]},
+  {n:"C7M",pt:"Dó com 7ª maior",m:[48,59,64,67]},
+  {n:"F7M",pt:"Fá com 7ª maior",m:[41,57,60,64]},
+  {n:"Am7",pt:"Lá menor com 7ª",m:[45,55,60,64]}
+];
+const NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const $=id=>document.getElementById(id);
+
+$("map").innerHTML=CHORDS.map((c,i)=>c?`<div data-i="${i}">${c.pt}<b>${c.n}</b><i>${i}</i></div>`:"").join("");
+
+let A,master,filter,wet,analyser,mode="pad",voice=null,arpTimer=null,cur=0,bright=.5;
+function initAudio(){
+  A=new (window.AudioContext||window.webkitAudioContext)();
+  filter=A.createBiquadFilter();filter.type="lowpass";filter.frequency.value=1800;filter.Q.value=4;
+  const comp=A.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;
+  master=A.createGain();master.gain.value=.8;
+  const conv=A.createConvolver(),len=A.sampleRate*2.6,ir=A.createBuffer(2,len,A.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+  conv.buffer=ir;wet=A.createGain();wet.gain.value=.38;
+  analyser=A.createAnalyser();analyser.fftSize=256;
+  filter.connect(comp);comp.connect(master);comp.connect(conv);conv.connect(wet);wet.connect(master);
+  master.connect(analyser);analyser.connect(A.destination);
+}
+function stopVoice(){
+  clearInterval(arpTimer);arpTimer=null;
+  if(!voice)return;const v=voice;voice=null;const t=A.currentTime;
+  v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.35);
+  v.osc.forEach(o=>o.stop(t+.4));
+}
+function pluck(m,t,len=.5,vol=.22){
+  const o=A.createOscillator(),o2=A.createOscillator(),g=A.createGain();
+  o.type="triangle";o2.type="sawtooth";o.frequency.value=o2.frequency.value=hz(m);o2.detune.value=6;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+  const g2=A.createGain();g2.gain.value=.35;o.connect(g);o2.connect(g2).connect(g);g.connect(filter);
+  o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05);
+}
+function play(i){
+  stopVoice();
+  if(!i)return;
+  const ch=CHORDS[i].m,t=A.currentTime;
+  if(mode==="pad"){
+    const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.connect(filter);
+    const osc=[];
+    ch.forEach(m=>[-8,8].forEach(d=>{const o=A.createOscillator();o.type="sawtooth";o.frequency.value=hz(m);o.detune.value=d;o.connect(g);o.start(t);osc.push(o)}));
+    const sub=A.createOscillator();sub.type="sine";sub.frequency.value=hz(ch[0]-12);sub.connect(g);sub.start(t);osc.push(sub);
+    voice={g,osc};
+  }else if(mode==="arp"){
+    const seq=[...ch,ch[2]+12,ch[1]+12,ch[3]],step=.13;let k=0,next=t+.02;
+    const tick=()=>{while(next<A.currentTime+.2){pluck(seq[k%seq.length],next,.55,.2);k++;next+=step}};
+    tick();arpTimer=setInterval(tick,50);
+  }else{
+    const step=.42;let next=t+.02,k=0;
+    const tick=()=>{while(next<A.currentTime+.25){ch.forEach((m,j)=>pluck(m+(k%2?12:0)*(j==3),next+j*.018,k%2?.3:.9,.15));pluck(ch[0]-12,next,.7,.25);k++;next+=step}};
+    tick();arpTimer=setInterval(tick,60);
+  }
+}
+
+const d2=(a,b,r)=>Math.hypot((a.x-b.x)*r,a.y-b.y,(a.z-b.z)*r);
+function fingers(L,r){
+  let n=0;const w=L[0];
+  [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>{if(d2(w,L[t],r)>d2(w,L[p],r)*1.12)n++});
+  const palm=d2(L[5],L[17],r);
+  if(d2(L[4],L[17],r)>palm*1.55&&d2(L[4],L[5],r)>d2(L[3],L[5],r)*1.05)n++;
+  return n;
+}
+
+function setChord(i){
+  if(i===cur)return;cur=i;
+  if(A)play(i);
+  const c=$("chord");c.classList.remove("on");void c.offsetWidth;
+  c.textContent=i?CHORDS[i].n:"—";if(i)c.classList.add("on");
+  $("notes").textContent=i?CHORDS[i].pt+" · "+CHORDS[i].m.map(m=>NAMES[m%12]).join(" "):"silêncio";
+  document.querySelectorAll("#map div").forEach(d=>d.classList.toggle("on",+d.dataset.i===i));
+}
+
+$("mode").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
+  document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b));const c=cur;cur=-1;setChord(c)};
+
+const video=$("cam"),cv=$("fx"),cx=cv.getContext("2d");
+let hands=null,lastT=-1,cand=0,candN=0,lastSeen=0;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+size();addEventListener("resize",size);
+
+const LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function mapPt(p){
+  const W=cv.width,H=cv.height,vw=video.videoWidth||W,vh=video.videoHeight||H,s=Math.max(W/vw,H/vh);
+  return [W-((p.x*vw)*s+(W-vw*s)/2),(p.y*vh)*s+(H-vh*s)/2];
+}
+
+const fbuf=new Uint8Array(128);
+function loop(){
+  requestAnimationFrame(loop);
+  if(!hands||video.readyState<2)return;
+  const now=performance.now();
+  let res=null;
+  if(video.currentTime!==lastT){lastT=video.currentTime;res=hands.detectForVideo(video,now)}
+  if(res){
+    const r=(video.videoWidth||1)/(video.videoHeight||1);
+    let total=0,top=1;
+    res.landmarks.forEach(L=>{total+=fingers(L,r);top=Math.min(top,L[0].y)});
+    if(res.landmarks.length)lastSeen=now;
+    const n=res.landmarks.length?Math.min(total,10):(now-lastSeen>350?0:cur);
+    if(n===cand)candN++;else{cand=n;candN=1}
+    if(candN>=3)setChord(cand);
+    $("count").textContent=res.landmarks.length?`${total} ${total==1?"dedo":"dedos"} · ${res.landmarks.length} ${res.landmarks.length>1?"mãos":"mão"}`:"nenhuma mão";
+    if(res.landmarks.length&&A){bright+=((1-top)-bright)*.2;filter.frequency.setTargetAtTime(250*Math.pow(28,Math.max(0,Math.min(1,bright*1.25-.1))),A.currentTime,.05)}
+    draw(res.landmarks);
+  }
+}
+function draw(all){
+  const W=cv.width,H=cv.height,k=devicePixelRatio;cx.clearRect(0,0,W,H);
+  let lvl=0;if(analyser){analyser.getByteTimeDomainData(fbuf);for(const v of fbuf)lvl=Math.max(lvl,Math.abs(v-128));lvl/=128}
+  all.forEach(L=>{
+    const P=L.map(mapPt);
+    cx.lineCap="round";cx.strokeStyle="rgba(212,255,79,.85)";cx.lineWidth=3*k;cx.shadowColor="#d4ff4f";cx.shadowBlur=14*k;
+    cx.beginPath();LINKS.forEach(([a,b])=>{cx.moveTo(...P[a]);cx.lineTo(...P[b])});cx.stroke();
+    cx.shadowBlur=0;
+    [4,8,12,16,20].forEach(t=>{const [x,y]=P[t];cx.fillStyle="#ff6b4a";cx.beginPath();cx.arc(x,y,(6+lvl*26)*k,0,7);cx.fill()});
+    const [x,y]=P[9];cx.strokeStyle=`rgba(255,107,74,${.25+lvl})`;cx.lineWidth=2*k;
+    for(let i=1;i<=3;i++){cx.beginPath();cx.arc(x,y,(40+i*28+lvl*120)*k,0,7);cx.stroke()}
+  });
+}
+
+function status(t){const s=$("status");s.textContent=t;s.hidden=!t}
+
+$("go").onclick=async()=>{
+  $("go").disabled=true;
+  try{initAudio()}catch(e){}
+  $("start").hidden=true;status("Abrindo a câmera…");
+  try{
+    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+    await video.play();
+  }catch(e){status("Sem acesso à câmera. Abra pelo link https e permita a câmera.");return}
+  status("Carregando leitor de mãos…");
+  try{
+    const fs=await FilesetResolver.forVisionTasks(WASM);
+    const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.6,minTrackingConfidence:.5});
+    try{hands=await HandLandmarker.createFromOptions(fs,opt("GPU"))}catch(e){hands=await HandLandmarker.createFromOptions(fs,opt("CPU"))}
+  }catch(e){status("Não consegui carregar o leitor de mãos. Precisa de internet.");return}
+  status("");setChord(0);loop();
+};
+</script>
+</body>
+</html>
