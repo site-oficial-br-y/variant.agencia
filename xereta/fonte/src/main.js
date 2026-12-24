@@ -1,7 +1,7 @@
 import gsap from 'gsap';import {ScrollTrigger} from 'gsap/ScrollTrigger';import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
 // ==== DADOS DA LOJA: preencher aqui ====
-const LOJA={zap:'5511914041504',vender:'5511996370022',insta:'brechoxereta',horario:'',rua:'https://www.google.com/maps/embed?pb=!4v1798150868513!6m8!1m7!1sPxq2E_NvbX8xZPYJ9ITJ0A!2m2!1d-23.580953563813!2d-46.63787233558568!3f138.11954474768004!4f1.6343691656548458!5f0.7820865974627469',end:'Rua Dr. José de Queirós Aranha, 60, Vila Mariana, São Paulo'};
+const LOJA={zap:'5511914041504',vender:'5511996370022',insta:'brechoxereta',rua:'https://www.google.com/maps/embed?pb=!4v1798150868513!6m8!1m7!1sPxq2E_NvbX8xZPYJ9ITJ0A!2m2!1d-23.580953563813!2d-46.63787233558568!3f138.11954474768004!4f1.6343691656548458!5f0.7820865974627469',end:'Rua Dr. José de Queirós Aranha, 74, Vila Mariana, São Paulo'};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],I=window.IM,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,HV=matchMedia('(hover:hover)').matches,mob=()=>innerWidth<=860;
 let lenis=null;if(!RM&&HV){lenis=new Lenis({lerp:.11});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 const goTo=h=>{const e=$(h),y=h==='#inicio'?0:e.getBoundingClientRect().top+scrollY-(mob()?48:40);lenis?lenis.scrollTo(y,{duration:1.3}):scrollTo({top:y,behavior:RM?'auto':'smooth'})};
@@ -30,12 +30,12 @@ let sx=null,sy;im.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY})
 const PL=[['araras','Araras cheias','38% 50%'],['dentro','Infantil e meias','50% 50%'],['arara2','A vitrine','60% 40%'],['bebe','Roupa de bebê','35% 50%']];
 $('.pls').innerHTML=PL.map(([k,n,o],i)=>`<button class="pl" aria-expanded="${i===0}"><img src="${I[k]}" alt="" style="object-position:${o}" loading="lazy"><b>${n}</b></button>`).join('');const pls=$$('.pl'),op=b=>pls.forEach(x=>x.setAttribute('aria-expanded',x===b));pls.forEach(b=>{b.onclick=()=>op(b);b.onfocus=()=>b.matches(':focus-visible')&&op(b);if(HV)b.onmouseenter=()=>op(b)});
 // visit
-$('#rota').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent('Brechó Xereta, '+LOJA.end);$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(LOJA.end)}catch{const t=document.createElement('textarea');t.value=LOJA.end;document.body.append(t);t.select();document.execCommand('copy');t.remove()}toast('Endereço copiado')};
+$('#rota').href='https://maps.app.goo.gl/GCAx5mMCpBYUuMTq5';$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(LOJA.end)}catch{const t=document.createElement('textarea');t.value=LOJA.end;document.body.append(t);t.select();document.execCommand('copy');t.remove()}toast('Endereço copiado')};
 // street view + map: each frame loads once, on demand
 const mp=$('.mp'),fr={},show=(k,src,title)=>{if(!navigator.onLine)return toast('Sem internet pra abrir o mapa');if(!fr[k]){const f=fr[k]=document.createElement('iframe');f.title=title;f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.src=src;mp.append(f)}for(const q in fr)fr[q].style.zIndex=q===k?2:1;if(!RM)gsap.fromTo(fr[k],{clipPath:`inset(0% 0% 0% ${k==='mapa'?100:0}% round 26px)`,opacity:.4},{clipPath:'inset(0% 0% 0% 0% round 26px)',opacity:1,duration:.8,ease:'power4.inOut'})};
 const mapa=()=>show('mapa','https://www.google.com/maps?output=embed&z=17&q='+encodeURIComponent(LOJA.end),'Mapa do Brechó Xereta'),rua=()=>show('rua',LOJA.rua,'Street View da rua do Brechó Xereta');$('#vm').onclick=()=>LOJA.rua?rua():mapa();
 const sw=$$('.sw button'),sf=fluid($('.sw'));if(LOJA.rua){$('.sw').hidden=false;$('#vm .bt span').textContent='Ver a rua da loja';sw.forEach((b,i)=>b.onclick=()=>{sw.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));sf(b);i?mapa():rua()})}
-if(LOJA.horario){$('.hr').hidden=false;$('.hr').textContent=LOJA.horario}
+const hj={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'America/Sao_Paulo'}).format(new Date())];$$('.hr div').forEach(d=>d.classList.toggle('hj',d.dataset.d.split(' ').includes(String(hj))));
 // contacts
 $$('[data-zap]').forEach(a=>{a.href=zap('Oi! Vi o site do brechó.');a.target='_blank';a.rel='noopener'});
 $('[data-n=zap]').href=zap('Oi! Vi o site do brechó e quero saber mais.');$('[data-n=vender]').href=zap('Oi! Vi o site do brechó e quero vender minhas peças. Como funciona?',LOJA.vender);
