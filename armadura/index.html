@@ -172,7 +172,7 @@ const CFG = {
   ROT_BASE: 14, ROT_GAIN: 160,
   LOST_MS: 600,
   MAX_PR: 1.5,
-  CLAP: { riseDb: 12, overFloorDb: 15, minDb: -52, hfDb: -11, decayDb: 9, decayMs: 70, refrMs: 120, minGap: 0.15, maxGap: 0.7, lockS: 1.2 },
+  CLAP: { riseDb: 10, overFloorDb: 9, minDb: -64, hfDb: -12, decayDb: 6, decayMs: 110, refrMs: 60, minGap: 0.12, maxGap: 0.9, lockS: 0.6, quietS: 0.3, confirmS: 0.36 },
   ASSEMBLE: { collar: 0.0, jaw_a: 0.22, jaw_b: 0.36, shell: 0.56, faceplate: 1.22, ignite: 1.95 },
   PILOT: 'VINI',
   COLORS: { graphite: 0x2a2d33, copper: 0xb86a3c, visor: 0xc8ff3a },
@@ -720,24 +720,28 @@ const Sfx = {
 const WORKLET = `
 class Clap extends AudioWorkletProcessor{
  constructor(o){super();const c=o.processorOptions;this.c=c;this.hop=Math.max(64,Math.round(sampleRate*0.005));this.n=0;this.acc=0;this.accH=0;this.px=0;this.ph=0;
-  this.a=Math.exp(-2*Math.PI*1500/sampleRate);this.hist=[];this.floor=-60;this.cand=null;this.refr=0;this.first=-1;this.lock=0;this.t=0;this.lt=0;this.lmax=-120;}
+  this.a=Math.exp(-2*Math.PI*1500/sampleRate);this.hist=[];this.floor=-60;this.cand=null;this.refr=0;this.first=-1;this.lock=0;this.t=0;this.lt=0;this.lmax=-120;this.prevOn=-9;this.pend=null;}
  process(inp){const ch=inp[0]&&inp[0][0];if(!ch)return true;const a=this.a;
   for(let i=0;i<ch.length;i++){const x=ch[i];const h=a*(this.ph+x-this.px);this.px=x;this.ph=h;this.acc+=x*x;this.accH+=h*h;if(++this.n>=this.hop){this.frame();this.n=0;this.acc=0;this.accH=0;}}
   return true;}
  frame(){const c=this.c;this.t+=this.hop/sampleRate;const t=this.t;
   const e=10*Math.log10(this.acc/this.hop+1e-12),eh=10*Math.log10(this.accH/this.hop+1e-12);
-  const h=this.hist;const mn=h.length?Math.min.apply(null,h):e;h.push(e);if(h.length>5)h.shift();
-  if(!this.cand&&t>this.refr){this.floor+=(e-this.floor)*(e<this.floor?0.25:0.008);}
-  if(!this.cand&&t>this.refr&&e>this.floor+c.overFloorDb&&e>c.minDb&&(e-mn)>c.riseDb&&(eh-e)>c.hfDb){this.cand={t:t,peak:e,hf:eh-e,rise:e-mn};}
-  if(this.cand){const cd=this.cand;if(e>cd.peak)cd.peak=e;
+  const h=this.hist;const mn=h.length?Math.min.apply(null,h):eh;h.push(eh);if(h.length>6)h.shift();
+  if(!this.cand&&t>this.refr){this.floor+=(eh-this.floor)*(eh<this.floor?0.2:0.004);}
+  if(this.pend&&t>=this.pend.t){this.port.postMessage({type:'clap',n:2,peak:this.pend.peak,gap:this.pend.gap});this.port.postMessage({type:'double'});this.pend=null;this.first=-1;this.lock=t+c.lockS;}
+  if(!this.cand&&t>this.refr&&eh>this.floor+c.overFloorDb&&eh>c.minDb&&(eh-mn)>c.riseDb&&(eh-e)>c.hfDb){
+   if(this.pend){this.pend=null;this.first=-1;this.port.postMessage({type:'clap',n:0});}
+   this.cand={t:t,peak:eh,hf:eh-e,rise:eh-mn,quiet:t-this.prevOn};this.prevOn=t;}
+  if(this.cand){const cd=this.cand;if(eh>cd.peak)cd.peak=eh;
    if(t-cd.t>=c.decayMs/1000){this.cand=null;this.refr=t+c.refrMs/1000;
-    if(e<cd.peak-c.decayDb)this.clap(cd);else this.port.postMessage({type:'reject',peak:cd.peak,tail:e});}}
+    if(eh<cd.peak-c.decayDb)this.clap(cd);else{this.first=-1;this.port.postMessage({type:'reject',peak:cd.peak,tail:eh});}}}
   if(e>this.lmax)this.lmax=e;
   if(t-this.lt>0.04){this.port.postMessage({type:'lvl',e:this.lmax,floor:this.floor});this.lt=t;this.lmax=-120;}}
- clap(cd){const c=this.c,t=cd.t;if(t<this.lock){return;}
+ clap(cd){const c=this.c,t=cd.t;if(t<this.lock)return;
   const gap=this.first>0?t-this.first:-1;
-  if(gap>=c.minGap&&gap<=c.maxGap){this.port.postMessage({type:'clap',n:2,peak:cd.peak,gap:gap});this.port.postMessage({type:'double'});this.first=-1;this.lock=t+c.lockS;}
-  else{this.first=t;this.port.postMessage({type:'clap',n:1,peak:cd.peak,hf:cd.hf,rise:cd.rise});}}
+  if(gap>=c.minGap&&gap<=c.maxGap){this.pend={t:t+c.confirmS,peak:cd.peak,gap:gap};}
+  else if(cd.quiet>=c.quietS){this.first=t;this.port.postMessage({type:'clap',n:1,peak:cd.peak,hf:cd.hf,rise:cd.rise});}
+  else this.first=-1;}
 }
 registerProcessor('clap',Clap);`;
 
