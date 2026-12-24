@@ -1,0 +1,11 @@
+exec(open('py/fix.py').read().split("ed('src/index.html'")[0])
+ed('src/index.html',[('<img src="%terno%" alt="" loading="lazy"><span class="ig">','<span class="fd" aria-hidden="true"></span><span class="ig">')])
+ed('src/style.css',[
+('.ins img{position:absolute;inset:0;object-position:50% 12%;transition:transform 1.200s var(--e)}','.fd{position:absolute;inset:-22% -12%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;transform:rotate(-7deg);transition:transform 1.200s var(--e)}.fd span{display:flex;flex-direction:column;gap:10px;animation:fd 26s ease-in-out infinite alternate}.fd span:nth-child(2){animation-direction:alternate-reverse}.fd span:nth-child(3){animation-duration:34s}.fd img{flex:none;height:auto;border-radius:14px}@keyframes fd{from{transform:translateY(-2%)}to{transform:translateY(-24%)}}'),
+('.ins:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,40,15,.94),rgba(9,40,15,.1) 60%)}','.ins:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,40,15,.97) 8%,rgba(9,40,15,.72) 30%,transparent 58%)}'),
+('.ins:hover img{transform:scale(1.050)}','.ins:hover .fd{transform:rotate(-3deg) scale(1.06)}'),
+('border-radius:20px;background:var(--g);transform:scaleY(0);transform-origin:50% 100%;transition:transform .55s var(--e)}','background:var(--g);clip-path:inset(100% 0 0 0 round 20px);transition:clip-path .5s var(--e)}'),
+('.ln a:hover:before{transform:none}','.ln a:hover:before{clip-path:inset(0 0 0 0 round 20px)}'),
+('@media(prefers-reduced-motion:reduce){','@media(prefers-reduced-motion:reduce){.fd span{animation:none!important}')])
+ed('src/main.js',[("$('.it em').textContent=","const qi=$('.qd img').src,FD=[['fem','4/5','50% 30%'],['calc','1/1','72% 80%'],['araras','4/5','40% 60%'],['inf','1/1','30% 70%'],['bebe','1/1','42% 60%'],['quadro','4/5','50% 50%'],['arara2','1/1','45% 50%'],['dentro','4/5','100% 40%'],['calc','4/5','22% 80%'],['araras','1/1','80% 40%'],['inf','4/5','95% 40%'],['fem','1/1','90% 45%']];$('.fd').innerHTML=[0,1,2].map(c=>'<span>'+FD.filter((_,i)=>i%3===c).map(([k,r,o])=>`<img src=\"${k==='quadro'?qi:I[k]}\" alt=\"\" loading=\"lazy\" style=\"aspect-ratio:${r};object-position:${o}\">`).join('')+'</span>').join('');\n$('.it em').textContent=")])
+ed('build.py',[(" terno arara2'"," arara2'")])
