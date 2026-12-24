@@ -165,7 +165,7 @@ const CFG = {
   FACE_MODEL: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
   HAND_MODEL: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
   WASM: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm',
-  HAND: { openR: 1.9, closeR: 0.95, nearR: 1.7, mergeMs: 300, minGap: 0.15, maxGap: 1.4, lockMs: 900, faceSign: -1, charge: 0.35, pulse: 0.42 },
+  HAND: { openR: 1.5, reopen: 0.35, closeR: 1.0, nearR: 1.8, mergeMs: 350, minGap: 0.15, maxGap: 1.4, lockMs: 900, faceSign: -1, charge: 0.35, pulse: 0.42 },
   FOV_Y: 63,
   HEAD_OFFSET_CM: [0, 2.7, -2.5],
   HELMET_SCALE: 1.08,
@@ -778,7 +778,7 @@ function detect(now) {
 
 // ===== mãos: palmas vistas pela câmera + emissor da palma =====
 let hands = [], lastHandVT = -1;
-const clapS = { armed: false, lastR: 9, lastTwoT: 0, t1: 0, lock: 0 };
+const clapS = { armed: false, lastR: 9, lastTwoT: 0, t1: 0, lock: 0, minR: 9 };
 const emit = {};
 function handInfo(L, label) {
   const vw = crop.vw, vh = crop.vh, P = L.map(p => ({ x: p.x * vw, y: p.y * vh }));
@@ -802,12 +802,13 @@ function clapUpdate(hs, now) {
   if (hs.length >= 2) {
     const a = hs[0], b = hs[1], r = Math.hypot(a.c.x - b.c.x, a.c.y - b.c.y) / ((a.size + b.size) / 2);
     clapS.lastR = r; clapS.lastTwoT = now;
-    if (r > C.openR) clapS.armed = true;
-    else if (clapS.armed && r < C.closeR) clapEvent(now);
-  } else if (clapS.armed && now - clapS.lastTwoT < C.mergeMs && clapS.lastR < C.nearR) clapEvent(now);
+    if (!clapS.armed) { clapS.minR = Math.min(clapS.minR, r); if (r > C.openR || (r > C.closeR + 0.25 && r - clapS.minR > C.reopen)) clapS.armed = true; }
+    else if (r < C.closeR) clapEvent(now);
+  } else if (clapS.armed && now - clapS.lastTwoT < C.mergeMs && clapS.lastR < C.nearR) { clapEvent(now); clapS.minR = 0.5; }
+  else if (!clapS.armed && hs.length === 1 && now - clapS.lastTwoT < C.mergeMs) clapS.minR = Math.min(clapS.minR, 0.5);
 }
 function clapEvent(now) {
-  const C = CFG.HAND; clapS.armed = false;
+  const C = CFG.HAND; clapS.armed = false; clapS.minR = clapS.lastR;
   const gap = (now - clapS.t1) / 1000;
   if (clapS.t1 && gap >= C.minGap && gap <= C.maxGap) {
     clapS.t1 = 0; clapDots = 2; log('palma', 2, gap.toFixed(2));
