@@ -1,0 +1,105 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:G;src:url(g.woff2);font-weight:100 900}
+*{box-sizing:border-box}html,body{margin:0;background:#05070b}#f{position:relative;width:1080px;height:1920px;overflow:hidden;background:#05070b}
+#f>div{position:absolute;inset:0;overflow:hidden}.pc{position:absolute;left:0;top:0;width:1449px;height:2576px;transform-origin:0 0}.pc img.b{position:absolute;inset:0;width:1449px;height:2576px}
+.scr{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}.scr>*{position:absolute;inset:0;width:1600px;height:900px}
+canvas.full{position:absolute;inset:0;width:1080px;height:1920px}#li{position:absolute;inset:0;width:1080px;height:1920px;transform-origin:62% 40%}
+.sh{position:absolute;left:0;right:0;bottom:0;height:1000px;background:linear-gradient(transparent,rgba(5,9,15,.72) 55%,rgba(5,9,15,.86))}
+.cp{position:absolute;left:84px;right:84px;top:1270px;text-align:center;font:700 86px/1.1 G;letter-spacing:-.035em;color:#fff}
+.cp span{display:inline-block;white-space:pre;text-shadow:0 2px 18px rgba(4,10,18,.55),0 0 3px rgba(4,10,18,.5)}.cp b{color:#a9dcff;font-weight:700}
+.cp small{display:block;font:500 48px/1.2 G;letter-spacing:-.02em;margin-top:26px;color:#dbe8f3}
+#f>#dots{inset:1090px 0 auto 0;height:130px;overflow:visible;align-items:center;display:flex;justify-content:center;gap:14px}#dots i{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;background:#1b2632}#dots svg{width:38px;height:38px;fill:#fff}
+</style><div id="f">
+<div id="s1"><div class="pc"><img class="b" src="a/pc.jpg"><div class="scr"><canvas id="ga"></canvas><img id="u0" src="a/ui_summit.png"><img id="u1" src="a/ui_glacier.png"></div></div></div>
+<div id="s2"><canvas class="full" id="gb"></canvas></div>
+<div id="s5"><canvas class="full" id="gc"></canvas></div>
+<div id="s6"><img id="li" src="a/lista.jpg"></div>
+<div id="sh"><div class="sh"></div></div><div id="dots"></div><div id="cap"></div></div>
+<script type="module">
+import {prog,STAGE,FROST} from './gl.js';
+const $=s=>document.querySelector(s),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},io=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},out=x=>1-Math.pow(1-clamp(x),3),seg=(a,b,t)=>clamp((t-a)/(b-a));
+const SS=+(new URLSearchParams(location.search).get('ss')||1.5);
+const img=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>i.decode().then(()=>r(i),()=>r(i));i.onerror=()=>j(u);i.src=u});
+const bez=(cv,w,h)=>{cv.width=w;cv.height=h;return g=>{g.gl.viewport(0,0,w,h);g.w=w;g.h=h}};
+// ---- stages
+const A={},E={};
+async function stage(id,v,w,h,lk,cols){const cv=$(id),set=bez(cv,w,h),g=prog(cv,STAGE);set(g);
+  const [mt,md,jd,fr,mo]=await Promise.all([v?'mv':'mh',v?'mvd':'mhd','jd','frost','mdd'].map(k=>img(`a/${k}.webp`)));
+  g.s('tM',g.tex(mt));g.s('tMd',g.tex(md,false));g.s('tJd',g.tex(jd,false));g.s('tF',g.tex(fr));g.s('tCd',g.tex(mo,false));g.asp=mt.width/mt.height;
+  g.L=[];for(const u of lk){const i=await img(u);g.lr=i.height/i.width;g.L.push(g.tex(i))}
+  g.J={};g.C={};for(const c of cols){g.J[c]=g.tex(await img(`a/p_${c}.webp`));g.C[c]=g.tex(await img(`a/m_${c}.webp`))}g.v=v;return g}
+const R=1400/1419;
+function keys(asp,m){const f=(u,w,h,sx,sy,spin)=>{const a=(u*2-1)*h*R,b=(1-2*w)*h,c=Math.cos(spin),d=Math.sin(spin);return{x:sx-(c*a-d*b),y:sy-(d*a+c*b),h,spin}};
+  return [m?{x:0,y:.075,h:.235,spin:0}:{x:.085*asp,y:-.105,h:.435,spin:0},f(.54,.17,.60,0,.15,.03),f(.787,.45,.66,.02,.15,-.05),null,null,wear(asp,m).j]}
+const wear=(a,m)=>{const h=m?.45:.5,x=m?0:.085*a,y=m?-.075:-.135;return{m:[x,y,h*1180/1653,h],j:{x:x-.012*h,y:y+.32*h-.734*h*.71,h:h*.71,spin:0}}};
+const lj=(a,b,f)=>({x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),h:mix(a.h,b.h,f)-Math.sin(f*Math.PI)*.07*(a.h>.4&&b.h>.4),spin:mix(a.spin,b.spin,f)});
+// o: k01 hero->detail, J, wr, frost, logo, cA,cB,mix, mouse
+function draw(g,t,o){const m=g.v,asp=g.w/g.h,wr=o.wr||0,k=o.k||0,J=o.J,[mx,my]=o.m;
+  g.f('uR',g.w,g.h);g.f('uT',t+3);g.f('uM',mx,my);g.f('uAsp',g.asp);g.f('uZoom',1+.42*k-.34*wr+(o.z||0));g.f('uSink',k*.5*(1-wr));g.f('uFoot',wr);g.f('uWear',ss(.05,.95,wr));g.f('uB',...wear(asp,m).m);
+  g.f('uVeil',m?(o.veil??.55):0);g.f('uFog',k*.93*(1-wr*.9));g.f('uFrost',o.fr||0);g.f('uMix',o.mix||0);g.f('uTilt',.06+.03*k);g.f('uDim',m?0:1);
+  const em=m,lw=em?.264:Math.min(.485*asp,.98),lh=lw*g.lr,ly=(em?.275:.262)-(1-(o.l??1))*.24+k*(1-wr)*.42;g.f('uL',0,ly,lw,lh);g.f('uLogoA',(o.l??1)*(1-ss(.35,.9,k)*(1-wr)));
+  const n=g.L.length,fi=(clamp(mx*.9,-1,1)*.5+.5)*(n-1),f0=Math.min(n-2,Math.floor(fi));g.s('tLa',g.L[f0]);g.s('tLb',g.L[f0+1]);g.f('uBlend',fi-f0);
+  g.f('uJ',J.x+mx*.006,J.y+Math.sin(t*1.7)*.006*(1-k*.5)-(1-(o.j??1))*1.0,J.h*R,J.h);g.f('uSpin',J.spin+Math.sin(t*1.2)*.012-mx*.02+(1-(o.j??1))*.3);
+  g.s('tJa',g.J[o.a]);g.s('tJb',g.J[o.b||o.a]);g.s('tCa',g.C[o.a]);g.s('tCb',g.C[o.b||o.a]);g.draw()}
+// ---- frost scene
+let F,Fk,mk=document.createElement('canvas'),mq;mk.width=270;mk.height=480;mq=mk.getContext('2d');
+async function frost(){const cv=$('#gc'),set=bez(cv,1080*SS,1920*SS);F=prog(cv,FROST);set(F);const [a,b,f,mm]=await Promise.all(['wd','wdd','frost','wdm'].map(k=>img(`a/${k}.webp`)));F.s('tMm',F.tex(mm));F.asp=a.width/a.height;F.s('tM',F.tex(a));F.s('tMd',F.tex(b,false));F.s('tF',F.tex(f));const w=document.createElement('canvas');w.width=w.height=4;F.s('tW',F.tex(w,false));Fk=F.tex(mk,false);F.s('tK',Fk)}
+// hand path that wipes the frost: recomputed from scratch every frame, so any frame can be rendered alone
+const PATH=x=>[270*(.5+.36*Math.sin(x*7.2+.6)),480*(.14+.62*x)];
+function drawF(t,u){mq.globalCompositeOperation='source-over';mq.fillStyle='#000';mq.fillRect(0,0,270,480);mq.globalCompositeOperation='lighter';const p=io(u*1.12);
+  for(let i=0;i<=90*p;i++){const [x,y]=PATH(i/90),r=52,g=mq.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,255,255,.34)');g.addColorStop(1,'rgba(255,255,255,0)');mq.fillStyle=g;mq.fillRect(x-r,y-r,2*r,2*r)}
+  const a=ss(.55,1,u);if(a){mq.fillStyle=`rgba(255,255,255,${a})`;mq.fillRect(0,0,270,480)}
+  F.upd(Fk,mk);F.f('uR',F.w,F.h);F.f('uM',Math.sin(t*1.3)*.6,.2);F.f('uT',t);F.f('uAsp',F.asp);F.f('uP',u);F.f('uFoc',.735);F.f('uTop',0);F.f('uFront',.9);F.draw()}
+// ---- monitor homography
+const Q=[[263,786],[1317.4,713.7],[1267,1473],[246.5,1360.5]];
+function h3(w,h,q){const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,d=dx1*dy2-dx2*dy1,g=(sx*dy2-dx2*sy)/d,k=(dx1*sy-sx*dy1)/d,a=x1-x0+g*x1,b=x3-x0+k*x3,D=y1-y0+g*y1,e=y3-y0+k*y3;
+  return `matrix3d(${[a/w,D/w,0,g/w,b/h,e/h,0,k/h,0,0,1,0,x0,y0,0,1].join()})`}
+$('.scr').style.transform=h3(1600,900,Q);$('.scr').style.filter='contrast(1.05) brightness(1.07) saturate(.95)';
+const B=1080/1449,PJ=[868,1112]; // jacket centre in photo px
+function pc(z){ // z:0 wide, 1 jacket framed exactly like the portrait shot
+  const s=mix(1,2.03,z),k=s*B,wx=PJ[0]*B,wy=PJ[1]*B,tx=mix(wx,540,z),ty=mix(wy,816,z);$('.pc').style.transform=`translate(${tx-PJ[0]*k}px,${ty-PJ[1]*k}px) scale(${k})`}
+// ---- captions: [in,out,html words], each word enters on its own
+const CAP=[[-1,2.0,['fiz ','esse ','site|','com ','*IA']],[2.05,4.0,['o ','logo ','de ','*gelo|','é ','todo ','3D']],[4.05,6.0,['você ','rola ','e ','vê|','cada ','*detalhe']],[6.05,8.5,['troca ','a ','*cor ','e|','vê ','no ','corpo']],[8.55,10.5,['é ','um ','site ','de ','*exemplo|','pra ','mostrar ','pras ','lojas']],[10.55,12.4,['a ','*Honk ','*Ponk ','acha|','quem ','não ','tem ','site']],[12.45,14.5,['liguei ','pra ','uns ','10,|','*um ','atendeu']],[14.55,99,['quanto ','você|','*cobraria?'],['pesquisa ','honkponk ','no ','Google']]];
+const DUR=17;window.DUR=DUR;
+function caps(t){let h='';for(const [a,b,w,sm] of CAP){if(t<a||t>=b)continue;const f=(ws,t0,gap)=>ws.map((x,i)=>{const br=x.endsWith('|');x=x.replace('|','');const k=x[0]==='*';if(k)x=x.slice(1);const u=a<0?1:out((t-t0-i*gap)/.28),e=t>b-.12&&b<90?1-(t-b+.12)/.12:1;
+   return `<span style="opacity:${u*e};transform:translateY(${(1-u)*34}px);filter:${u<1?`blur(${(1-u)*9}px)`:'none'}">${k?`<b>${x}</b>`:x}</span>${br?'<br>':''}`}).join('');
+   h+=`<div class="cp">${f(w,a,.07)}${sm?`<small>${f(sm,15.5,.08)}</small>`:''}</div>`}$('#cap').innerHTML=h;
+   if(t<.0)return}
+$('#dots').innerHTML='<i><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i>'.repeat(10);
+const vis=(id,o,tr='',bl=0)=>{const e=$(id);e.style.visibility=o>0?'visible':'hidden';e.style.opacity=o;e.style.transform=tr;e.style.filter=bl>.05?`blur(${bl}px)`:'none'};
+window.render=t=>{
+  const M=[Math.sin(t*1.9+.4)*.75,Math.cos(t*1.5)*.35];
+  // S1 + S7 monitor
+  const a=t<2.1,z=t>=14.4;let o1=0;
+  if(a||z){const u=a?io(seg(.55,2.0,t)):1-out(seg(14.4,16.2,t));pc(u+(a?.012*t:0)*(1-u));
+    const mixv=a?ss(.35,1.0,t):1-ss(15.3,16.0,t);const m1=a?M:[Math.sin((t-DUR)*1.9+.4)*.75,Math.cos((t-DUR)*1.5)*.35];
+    const up=a?mixv:1-mixv;draw(GA,a?t+DUR:t,{J:GA.K[0],m:m1,a:a?'summit':'glacier',b:a?'glacier':'summit',mix:up<=0?0:up>=1?1:up});
+    $('#u0').style.opacity=a?1-ss(.5,.8,t):ss(15.5,15.8,t);$('#u1').style.opacity=a?ss(.5,.8,t):1-ss(15.5,15.8,t);
+    o1=a?1-ss(1.93,2.07,t):ss(14.4,14.5,t)}
+  vis('#s1',o1);$('#s1').style.zIndex=a?3:3;
+  // S2-S4 portrait
+  let o2=0;if(t>=1.9&&t<8.62){o2=1;const K=GB.K,k=t<4?0:io(seg(3.95,4.55,t)),dr=1+.05*seg(4.5,6,t);let J=lj(K[0],K[1],k),wr=0;
+    if(t>4.95)J=lj(K[1],K[2],io(seg(4.95,5.5,t)));if(t>5.95){const e=io(seg(5.95,6.75,t));J=lj(K[2],K[5],e);wr=ss(6.15,6.95,t)}
+    if(t<4){const p=1+.05*seg(2,4,t);J={...J,h:J.h*p}}
+    const C=[[1.9,'glacier'],[2.9,'summit',.6],[7.0,'black',.42],[7.5,'sand',.42],[8.0,'deep',.42]];let i=0;while(i+1<C.length&&t>=C[i+1][0])i++;const c=C[i],pv=i?C[i-1][1]:c[1],mv=c[2]?seg(c[0],c[0]+c[2],t):0;
+    draw(GB,t,{J,k,wr,m:M,z:.05*seg(2,4,t)+.04*seg(7,8.6,t),a:mv>0&&mv<1?pv:(mv===0&&i?pv:c[1]),b:c[1],mix:mv<1?mv:0,fr:.62*(1-ss(2.0,2.85,t)),veil:.72})}
+  vis('#s2',o2?1-ss(8.5,8.62,t):0);
+  // S5 frost
+  const o5=t>=8.45&&t<10.62;if(o5)drawF(t,seg(8.65,10.2,t));vis('#s5',o5?1-ss(10.46,10.6,t):0,`scale(${1.02+.05*seg(8.5,10.6,t)+.25*ss(10.35,10.6,t)})`,14*ss(10.4,10.6,t));
+  // S6 list
+  const o6=t>=10.4&&t<14.55;if(o6){const c=ss(12.3,12.7,t);$('#li').style.transform=`translateY(${-60*c}px) scale(${1.32-.22*out(seg(10.4,11.2,t))+.06*seg(11,14.5,t)+.22*ss(14.25,14.55,t)})`;$('#li').style.filter=`blur(${12*(1-ss(10.4,10.75,t))+9*c}px) brightness(${1.18-.55*c})`}
+  vis('#s6',o6?1:0);
+  // z-order
+  $('#s5').style.zIndex=t<10.3?1:2;$('#s2').style.zIndex=2;$('#s6').style.zIndex=1;$('#sh').style.zIndex=4;$('#dots').style.zIndex=5;$('#cap').style.zIndex=6;
+  $('#sh').style.opacity=t>=10.4&&t<14.4?.9:t<2?mix(.35,.8,ss(1,2,t)):t<8.5?.62:t<10.4?.5:.35;
+  const od=t>12.4&&t<14.5;$('#dots').style.visibility=od?'visible':'hidden';if(od)[...$('#dots').children].forEach((e,i)=>{const u=out((t-12.45-i*.03)/.3),dead=i!==6?ss(0,.12,t-(12.8+(i>6?i-1:i)*.1)):0,ok=i===6?ss(0,.25,t-13.75):0,x=1-(t>14.38?(t-14.38)/.12:0);
+     e.style.opacity=u*x*mix(1,.32,dead);e.style.transform=`translateY(${(1-u)*40}px) scale(${1+.28*ok-.08*dead+.06*Math.sin(Math.min(1,ok)*Math.PI)})`;e.style.background=ok>0?`rgb(${mix(42,37,ok)},${mix(62,211,ok)},${mix(82,102,ok)})`:'#2a3e52';e.style.zIndex=ok?2:1});
+  caps(t);
+  for(const g of[GA,GB,F])g.gl.finish()};
+await document.fonts.load('700 80px G');
+const em=[-8,-6,-4,-2,0,2,4,6,8].map((_,i)=>`ice/em_${String(i).padStart(3,'0')}.png`),wm=[...Array(21).keys()].filter(i=>i%2==0).map(i=>`f/wm${i}.webp`);
+let GA,GB;const EM=new URLSearchParams(location.search).get('low')?[...Array(9).keys()].map(i=>`f/em${5+i}.webp`):em;
+GA=await stage('#ga',false,Math.round(1600*1.25),Math.round(900*1.25),wm,['summit','glacier']);GA.K=keys(16/9,false);
+GB=await stage('#gb',true,1080*SS,1920*SS,EM,['summit','glacier','black','sand','deep']);GB.K=keys(.5625,true);
+await frost();await Promise.all([...document.images].map(i=>i.decode()));window.ok=1;
+</script>
