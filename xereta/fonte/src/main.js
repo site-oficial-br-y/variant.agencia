@@ -39,6 +39,7 @@ const hj={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[new Intl.DateTimeFormat('en
 // contacts
 $$('[data-zap]').forEach(a=>{a.href=zap('Oi! Vi o site do brechó.');a.target='_blank';a.rel='noopener'});
 $('[data-n=zap]').href=zap('Oi! Vi o site do brechó e quero saber mais.');$('[data-n=vender]').href=zap('Oi! Vi o site do brechó e quero vender minhas peças. Como funciona?',LOJA.vender);
+const qi=$('.qd img').src,FD=[['fem','4/5','50% 30%'],['calc','1/1','72% 80%'],['araras','4/5','40% 60%'],['inf','1/1','30% 70%'],['bebe','1/1','42% 60%'],['quadro','4/5','50% 50%'],['arara2','1/1','45% 50%'],['dentro','4/5','100% 40%'],['calc','4/5','22% 80%'],['araras','1/1','80% 40%'],['inf','4/5','95% 40%'],['fem','1/1','90% 45%']];$('.fd').innerHTML=[0,1,2].map(c=>'<span>'+FD.filter((_,i)=>i%3===c).map(([k,r,o])=>`<img src="${k==='quadro'?qi:I[k]}" alt="" loading="lazy" style="aspect-ratio:${r};object-position:${o}">`).join('')+'</span>').join('');
 $('.it em').textContent='@'+LOJA.insta;$('#ins').href='https://www.instagram.com/'+LOJA.insta+'/';
 // living fabric: green cloth that folds, reacts to the cursor and shifts tone with the scroll
 const cv=$('#bg'),gl=cv.getContext('webgl',{alpha:false,antialias:false});let U=null;const M={x:.5,y:.5,tx:.5,ty:.5,v:0};
