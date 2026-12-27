@@ -140,12 +140,7 @@ section{padding:56px 18px}
  </div>
  <div class="side">
   <h1>O que eu<br>visto <em>hoje?</em></h1>
-  <p class="lead">Arrasta a peça pro lado pra trocar, trava a que você já decidiu e deixa o sorteio achar o resto. O placar diz se a combinação segura.</p>
-  <div class="score">
-   <div class="num" id="num">0<small>/100</small></div>
-   <div class="verdict" id="verdict"><b>—</b><p></p></div>
-   <div class="bar"><i id="bar"></i></div>
-  </div>
+  <p class="lead">Arrasta a peça pro lado pra trocar, trava a que você já decidiu e deixa o sorteio achar o resto.</p>
   <div>
    <div class="lab">Clima</div>
    <div class="seg" id="clima">
@@ -261,10 +256,6 @@ function render(anim){
   sl.querySelector(".tag").innerHTML=`<b>${p.n}</b>${p.cor}`;
   if(anim&&anim.includes(s)){sl.classList.remove("land");void sl.offsetWidth;sl.classList.add("land")}
  });
- const r=now();
- countUp(r.sc);
- $("#verdict").innerHTML=`<b>${r.v}</b><p>${r.why}</p>`;
- const bar=$("#bar");bar.style.width=r.sc+"%";bar.style.background=r.sc>=74?"var(--ink)":r.sc>=58?"#b08a4a":"var(--hot)";
  const sv=$("#save"),k=key();sv.classList.toggle("saved",saved().some(x=>x.k===k));sv.textContent=sv.classList.contains("saved")?"Salvo ✓":"Salvar";
  const ids=SL.map(s=>cur(s).id);
  $$(".pc[data-id]").forEach(e=>e.classList.toggle("cur",ids.includes(e.dataset.id)));
@@ -301,7 +292,7 @@ function drawLooks(){const a=saved(),box=$("#looks");box.innerHTML="";$("#nsaved
  const by=id=>P.find(p=>p.id===id);
  a.forEach(x=>{const t=by(x.t),b=by(x.b),z=by(x.z);if(!t||!b)return;
   const d=document.createElement("div");d.className="lk";
-  d.innerHTML=`<span class="s">${x.s}</span><button class="x" aria-label="Apagar">×</button><img src="${t.src}" alt=""><img src="${b.src}" alt="">${z?`<img class="z" src="${z.src}" alt="">`:""}`;
+  d.innerHTML=`<button class="x" aria-label="Apagar">×</button><img src="${t.src}" alt=""><img src="${b.src}" alt="">${z?`<img class="z" src="${z.src}" alt="">`:""}`;
   d.onclick=e=>{if(e.target.classList.contains("x")){setSaved(saved().filter(y=>y.k!==x.k));render();return}
    if(clima!=="all"&&b.len!==clima)setClima("all");setTo("t",t);setTo("b",b);if(z)setTo("s",z);render(SL);scrollTo({top:0,behavior:"smooth"})};
   box.appendChild(d)})}
