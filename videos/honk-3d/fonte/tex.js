@@ -1,0 +1,5 @@
+const {chromium}=require('playwright')
+;(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:1300},deviceScaleFactor:2})
+await p.goto('file://'+__dirname+'/tex.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300)
+await (await p.$('#card')).screenshot({path:'card.png',omitBackground:true});await (await p.$('#bill')).screenshot({path:'bill.png'})
+await b.close()})()
