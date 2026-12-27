@@ -1,0 +1,14 @@
+<meta charset=utf8><style>@font-face{font-family:G;src:url(g.woff2);font-weight:100 900}*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;background:transparent;overflow:hidden;font-family:G}
+#c{position:absolute;left:90px;right:90px;top:1130px;text-align:center;font:780 76px/1.12 G;letter-spacing:-.025em;color:#fff;filter:drop-shadow(0 4px 18px rgba(0,0,0,.75)) drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+#c span{display:inline-block;margin:0 .13em;transition:none}.k{color:#ff7aa8}
+</style><div id="h" style="position:absolute;left:80px;right:80px;top:250px;text-align:center;font:760 54px/1.15 G;letter-spacing:-.02em;color:#fff;filter:drop-shadow(0 3px 14px rgba(0,0,0,.8))"><span style="color:#ff7aa8">37 empresas sem site</span><br>numa cidade só</div><div id="c"></div><script>
+const SEN=[[0.05,4.05,"Atualmente, criar sites se tornou algo que *todo* *mundo* sabe fazer."],[4.38,6.5,"E pode trazer um *retorno* *absurdo.*"],[6.75,9.5,"Mas quem se destaca são aqueles que *elevam* *o* *nível.*"],[9.79,10.9,"Sites como *esses.*"],[11.23,16.7,"E mesmo assim, a *dificuldade* de achar lugares que realmente precisam de um site ainda existe."],[17.05,19.38,"Foi pra isso que a gente criou a *Honk* *Ponk.*"],[19.66,24.65,"A IA encontra as empresas da sua cidade que *ainda* *não* *têm* *site,* já com o *WhatsApp.*"],[24.9,26.5,"Quantas você acha que tem *na* *sua?*"]]
+const W=[];SEN.forEach(([a,b,s],si)=>{const ws=s.split(' ');const tot=ws.reduce((n,w)=>n+w.length+1,0);let acc=0;const ch=[];let cur=[]
+ws.forEach((w,i)=>{const k=w.startsWith('*');const tx=w.replace(/\*/g,'');const t0=a+(b-a)*acc/tot;acc+=w.length+1;cur.push({tx,k,t0});const len=cur.map(x=>x.tx).join(' ').length
+if(len>=17||/[,.?]$/.test(tx)&&len>9||i==ws.length-1){ch.push(cur);cur=[]}});
+ch.forEach((c,ci)=>{const end=ci<ch.length-1?ch[ci+1][0].t0:b+0.25;W.push({ws:c,a:c[0].t0,b:end})})})
+const E=x=>1-Math.pow(1-Math.min(Math.max(x,0),1),3);const el=document.getElementById('c')
+window.render=t=>{const hc=(t>24.0&&t<25.1)?0:1;document.getElementById('h').style.opacity=Math.min(1,t/0.25)*hc;const late=t>16.9;el.style.background=late?'rgba(12,8,18,.72)':'none';el.style.padding=late?'18px 26px':'0';el.style.borderRadius='26px';el.style.left=late?'auto':'90px';el.style.right=late?'auto':'90px';el.style.width=late?'auto':'';el.style.transform=late?'translateX(-50%)':'none';if(late)el.style.left='50%';el.style.top=(late&&hc)?'440px':'1130px';el.style.maxWidth='900px';el.style.whiteSpace=late?'nowrap':'normal';const ch=W.find(c=>t>=c.a-0.02&&t<c.b);if(!ch){el.innerHTML='';el.style.background='none';return}
+el.innerHTML=ch.ws.map(w=>{const k=E((t-w.t0+0.04)/0.16);const bl=(1-k)*6;return `<span class="${w.k?'k':''}" style="opacity:${0.25+0.75*k};transform:translateY(${(1-k)*14}px);filter:blur(${bl}px)">${w.tx}</span>`}).join('')}
+</script>
