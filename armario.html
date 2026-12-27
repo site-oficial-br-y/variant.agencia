@@ -107,7 +107,7 @@ footer{padding:30px clamp(18px,4vw,56px) 50px;font-size:12px;color:var(--mute);d
 section{padding:56px 18px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pc,.rv{opacity:1;transform:none}}
-</style>
+.slot.t,.slot.b,.slot.s{height:auto!important}.slot{min-height:60px}.slot img{max-width:none!important;max-height:none!important;height:auto}</style>
 </head>
 <body>
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div></div>
@@ -250,10 +250,14 @@ function rate(t,b,s){
 }
 const now=()=>rate(cur("t"),cur("b"),cur("s"));
 
+let K=300;const F={t:1,curta:.74,longa:.62,s:.64};
+function sizeK(){K=Math.min($("#stage").clientWidth*.58,innerHeight*.36,360)}
+function fit(im,p){im.style.width=Math.round(K*F[p.c==="b"?p.len:p.c])+"px"}
+addEventListener("resize",()=>{sizeK();SL.forEach(s=>fit($(`.slot.${s} img`),cur(s)))});
 function render(anim){
  SL.forEach(s=>{
   const p=cur(s),sl=$(`.slot.${s}`),im=sl.querySelector("img");
-  im.src=p.src;im.alt=p.n;
+  im.src=p.src;im.alt=p.n;fit(im,p);
   sl.querySelector(".tag").innerHTML=`<b>${p.n}</b>${p.cor}`;
   if(anim&&anim.includes(s)){sl.classList.remove("land");void sl.offsetWidth;sl.classList.add("land")}
  });
@@ -347,7 +351,7 @@ addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY});
 $("#count").textContent=`${tops.length} em cima · ${bots.length} embaixo · ${shoes.length} nos pés`;$("#ntot").textContent=P.length;
 const C={all:P.length,t:tops.length,curta:bots.filter(b=>b.len==="curta").length,longa:bots.filter(b=>b.len==="longa").length,tenis:shoes.length};$$("#tabs button").forEach(b=>b.querySelector("i").textContent=C[b.dataset.v]);
 setTo("t",tops.find(p=>p.n==="The Flora"));setTo("b",bots.find(p=>p.n==="Cargo cáqui"));setTo("s",shoes.find(p=>p.tag==="gum"));
-drawLooks();drawGrid();
+sizeK();drawLooks();drawGrid();
 </script>
 </body>
 </html>
