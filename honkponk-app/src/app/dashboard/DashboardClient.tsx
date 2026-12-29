@@ -11,6 +11,8 @@ import { QuizOverlay } from '@/components/QuizOverlay'
 import { SearchResults } from '@/components/SearchResults'
 import { DemoResults } from '@/components/DemoResults'
 import { AmostraResults } from '@/components/AmostraResults'
+import { AvisoPlano } from '@/components/AvisoPlano'
+import type { AvisoDoPlano } from '@/components/AvisoPlano'
 import { SEGMENT_NAMES, SERVICE_META } from '@/lib/search'
 
 interface Profile { id: string; email: string; plan: Plan; searches_today: number; searches_reset_at: string; team_owner_id?: string | null; honk_coins?: number }
@@ -30,7 +32,7 @@ function timeAgo(iso: string): string {
   return `há ${days} dias`
 }
 
-export function DashboardClient({ user, profile, teamMembers, searchHistory = [] }: { user: User; profile: Profile | null; teamMembers: TeamMember[]; searchHistory?: SearchHistoryItem[] }) {
+export function DashboardClient({ user, profile, teamMembers, searchHistory = [], aviso = null }: { user: User; profile: Profile | null; teamMembers: TeamMember[]; searchHistory?: SearchHistoryItem[]; aviso?: AvisoDoPlano | null }) {
   const [quizOpen, setQuizOpen] = useState(false)
   const [searchParams, setSearchParams] = useState<QuizData | null>(null)
   const [limitMsg, setLimitMsg] = useState(false)
@@ -246,6 +248,8 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
           </div>
           <button onClick={() => setQuizOpen(true)} className="hp-db-primario">Nova busca <span aria-hidden>→</span></button>
         </header>
+
+        {aviso && <AvisoPlano aviso={aviso} />}
 
         <section className="hp-ds animate-pageIn" style={{ animationDelay: '.05s' }}>
           <div className="hp-dcard destaque">
