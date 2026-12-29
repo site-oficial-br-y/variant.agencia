@@ -1,0 +1,175 @@
+From aef3e8aed9a4ed6249c8feb41583cafa3dc14b0b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 04:55:58 +0000
+Subject: [PATCH] =?UTF-8?q?Painel:=20aviso=20de=20plano=20vencendo=20e=20d?=
+ =?UTF-8?q?e=20plano=20vencido,=20com=20bot=C3=A3o=20de=20renovar?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014hX2KsBke7Sq6MsZDXhCCQ
+---
+ .../src/app/dashboard/DashboardClient.tsx     |  6 ++-
+ honkponk-app/src/app/dashboard/page.tsx       | 37 +++++++++++++++--
+ honkponk-app/src/components/AvisoPlano.tsx    | 41 +++++++++++++++++++
+ 3 files changed, 80 insertions(+), 4 deletions(-)
+ create mode 100644 honkponk-app/src/components/AvisoPlano.tsx
+
+diff --git a/honkponk-app/src/app/dashboard/DashboardClient.tsx b/honkponk-app/src/app/dashboard/DashboardClient.tsx
+index d045a42..49c12ff 100644
+--- a/honkponk-app/src/app/dashboard/DashboardClient.tsx
++++ b/honkponk-app/src/app/dashboard/DashboardClient.tsx
+@@ -11,6 +11,8 @@ import { QuizOverlay } from '@/components/QuizOverlay'
+ import { SearchResults } from '@/components/SearchResults'
+ import { DemoResults } from '@/components/DemoResults'
+ import { AmostraResults } from '@/components/AmostraResults'
++import { AvisoPlano } from '@/components/AvisoPlano'
++import type { AvisoDoPlano } from '@/components/AvisoPlano'
+ import { SEGMENT_NAMES, SERVICE_META } from '@/lib/search'
+ 
+ interface Profile { id: string; email: string; plan: Plan; searches_today: number; searches_reset_at: string; team_owner_id?: string | null; honk_coins?: number }
+@@ -30,7 +32,7 @@ function timeAgo(iso: string): string {
+   return `há ${days} dias`
+ }
+ 
+-export function DashboardClient({ user, profile, teamMembers, searchHistory = [] }: { user: User; profile: Profile | null; teamMembers: TeamMember[]; searchHistory?: SearchHistoryItem[] }) {
++export function DashboardClient({ user, profile, teamMembers, searchHistory = [], aviso = null }: { user: User; profile: Profile | null; teamMembers: TeamMember[]; searchHistory?: SearchHistoryItem[]; aviso?: AvisoDoPlano | null }) {
+   const [quizOpen, setQuizOpen] = useState(false)
+   const [searchParams, setSearchParams] = useState<QuizData | null>(null)
+   const [limitMsg, setLimitMsg] = useState(false)
+@@ -247,6 +249,8 @@ export function DashboardClient({ user, profile, teamMembers, searchHistory = []
+           <button onClick={() => setQuizOpen(true)} className="hp-db-primario">Nova busca <span aria-hidden>→</span></button>
+         </header>
+ 
++        {aviso && <AvisoPlano aviso={aviso} />}
++
+         <section className="hp-ds animate-pageIn" style={{ animationDelay: '.05s' }}>
+           <div className="hp-dcard destaque">
+             <small>Plano atual</small>
+diff --git a/honkponk-app/src/app/dashboard/page.tsx b/honkponk-app/src/app/dashboard/page.tsx
+index 6e17f36..7a5ed0d 100644
+--- a/honkponk-app/src/app/dashboard/page.tsx
++++ b/honkponk-app/src/app/dashboard/page.tsx
+@@ -1,6 +1,12 @@
+ import { createClient } from '@/lib/supabase/server'
+ import { redirect } from 'next/navigation'
+ import { DashboardClient } from './DashboardClient'
++import type { AvisoDoPlano } from '@/components/AvisoPlano'
++import { PLANS } from '@/lib/plans'
++import type { Plan } from '@/lib/plans'
++
++const DIAS_DE_AVISO = 5
++const DIA = 86400000
+ 
+ export default async function DashboardPage() {
+   const supabase = createClient()
+@@ -13,20 +19,39 @@ export default async function DashboardPage() {
+     profile = newProfile
+   }
+ 
++  let aviso: AvisoDoPlano | null = null
++
+   // Verifica expiração do plano (planos pagos expiram em 30 dias)
+   if (profile && profile.plan !== 'free' && !profile.team_owner_id && profile.plan_expires_at) {
+-    if (new Date(profile.plan_expires_at) < new Date()) {
++    const falta = new Date(profile.plan_expires_at).getTime() - Date.now()
++    if (falta >= 0 && falta <= DIAS_DE_AVISO * DIA) {
++      const emSaoPaulo = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
++      const fim = new Date(profile.plan_expires_at)
++      aviso = {
++        tipo: 'vencendo',
++        plano: profile.plan as Plan,
++        dias: Math.round((Date.parse(emSaoPaulo(fim)) - Date.parse(emSaoPaulo(new Date()))) / DIA),
++        data: fim.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }),
++      }
++    }
++    if (falta < 0) {
++      aviso = { tipo: 'vencido', plano: profile.plan as Plan }
+       await supabase.from('users_profiles').update({ plan: 'free', plan_expires_at: null }).eq('id', user.id)
+       profile = { ...profile, plan: 'free', plan_expires_at: null }
+     }
+   }
+ 
+-  const [{ data: invite }, { data: teamMembers }, { data: historico }] = await Promise.all([
++  const [{ data: invite }, { data: teamMembers }, { data: historico }, { data: assinatura }] = await Promise.all([
+     profile && profile.plan !== 'enterprise' && !profile.team_owner_id && user.email
+       ? supabase.from('team_members').select('id, owner_id').eq('member_email', user.email).eq('status', 'pending').limit(1).maybeSingle()
+       : Promise.resolve({ data: null }),
+     supabase.from('team_members').select('*').eq('owner_id', user.id),
+     supabase.from('search_logs').select('id, segment, service, location, all_brazil, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10),
++    // A busca também derruba o plano vencido pra grátis e apaga a data, então quem
++    // já foi assinante só é reconhecido pela linha que o pagamento deixou aqui.
++    profile && profile.plan === 'free'
++      ? supabase.from('subscriptions').select('plan').eq('user_id', user.id).not('mp_subscription_id', 'is', null).limit(1).maybeSingle()
++      : Promise.resolve({ data: null }),
+   ])
+ 
+   // Ativa convite de equipe pendente (plano Empresa)
+@@ -38,9 +63,15 @@ export default async function DashboardPage() {
+     profile = { ...profile, plan: 'enterprise', team_owner_id: invite.owner_id }
+   }
+ 
++  if (profile?.plan !== 'free' && aviso?.tipo === 'vencido') aviso = null
++  const planoAntigo = assinatura?.plan as Plan | undefined
++  if (!aviso && profile?.plan === 'free' && planoAntigo && planoAntigo !== 'free' && PLANS[planoAntigo]) {
++    aviso = { tipo: 'vencido', plano: planoAntigo }
++  }
++
+   // Histórico de buscas — só pra planos pagos (freelancer pra cima)
+   const searchHistory: { id: string; segment: string; service: string | null; location: string; all_brazil: boolean | null; created_at: string }[] =
+     profile && profile.plan !== 'free' ? (historico || []) : []
+ 
+-  return <DashboardClient user={user} profile={profile} teamMembers={teamMembers || []} searchHistory={searchHistory} />
++  return <DashboardClient user={user} profile={profile} teamMembers={teamMembers || []} searchHistory={searchHistory} aviso={aviso} />
+ }
+diff --git a/honkponk-app/src/components/AvisoPlano.tsx b/honkponk-app/src/components/AvisoPlano.tsx
+new file mode 100644
+index 0000000..3af46e6
+--- /dev/null
++++ b/honkponk-app/src/components/AvisoPlano.tsx
+@@ -0,0 +1,41 @@
++import Link from 'next/link'
++import { PLANS, formatPrice } from '@/lib/plans'
++import type { Plan } from '@/lib/plans'
++
++export type AvisoDoPlano =
++  | { tipo: 'vencendo'; plano: Plan; dias: number; data: string }
++  | { tipo: 'vencido'; plano: Plan }
++
++export function AvisoPlano({ aviso }: { aviso: AvisoDoPlano }) {
++  const { name, periods } = PLANS[aviso.plano]
++  const trimestre = periods.find(p => p.months === 3)
++  const vencido = aviso.tipo === 'vencido'
++
++  const quando = vencido ? '' : aviso.dias <= 0 ? 'hoje' : aviso.dias === 1 ? 'amanhã' : `em ${aviso.dias} dias`
++  const titulo = vencido ? `Seu plano ${name} venceu` : `Seu plano ${name} vence ${quando}`
++  const texto = vencido
++    ? 'Suas buscas ao vivo estão pausadas. Renove e volte a buscar na hora, com seu histórico de volta.'
++    : `Ele vale até ${aviso.data}. Renovando agora você não perde nenhum dia: o prazo novo soma com o que ainda falta.`
++
++  return (
++    <section
++      className="animate-pageIn"
++      role="status"
++      style={{
++        display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '18px 28px',
++        margin: '0 0 22px', padding: vencido ? '26px 28px' : '20px 24px', borderRadius: 20,
++        background: vencido ? 'linear-gradient(120deg, rgba(194,24,91,.34), rgba(232,121,160,.1))' : 'rgba(251,191,36,.08)',
++        border: `1px solid ${vencido ? 'rgba(232,121,160,.45)' : 'rgba(251,191,36,.34)'}`,
++      }}
++    >
++      <div style={{ flex: '1 1 300px', minWidth: 0 }}>
++        <h2 style={{ fontSize: vencido ? '1.45rem' : '1.12rem', fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.2, margin: '0 0 6px', color: vencido ? '#fff' : '#fbbf24' }}>{titulo}</h2>
++        <p style={{ fontSize: '.92rem', lineHeight: 1.55, margin: 0, color: 'rgba(255,255,255,.72)', maxWidth: 560 }}>{texto}</p>
++      </div>
++      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, flex: '0 1 auto' }}>
++        <Link href={`/checkout/${aviso.plano}`} className="hp-db-primario">Renovar por {formatPrice(periods[0].price)} <span aria-hidden>→</span></Link>
++        {trimestre && <span style={{ fontSize: '.8rem', color: 'rgba(255,255,255,.6)' }}>ou 3 meses por {formatPrice(trimestre.price)}</span>}
++      </div>
++    </section>
++  )
++}
+-- 
+2.43.0
+
