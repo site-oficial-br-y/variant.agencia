@@ -127,3 +127,13 @@ if SITE:
         x=monta(m);open(f'{c}/{f}','w').write(x);print(f,round(len(x.encode())/1024),'KB')
 else:
     x=monta('previa');open('../curso-honkponk.html','w').write(x);print(round(len(x)/1e6,2),'MB')
+    # demonstrações separadas: quem não comprou e quem comprou
+    x=monta('vitrine')
+    for a,b in (("if(MODO==='vitrine'){location.href='/checkout/curso?opcao='+x.dataset.pagar;return}",''),
+      (' Por enquanto, todas as aulas estão abertas para avaliação.',' Até lá, as aulas ficam fechadas, como neste arquivo.'),
+      ('<a class="bt" href="#/aula/1" data-fecha>Abrir a aula 1</a>',''),
+      ('O pagamento por Pix aparecerá aqui','Aqui abre o pagamento do Mercado Pago'),
+      ('<a class="en so-vitrine" href="/login?next=/curso">Já comprei</a>','<a class="en so-vitrine" href="#/">Já comprei</a>')):
+        assert a in x,a;x=x.replace(a,b)
+    open('../1-nao-comprou.html','w').write(x)
+    open('../2-ja-comprou.html','w').write(monta('aluno'))
