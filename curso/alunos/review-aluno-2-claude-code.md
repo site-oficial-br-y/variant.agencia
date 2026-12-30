@@ -1,3 +1,22 @@
+# Review, conferência final (aluna simulada, Mac, Claude Code)
+
+Só li os textos e os arquivos novos, comparando com a versão anterior. Não refiz os sites.
+
+## Notas
+Aulas 1 a 9: 10. Aula 10: 9,5. **Geral: 9,95.**
+O 10 quer dizer que não achei nada concreto a corrigir, não que o curso seja perfeito.
+
+## Os 11 pontos: todos resolvidos
+hero.png: 206 KB, bordas limpas e cor natural sobre o amarelo. Planilha, proposta e contrato em Word batem com as aulas.
+
+## O que resta, tudo na aula 10 e criado pelas correções
+1. "teste a recuperação de senha", no lançamento, mas ela não está no plano nem em etapa nenhuma: ninguém pediu que fosse construída. Correção no plano.md: "1. Entrar, criar conta e recuperar a senha". Na tabela, etapa 7: "A recuperação de senha chega por e-mail e uma compra real, de valor baixo, libera o acesso".
+2. "desative Confirm email durante os testes". A lista do lançamento não manda religar. Correção: "Conecte o serviço de envio de e-mails, ative novamente Confirm email e teste o cadastro e a recuperação de senha."
+3. O lançamento não fala de domínio próprio. Pelo que sei (não testei), o Resend exige um domínio verificado para enviar a clientes. Correção, antes do item do e-mail: "Registre um domínio, conecte-o na Vercel e atualize o endereço no Supabase e no webhook. O serviço de e-mail também pedirá esse domínio."
+4. "Alguns navegadores salvam como env.local ou env.local.txt" e "ou os comandos para fazer isso no terminal" aparecem no caminho do Claude Code, onde o Claude cria o arquivo e reinicia o projeto. Correção: mostrar os dois trechos só no plano gratuito.
+
+---
+
 # Review, rodada 3 (aluna simulada, Mac, Claude Code)
 
 Refiz: Brasa 27 com o hero.png novo, barbearia com o prompt da aula 8, protótipo, etapa 1 em Next.js com .env.local vazio, planilha (3 abas), proposta e contrato (com e sem mensalidade), regras de acesso da aula 10 em um Postgres local.

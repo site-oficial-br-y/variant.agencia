@@ -1,19 +1,45 @@
-# Review do aluno iniciante, plano gratuito (rodada 3)
+# Review do aluno iniciante, plano gratuito (conferência final)
 
-Nota geral: **9,5** (rodada 1: 7,8; rodada 2: 8,7)
+Nota geral: **9,95** (rodada 1: 7,8; rodada 2: 8,7; rodada 3: 9,5)
 
-| Aula | Rodada 2 | Rodada 3 | O que falta |
-|---|---|---|---|
-| 1 | 9,5 | 10 | nada |
-| 2 | 9,0 | 10 | nada |
-| 3 | 8,5 | 9,5 | problema 1 |
-| 4 | 9,0 | 9,5 | problemas 1 e 2 |
-| 5 | 9,0 | 9,5 | problema 3 |
-| 6 | 9,0 | 9,5 | problema 4 |
-| 7 | 8,5 | 9,0 | problemas 5, 6, 7 e 8 |
-| 8 | 8,0 | 9,5 | problema 9 |
-| 9 | 9,0 | 10 | nada |
-| 10 | 7,5 | 9,0 | problema 10 |
+Aulas 1 a 9: **10**. Aula 10: **9,5**.
+
+Como conferi: comparei as dez aulas, linha por linha, com a versão que eu tinha lido, reli inteiras as aulas 6, 7, 8 e 10 e abri os arquivos novos. Não refiz os sites.
+
+## Os 10 pontos da rodada 3 (numeração da lista antiga abaixo)
+
+| # | Ponto | Situação |
+|---|---|---|
+| 1 | hero.png acima de 300 KB | resolvido: 206 KB, bordas limpas e cor natural sobre amarelo |
+| 2 | Aula 4: DDD do link | resolvido |
+| 3 | Aula 5: desenho com brasa27-campinas | resolvido |
+| 4 | Aula 6: linha de exemplo da aba Clientes | resolvido |
+| 5 | Aula 7: item sobre atraso e numeração | resolvido |
+| 6 | Aula 7: hospedagem sem mensalidade | resolvido |
+| 7 | Aula 7: "texto curto" | resolvido |
+| 8 | Aula 7: data da primeira mensalidade | resolvido no modelo, no Word e no exemplo |
+| 9 | Aula 8: barba.jpg e salao.jpg | resolvido |
+| 10 | Aula 10: nomes .env.local e .gitignore | resolvido |
+
+Com o ponto 7, o ponto 12 da rodada 2, que estava parcial, também fica resolvido: 22 de 22.
+
+## O que resta: dois ajustes na aula 10, criados pela correção do e-mail
+
+**A. A confirmação de e-mail é desligada e nunca religada.**
+Trecho: "desative Confirm email durante os testes". A lista "Do teste ao lançamento" só diz "Conecte o serviço de envio de e-mails e teste a recuperação de senha." Quem segue a lista lança com a confirmação desligada.
+Correção: "Conecte o serviço de envio de e-mails, ative novamente Confirm email no Supabase e teste a criação de conta e a recuperação de senha."
+
+**B. A recuperação de senha é testada, mas nenhuma etapa manda criá-la.**
+O plano de exemplo tem só "Entrar e criar conta", e a etapa 2 fica pronta quando "Você cria uma conta, sai e consegue entrar de novo".
+Correção: no plano.md, "1. Entrar, criar conta e recuperar a senha"; na tabela, etapa 7, "A recuperação de senha funciona, e uma compra real, de valor baixo, libera o acesso".
+
+## O que não descontei
+
+Não criei contas nem publiquei. Os nomes dos botões de Cloudflare, GitHub, Supabase, Vercel e Mercado Pago não foram conferidos nas telas reais.
+
+---
+
+# Histórico: rodada 3 (nota 9,5)
 
 ## Os 22 pontos da rodada 2
 
