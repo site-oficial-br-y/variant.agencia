@@ -28,6 +28,8 @@ def aula(num):
     while i<len(L):
         s=L[i].rstrip()
         if not s: i+=1
+        elif s in(':::gratis',':::code'): o.append(f'<div class="via" data-via="{s[3:]}"><p class="vr">{dict(gratis="No plano gratuito",code="No Claude Code")[s[3:]]}</p>');i+=1
+        elif s==':::': o.append('</div>');i+=1
         elif s.startswith('## '):
             h=s[3:];a=f'a{num}-{len(idx)+1}';idx.append((a,h));m=re.match(r'Passo (\d+): (.)(.*)',h)
             o.append(f'<h2 id="{a}">'+(f'<small>Passo {m[1]}</small>{t(m[2].upper()+m[3])}' if m else t(h))+'</h2>');i+=1
@@ -62,18 +64,25 @@ def aula(num):
         elif s.startswith('@mock '): m=M[s[6:]];usadas.update(re.findall(r'{{img:(\w+)}}',m));o.append(m);i+=1
         elif s.startswith('@'): raise SystemExit('bloco desconhecido '+s)
         else: o.append(f'<p>{t(s)}</p>');i+=1
-    return meta,idx,''.join(o)
-A=[aula(k) for k in range(1,7)]
+    c=''.join(o);assert c.count('class="via"')==sum(x.strip()==':::' for x in L),f'aula {num}: bloco ::: aberto'
+    cx=f'<div class="nesta"><div><b>O que você fará</b><ul>'+''.join(f'<li>{t(x.strip())}</li>' for x in meta['fara'].split(';'))+f'</ul></div><div><b>O que você precisa</b><p>{t(meta["precisa"])}</p></div></div>'
+    if 'class="via"' in c: cx+='<div class="sv"><span>Mostrar as instruções para:</span><div role="group" aria-label="Escolha o caminho"><button type="button" data-v="gratis">Plano gratuito</button><button type="button" data-v="code">Claude Code</button></div></div>'
+    return meta,idx,cx+c
+N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
+A=[aula(k) for k in range(1,N+1)]
+MOD=[('Preparação',[1,2]),('Criação do site',[3,4,5]),('Vendas',[6,7]),('Próximo nível',[8])]
 usadas.update(m['capa'] for m,_,_ in A)
-lista=''.join(f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3><p>{m["resumo"]}</p><small>{m["tempo"]} · {m["curto"]}</small></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>' for k,(m,_,_) in enumerate(A,1))
-trilho=''.join(f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{m["titulo"]}</span></a><nav>'+''.join(f'<button type="button" data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>' for k,(m,ix,_) in enumerate(A,1))
+def linha(k): m=A[k-1][0];return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3><p>{m["resumo"]}</p><small>{m["tempo"]} · {m["curto"]}</small></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
+lista=''.join(f'<h3 class="md"><small>Módulo {q}</small>{n}</h3>'+''.join(linha(k) for k in ks if k<=N) for q,(n,ks) in enumerate(MOD,1))
+def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button" data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
+trilho=''.join(f'<p class="mt">Módulo {q}. {n}</p>'+''.join(item(k) for k in ks if k<=N) for q,(n,ks) in enumerate(MOD,1))
 def fim(k):
     v=f'<a class="vt" href="#/aula/{k-1}">Voltar para a aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar ao início</a>'
-    p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir para a aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<6 else '<a class="bt" href="#/" data-fim="6"><small>Concluir o curso</small>Voltar ao início</a>'
+    p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir para a aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<N else f'<a class="bt" href="#/" data-fim="{N}"><small>Concluir o curso</small>Voltar ao início</a>'
     return f'<footer class="nx">{v}{p}</footer>'
-corpo=''.join(f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de 6 · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>' for k,(m,_,c) in enumerate(A,1))
+corpo=''.join(f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>' for k,(m,_,c) in enumerate(A,1))
 H=open('src.html').read()
-for k,v in dict(LISTA=lista,TRILHO=trilho,AULAS=corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','cloudflare','vercel','supabase','mercadopago'))).items(): H=H.replace('{{%s}}'%k,v)
+for k,v in dict(N=str(N),LISTA=lista,TRILHO=trilho,AULAS=corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','cloudflare','vercel','supabase','mercadopago'))).items(): H=H.replace('{{%s}}'%k,v)
 usadas.update(re.findall(r'{{img:(\w+)}}',H))
 H=re.sub(r'src="{{img:(\w+)}}"',r'data-i="\1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="',H)
 H=H.replace('{{IMGS}}',json.dumps({k:'data:image/webp;base64,'+b64(f'img/{k}.webp') for k in sorted(usadas)})).replace('{{INTER}}',b64('fonts/inter.woff2')).replace('{{MONO}}',b64('fonts/mono.woff2')).replace('{{TOPO}}',b64('img/topografia.svg')).replace('{{PIG}}',b64('icons/pig.png'))
