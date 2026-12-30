@@ -3,3 +3,4 @@ node_modules/
 honkponk-app/node_modules/
 honkponk-app/.next/
 honkponk-app/tsconfig.tsbuildinfo
+__pycache__/

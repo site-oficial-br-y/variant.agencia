@@ -30,19 +30,26 @@ doc('briefing.docx',[('Briefing do site','Preencha com respostas específicas. S
 doc('proposta.docx',[('Proposta de site',SUB,bloco(7,'Modelo de proposta'))])
 c=bloco(7,'Contrato simples').split('\n',1)[1].replace('\nAssinaturas','\n \n__________________________________\n[NOME DO CLIENTE], contratante\n__________________________________\n[SEU NOME], contratado')
 doc('contrato.docx',[('Contrato de criação de site','Modelo inicial, não substitui a orientação de um advogado. Apague esta linha antes de imprimir.',c)])
-w=Workbook();a=w.active;a.title='Contatos';H=['Empresa','Contato','Instagram','O que falta','Data','Situação','Próximo passo'];a.append(H)
-for r in [['Burger do Zé (exemplo)','(11) 90000-0000','@exemplo','Sem site','05/01','Viu o exemplo','Ligar no dia 07'],['Lanches Sol (exemplo)','(11) 90000-0000','@exemplo','Site cortado no celular','05/01','Não atendeu','Ligar às 15h do dia 06']]: a.append(r)
-for i,l in enumerate([30,20,20,28,12,20,32]): a.column_dimensions['ABCDEFG'[i]].width=l
+w=Workbook();a=w.active;a.title='Contatos';H=['Empresa','Contato','Instagram','O que falta','Detalhe visto','Data','Situação','Próximo passo'];a.append(H)
+for r in [['Burger do Zé (exemplo)','(00) 00000-0000','@exemplo','Sem site','Smash duplo publicado ontem','05/01','Viu o exemplo','Ligar no dia 07'],['Lanches Sol (exemplo)','(00) 00000-0000','@exemplo','Site cortado no celular','Reforma da fachada','05/01','Não atendeu','Ligar às 15h do dia 06']]: a.append(r)
+for i,l in enumerate([30,20,20,28,32,12,20,32]): a.column_dimensions['ABCDEFGH'[i]].width=l
 for x in a[1]: x.font=Font(bold=True,color='FFFFFF');x.fill=PatternFill('solid',fgColor='5B2348');x.alignment=Alignment(vertical='center')
-a.row_dimensions[1].height=26;a.freeze_panes='B2';a.auto_filter.ref='A1:G301'
-SIT=['Mensagem enviada','Lembrete enviado','Não atendeu','Viu o exemplo','Proposta enviada','Fechou','Sem interesse','Encerrado']
-dv=DataValidation(type='list',formula1='"'+','.join(SIT)+'"',allow_blank=True);dv.error='Escolha uma opção da lista';a.add_data_validation(dv);dv.add('F2:F301')
+a.row_dimensions[1].height=26;a.freeze_panes='B2';a.auto_filter.ref='A1:H301'
+SIT=['Mensagem enviada','Lembrete enviado','Não atendeu','Viu o exemplo','Retornar depois','Proposta enviada','Fechou','Sem interesse','Não quer contato','Encerrado']
+dv=DataValidation(type='list',formula1='"'+','.join(SIT)+'"',allow_blank=True);dv.error='Escolha uma opção da lista';a.add_data_validation(dv);dv.add('G2:G301')
 b=w.create_sheet('Resumo');b.append(['Situação','Quantidade'])
-for k in SIT: b.append([k,f'=COUNTIF(Contatos!F2:F301,"{k}")'])
+for k in SIT: b.append([k,f'=COUNTIF(Contatos!G2:G301,"{k}")'])
 b.append(['Total de empresas','=COUNTA(Contatos!A2:A301)'])
 for x in b[1]: x.font=Font(bold=True,color='FFFFFF');x.fill=PatternFill('solid',fgColor='5B2348')
 b.column_dimensions['A'].width=26;b.column_dimensions['B'].width=14
 for x in b[len(SIT)+2]: x.font=Font(bold=True)
+k=w.create_sheet('Clientes',1);k.append(['Cliente','Site','Valor da criação','Mensalidade','Dia do vencimento','Último mês pago','Alterações no mês (até 3)','Domínio registrado em','Renovação do domínio'])
+k.append(['Doce Horta (exemplo)','docehorta.com.br',650,70,10,'01/2027',1,'Nome do cliente','20/01/2028'])
+for i,l in enumerate([28,26,18,15,19,18,25,23,22]): k.column_dimensions['ABCDEFGHI'[i]].width=l
+for x in k[1]: x.font=Font(bold=True,color='FFFFFF');x.fill=PatternFill('solid',fgColor='5B2348')
+for n in range(2,102): k[f'C{n}'].number_format=k[f'D{n}'].number_format='"R$" #,##0.00'
+k.freeze_panes='B2'
+b.append(['Mensalidades por mês','=SUM(Clientes!D2:D101)']);b[f'B{b.max_row}'].number_format='"R$" #,##0.00'
 w.save('baixar/planilha-contatos.xlsx')
 with zipfile.ZipFile('baixar/site-cliente.zip','w',zipfile.ZIP_DEFLATED) as z: z.writestr('site-cliente/SKILL.md',bloco(4,'Regras da skill')+'\n')
 F='fotos'
