@@ -37,7 +37,7 @@ def aula(num):
     while i<len(L):
         s=L[i].rstrip()
         if not s: i+=1
-        elif s in(':::gratis',':::code'): o.append(f'<div class="via" data-via="{s[3:]}"><p class="vr">{dict(gratis="No plano gratuito",code="No Claude Code")[s[3:]]}</p>');i+=1
+        elif s in(':::gratis',':::code'): o.append(f'<div class="via" data-via="{s[3:]}"><p class="vr">{dict(gratis="Para quem usa de graça",code="Para quem usa o Claude Code")[s[3:]]}</p>');i+=1
         elif s==':::': o.append('</div>');i+=1
         elif s=='+++': o.append('</div></details>');i+=1
         elif s.startswith('+++ '):
@@ -91,16 +91,15 @@ def aula(num):
     tx='\n'.join(L);tx=re.sub(r'(?s)```.*?\n```',' ',tx);tx=re.sub(r'(?s)\n:::gratis.*?\n:::(?=\n)',' ',tx)
     meta['tempo']=f'Leitura de {5*round(len(tx.split())/170/5+.3)} min · prática: '+meta['pratica']
     cx=f'<div class="nesta"><div><b>O que você fará</b><ul>'+''.join(f'<li>{t(x.strip())}</li>' for x in meta['fara'].split(';'))+f'</ul></div><div><b>O que você precisa</b><p>{t(meta["precisa"])}</p></div></div>'
-    if 'class="via"' in c: cx+='<div class="sv"><span>Mostrar as instruções para:</span><div role="group" aria-label="Escolha o caminho"><button type="button" data-v="gratis">Plano gratuito</button><button type="button" data-v="code">Claude Code</button></div></div>'
+    if 'class="via"' in c: cx+='<div class="sv"><div class="sl"><b>Como você usa o Claude?</b><div role="group" aria-label="Como você usa o Claude?"><button type="button" data-v="gratis">De graça, no site</button><button type="button" data-v="code">Claude Code, pago</button></div></div><p class="sg">Você pede no site do Claude, baixa o arquivo e salva na pasta.</p><p class="sc">O Claude mexe direto na pasta do seu computador.</p><p>Só os trechos marcados com uma linha rosa mudam. O restante da aula é igual.</p></div>'
     return meta,idx,cx+c
 N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
 A=[aula(k) for k in range(1,N+1)]
-MOD=[('Preparação',[1,2]),('Criação do site',[3,4,5]),('Vendas',[6,7,8]),('Próximo nível',[9,10])]
 usadas.update(m['capa'] for m,_,_ in A)
-def linha(k): m=A[k-1][0];return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3><p>{m["resumo"]}</p><small>{m["tempo"]} · {m["curto"]}</small></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
-lista=''.join(f'<h3 class="md"><small>Módulo {q}</small>{n}</h3>'+''.join(linha(k) for k in ks if k<=N) for q,(n,ks) in enumerate(MOD,1))
+def linha(k): m=A[k-1][0];return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3><p>Você termina com {m["final"]}.</p></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
+lista=''.join(linha(k) for k in range(1,N+1))
 def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button" data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
-trilho=''.join(f'<p class="mt">Módulo {q}. {n}</p>'+''.join(item(k) for k in ks if k<=N) for q,(n,ks) in enumerate(MOD,1))
+trilho=''.join(item(k) for k in range(1,N+1))
 def fim(k):
     v=f'<a class="vt" href="#/aula/{k-1}">Voltar para a aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar ao início</a>'
     p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir para a aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<N else f'<a class="bt" href="#/" data-fim="{N}"><small>Concluir o curso</small>Voltar ao início</a>'
