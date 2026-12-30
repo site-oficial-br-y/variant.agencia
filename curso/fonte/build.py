@@ -13,7 +13,7 @@ def t(s):
     return re.sub(r'\*\*([^*]+)\*\*',r'<strong>\1</strong>',s)
 SITES=[('brasa','Hamburgueria'),('everywest','Loja de roupa'),('alvorada','Casa à venda'),('doceria','Doceria'),('estetica','Estética automotiva')]
 def galeria(): return '<div class="gal" tabindex="0" aria-label="Sites de exemplo">'+''.join(f'<figure><img data-z class="gd" src="{img(k+"_d")}" alt="{v}, no computador"><img data-z class="gm" src="{img(k+"_m")}" alt="{v}, no celular"><figcaption>{v}</figcaption></figure>' for k,v in SITES)+'</div>'
-ZAP='''<figure class="zap"><div class="fone"><header><i></i><div><b>Hamburgueria</b><small>conversa de exemplo</small></div></header><p class="eu">Oi, tudo bem? Vi o Instagram de vocês e achei o smash duplo muito bom.</p><p class="eu">Procurei o site pra ver o cardápio completo e não achei. Eu faço site pra hamburgueria e tenho um exemplo pronto. Posso te mandar pra você ver?</p></div><ol class="leg"><li><b class="mk">1</b><span>Um elogio real, que só serve pra essa empresa</span></li><li><b class="mk">2</b><span>O problema, sem ofender</span></li><li><b class="mk">3</b><span>Uma pergunta fácil de responder com “pode”</span></li></ol></figure>'''
+ZAP='''<figure class="zap"><div class="fone"><header><i></i><div><b>Hamburgueria</b><small>conversa de exemplo</small></div></header><p class="eu">Olá, tudo bem? Vi o Instagram de vocês e gostei muito do smash duplo.</p><p class="eu">Procurei o site para ver o cardápio completo, mas não encontrei. Eu crio sites para hamburguerias e tenho um exemplo pronto. Posso enviar para você ver?</p></div><ol class="leg"><li><b class="mk">1</b><span>Um elogio verdadeiro e específico</span></li><li><b class="mk">2</b><span>O problema, apresentado com respeito</span></li><li><b class="mk">3</b><span>Uma pergunta simples, fácil de responder</span></li></ol></figure>'''
 def aula(num):
     L=open(f'aulas/{num}.md').read().split('\n');meta={};i=0
     while L[i].strip(): k,v=L[i].split(': ',1);meta[k]=v;i+=1
@@ -33,7 +33,7 @@ def aula(num):
             o.append(f'<h2 id="{a}">'+(f'<small>Passo {m[1]}</small>{t(m[2].upper()+m[3])}' if m else t(h))+'</h2>');i+=1
         elif s.startswith('### '): o.append(f'<h3>{t(s[4:])}</h3>');i+=1
         elif s.startswith('> '):
-            k,v=s[2:].split(': ',1);o.append(f'<aside class="nota {k}"><b>{dict(dica="Dica",cuidado="Cuidado",custo="Custo",travou="Travou aqui?")[k]}</b><p>{t(v)}</p></aside>');i+=1
+            k,v=s[2:].split(': ',1);o.append(f'<aside class="nota {k}"><b>{dict(dica="Dica",cuidado="Cuidado",custo="Custo",travou="Se algo der errado")[k]}</b><p>{t(v)}</p></aside>');i+=1
         elif s.startswith('```'):
             tt=s[3:];i+=1;c=[]
             while not L[i].startswith('```'): c.append(L[i]);i+=1
@@ -51,7 +51,7 @@ def aula(num):
             r=bloco();o.append('<div class="tab"><table><thead><tr>'+''.join(f'<th>{t(c)}</th>' for c in r[0])+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td data-l="{html.escape(r[0][j].rstrip('?'))}">{t(c)}</td>' for j,c in enumerate(x))+'</tr>' for x in r[1:])+'</tbody></table></div>')
         elif s=='@faq': o.append('<div class="faq">'+''.join(f'<details><summary>{t(a)}</summary><p>{t(b)}</p></details>' for a,b in bloco())+'</div>')
         elif s=='@check':
-            ck+=1;o.append(f'<div class="chk"><b>{"Confere antes de seguir"}</b>'+''.join(f'<label><input type="checkbox" data-k="{num}.{ck}.{j}"><span>{t(x[0])}</span></label>' for j,x in enumerate(bloco()))+'</div>')
+            ck+=1;o.append(f'<div class="chk"><b>{"Confira antes de avançar"}</b>'+''.join(f'<label><input type="checkbox" data-k="{num}.{ck}.{j}"><span>{t(x[0])}</span></label>' for j,x in enumerate(bloco()))+'</div>')
         elif s=='@steps': o.append('<div class="stp">'+''.join(f'<figure><img data-z loading="lazy" src="{img(a)}" alt="{b}"><figcaption><b>{t(b)}</b>{t(c)}</figcaption></figure>' for a,b,c in bloco())+'</div>')
         elif s=='@placar': o.append('<div class="plc">'+''.join(f'<p style="--n:{a}"><b>{a}</b><span>{b}</span></p>' for a,b in bloco())+'</div>')
         elif s=='@zap': o.append(ZAP);i+=1
@@ -68,8 +68,8 @@ usadas.update(m['capa'] for m,_,_ in A)
 lista=''.join(f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3><p>{m["resumo"]}</p><small>{m["tempo"]} · {m["curto"]}</small></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>' for k,(m,_,_) in enumerate(A,1))
 trilho=''.join(f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{m["titulo"]}</span></a><nav>'+''.join(f'<button type="button" data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>' for k,(m,ix,_) in enumerate(A,1))
 def fim(k):
-    v=f'<a class="vt" href="#/aula/{k-1}">Voltar pra aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar pro início</a>'
-    p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir pra aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<6 else '<a class="bt" href="#/" data-fim="6"><small>Concluir o curso</small>Voltar pro início</a>'
+    v=f'<a class="vt" href="#/aula/{k-1}">Voltar para a aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar ao início</a>'
+    p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir para a aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<6 else '<a class="bt" href="#/" data-fim="6"><small>Concluir o curso</small>Voltar ao início</a>'
     return f'<footer class="nx">{v}{p}</footer>'
 corpo=''.join(f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de 6 · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>' for k,(m,_,c) in enumerate(A,1))
 H=open('src.html').read()
