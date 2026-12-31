@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       items: [{ id: plan, title: `Honk Ponk — Plano ${planConfig.name} (${period.label})`, description: planConfig.description, quantity: 1, unit_price: unitPrice, currency_id: 'BRL' }],
       payer: { email },
       back_urls: {
-        success: `${APP_URL}/checkout/success?plan=${plan}&user=${userId}`,
+        success: `${APP_URL}/checkout/success?plan=${plan}`,
         failure: `${APP_URL}/checkout/failure`,
         pending: `${APP_URL}/checkout/pending`,
       },

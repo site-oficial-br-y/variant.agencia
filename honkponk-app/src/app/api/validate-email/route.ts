@@ -37,7 +37,10 @@ export async function POST(request: NextRequest) {
       if (!records || records.length === 0) {
         return NextResponse.json({ valid: false, reason: 'Esse domínio de e-mail não existe.' })
       }
-    } catch {
+    } catch (err) {
+      // Só recusa quando o domínio não existe. DNS lento não pode barrar cadastro bom.
+      const codigo = (err as { code?: string }).code
+      if (codigo !== 'ENOTFOUND' && codigo !== 'ENODATA') return NextResponse.json({ valid: true })
       return NextResponse.json({ valid: false, reason: 'Esse domínio de e-mail não existe.' })
     }
 

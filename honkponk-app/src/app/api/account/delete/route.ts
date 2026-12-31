@@ -25,6 +25,9 @@ export async function POST(_request: NextRequest) {
 
   try {
     // Apaga os dados nas tabelas que dependem do usuário antes de apagar a conta em si.
+    // feedbacks trava a exclusão da conta se ficar para trás.
+    const { error: erroFeedback } = await admin.from('feedbacks').delete().eq('user_id', userId)
+    if (erroFeedback) throw erroFeedback
     await admin.from('coin_purchases').delete().eq('user_id', userId)
     await admin.from('search_logs').delete().eq('user_id', userId)
     await admin.from('subscriptions').delete().eq('user_id', userId)

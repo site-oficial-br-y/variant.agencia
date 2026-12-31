@@ -42,7 +42,11 @@ export default function SignupPage() {
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     })
     if (error) {
-      setError(error.message)
+      const m = error.message.toLowerCase()
+      setError(m.includes('already registered') ? 'Esse e-mail já tem conta. Entre ou use "Esqueci minha senha".'
+        : m.includes('password') ? 'Escolha uma senha mais forte, com pelo menos 6 caracteres.'
+        : m.includes('rate limit') ? 'Muitas tentativas. Aguarde um pouco e tente de novo.'
+        : 'Não foi possível criar a conta. Tente de novo em instantes.')
     } else if (signUpData.session) {
       // confirmação desativada — já logou
       router.push('/dashboard')

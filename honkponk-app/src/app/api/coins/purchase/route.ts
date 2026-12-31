@@ -14,7 +14,8 @@ export async function POST(request: NextRequest) {
   try {
     // Quem está comprando vem da sessão, nunca do navegador: esse valor vai para o
     // external_reference e decide o que o webhook libera.
-    const { data: { user } } = await createClient().auth.getUser()
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Entre na sua conta para continuar.' }, { status: 401 })
     const userId = user.id
     const email = user.email
@@ -25,6 +26,9 @@ export async function POST(request: NextRequest) {
     if (!pkg) {
       return NextResponse.json({ error: 'Pacote inválido.' }, { status: 400 })
     }
+
+    const { data: perfil } = await supabase.from('users_profiles').select('honk_coins').eq('id', userId).single()
+    const antes = perfil?.honk_coins ?? 0
 
     const preferenceBody = {
       items: [
@@ -39,7 +43,7 @@ export async function POST(request: NextRequest) {
       ],
       payer: { email },
       back_urls: {
-        success: `${APP_URL}/checkout/success?coins=${pkg.coins}&user=${userId}`,
+        success: `${APP_URL}/checkout/success?coins=${pkg.coins}&antes=${antes}`,
         failure: `${APP_URL}/checkout/failure`,
         pending: `${APP_URL}/checkout/pending`,
       },

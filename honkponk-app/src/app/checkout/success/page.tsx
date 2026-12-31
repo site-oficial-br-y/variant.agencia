@@ -25,7 +25,9 @@ function SuccessContent() {
 
   const [estado, setEstado] = useState<Estado>('confirmando')
   const [saldo, setSaldo] = useState<number | null>(null)
-  const saldoInicial = useRef<number | null>(null)
+  // O saldo de antes vem no link: se a liberação chegar antes da pessoa, a tela já sabe.
+  const antes = params.get('antes')
+  const saldoInicial = useRef<number | null>(antes === null ? null : Number(antes))
   const tentativas = useRef(0)
 
   const conferir = useCallback(async (): Promise<boolean> => {
