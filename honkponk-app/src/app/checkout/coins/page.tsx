@@ -15,7 +15,6 @@ export default function CoinsCheckoutPage() {
   const router = useRouter()
   const supabase = createClient()
   const [userId, setUserId] = useState<string | null>(null)
-  const [userEmail, setUserEmail] = useState<string>('')
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState('')
 
@@ -23,7 +22,6 @@ export default function CoinsCheckoutPage() {
     supabase.auth.getUser().then(({ data }) => {
       if (!data.user) { router.push('/login'); return }
       setUserId(data.user.id)
-      setUserEmail(data.user.email || '')
     })
   }, [router, supabase])
 
@@ -35,7 +33,7 @@ export default function CoinsCheckoutPage() {
       const res = await fetch('/api/coins/purchase', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ packageId, userId, email: userEmail }),
+        body: JSON.stringify({ packageId }),
       })
       const data = await res.json()
       if (data.init_point) { window.location.href = data.init_point }

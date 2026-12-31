@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { PLANS } from '@/lib/plans'
+import type { Plan } from '@/lib/plans'
 
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
 const supabase = createClient(
@@ -28,6 +30,18 @@ export async function POST(request: NextRequest) {
     const userId = parts[0]
     const type = parts[1]
     if (!userId || !type) return NextResponse.json({ received: true })
+
+    // Só aceita exatamente "id|plano|meses" ou "id|coins|quantidade". Qualquer
+    // coisa a mais ou fora da tabela de preços é referência adulterada.
+    const quantidade = /^\d+$/.test(parts[2] || '') ? Number(parts[2]) : 0
+    const planoValido =
+      type !== 'free' && Object.hasOwn(PLANS, type) && PLANS[type as Plan].periods.some((p) => p.months === quantidade)
+    const coinsValidas = type === 'coins' && [10, 30, 60].includes(quantidade)
+    const idValido = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)
+    if (parts.length !== 3 || !idValido || !(planoValido || coinsValidas)) {
+      console.error('Webhook: referência recusada', paymentId, ref)
+      return NextResponse.json({ received: true })
+    }
 
     if (type === 'coins') {
       const coins = parseInt(parts[2] || '0', 10)

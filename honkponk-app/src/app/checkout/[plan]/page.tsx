@@ -15,7 +15,6 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [userId, setUserId] = useState<string | null>(null)
-  const [userEmail, setUserEmail] = useState<string>('')
   const [selectedMonths, setSelectedMonths] = useState<BillingPeriod>(1)
   const supabase = createClient()
 
@@ -24,7 +23,6 @@ export default function CheckoutPage() {
     supabase.auth.getUser().then(({ data }) => {
       if (!data.user) { router.push('/login'); return }
       setUserId(data.user.id)
-      setUserEmail(data.user.email || '')
     })
   }, [planConfig, planKey, router, supabase])
 
@@ -40,7 +38,7 @@ export default function CheckoutPage() {
       const res = await fetch('/api/create-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: planKey, months: selectedMonths, userId, email: userEmail }),
+        body: JSON.stringify({ plan: planKey, months: selectedMonths }),
       })
       const data = await res.json()
       if (data.init_point) { window.location.href = data.init_point }

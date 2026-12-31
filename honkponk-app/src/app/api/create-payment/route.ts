@@ -1,15 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PLANS } from '@/lib/plans'
 import type { Plan } from '@/lib/plans'
+import { createClient } from '@/lib/supabase/server'
 
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://honkponk.com.br'
 
 export async function POST(request: NextRequest) {
   try {
-    const { plan, months = 1, userId, email } = await request.json()
+    // Quem está comprando vem da sessão, nunca do navegador: esse valor vai para o
+    // external_reference e decide o que o webhook libera.
+    const { data: { user } } = await createClient().auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Entre na sua conta para continuar.' }, { status: 401 })
+    const userId = user.id
+    const email = user.email
 
-    if (!plan || !userId || !PLANS[plan as Plan] || plan === 'free') {
+    const { plan, months = 1 } = await request.json()
+
+    if (typeof plan !== 'string' || !Object.hasOwn(PLANS, plan) || plan === 'free') {
       return NextResponse.json({ error: 'Plano inválido.' }, { status: 400 })
     }
 

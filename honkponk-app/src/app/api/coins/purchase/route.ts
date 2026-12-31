@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://honkponk.com.br'
@@ -11,10 +12,17 @@ const COIN_PACKAGES: Record<string, { coins: number; price: number; label: strin
 
 export async function POST(request: NextRequest) {
   try {
-    const { packageId, userId, email } = await request.json()
+    // Quem está comprando vem da sessão, nunca do navegador: esse valor vai para o
+    // external_reference e decide o que o webhook libera.
+    const { data: { user } } = await createClient().auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Entre na sua conta para continuar.' }, { status: 401 })
+    const userId = user.id
+    const email = user.email
 
-    const pkg = COIN_PACKAGES[packageId]
-    if (!pkg || !userId) {
+    const { packageId } = await request.json()
+
+    const pkg = typeof packageId === 'string' && Object.hasOwn(COIN_PACKAGES, packageId) ? COIN_PACKAGES[packageId] : null
+    if (!pkg) {
       return NextResponse.json({ error: 'Pacote inválido.' }, { status: 400 })
     }
 
