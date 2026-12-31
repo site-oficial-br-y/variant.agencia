@@ -7,13 +7,18 @@ b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 usadas=set();SITE=sys.argv[2] if sys.argv[1:2]==['site'] else None
 def img(n): usadas.add(n); return '{{img:%s}}'%n
 def ico(n,c='currentColor'): return open(f'icons/{n}.svg').read().replace('<svg',f'<svg fill="{c}" aria-hidden="true"')
-COR={'claudecode':('#D97757','#fff'),'github':('#181717','#fff'),'vercel':('#fff','#000'),'cloudflare':('#F38020','#fff'),'supabase':('#1c1c1c','#3FCF8E'),'mercadopago':('#00B1EA','#fff'),'stripe':('#635BFF','#fff'),'pix':('#32BCAD','#fff')}
+COR={'claudecode':('#D97757','#fff'),'github':('#181717','#fff'),'vercel':('#fff','#000'),'cloudflare':('#F38020','#fff'),'supabase':('#1c1c1c','#3FCF8E'),'mercadopago':('#00B1EA','#fff'),'stripe':('#635BFF','#fff'),'pix':('#32BCAD','#fff'),'blender':('#E87D0D','#fff')}
 def sel(n): b,c=COR[n]; return f'<i class="ic" style="background:{b}">{ico(n,c)}</i>'
 def t(s):
     s=html.escape(s,quote=False)
     s=re.sub(r'`([^`]+)`',r'<code>\1</code>',s)
     return re.sub(r'\*\*([^*]+)\*\*',r'<strong>\1</strong>',s)
 SITES=[('brasa','Hamburgueria'),('everywest','Loja de roupa'),('alvorada','Casa à venda'),('doceria','Doceria'),('estetica','Estética automotiva')]
+DEMO='<div class="dem">'+''.join(f'<button type="button" class="dm {c}" data-demo><span class="ce">{x}</span><b>{t1}</b><small>{t2}</small></button>' for c,x,t1,t2 in (
+ ('d1','<i>Brasa</i><i>27</i><i class="bb">Ver cardápio</i>','Entrada da capa','Os elementos surgem em sequência'),
+ ('d2','<i class="ft"><img src="{{img:foto}}" alt=""></i><i class="l1"></i><i class="l2"></i>','Revelação na rolagem','A foto se abre e o texto sobe'),
+ ('d3','<i class="bb">Fazer pedido</i>','Resposta ao toque','O botão muda e afunda de leve'),
+ ('d4','<i class="f1"></i><i class="f2">BRASA</i><i class="f3"><img src="{{img:burger}}" alt=""></i>','Profundidade','Cada camada anda uma distância')))+'</div>'
 def galeria(): return '<div class="gal" tabindex="0" aria-label="Sites de exemplo">'+''.join(f'<figure><img data-z class="gd" src="{img(k+"_d")}" alt="{v}, no computador"><img data-z class="gm" src="{img(k+"_m")}" alt="{v}, no celular"><figcaption>{v}</figcaption></figure>' for k,v in SITES)+'</div>'
 ZAP='''<figure class="zap"><div class="fone"><header><i></i><div><b>Hamburgueria</b><small>conversa de exemplo</small></div></header><p class="eu">Olá, tudo bem? Vi o Instagram de vocês e gostei muito do smash duplo.</p><p class="eu">Procurei o site para ver o cardápio completo, mas não encontrei. Eu crio sites para hamburguerias e tenho um exemplo pronto. Posso enviar para você ver?</p></div><ol class="leg"><li><b class="mk">1</b><span>Um elogio verdadeiro e específico</span></li><li><b class="mk">2</b><span>O problema, apresentado com respeito</span></li><li><b class="mk">3</b><span>Uma pergunta simples, fácil de responder</span></li></ol></figure>'''
 def baixa(f): return '/curso/baixar/'+f if SITE else 'data:%s;base64,%s'%(mimetypes.guess_type(f)[0] or 'application/octet-stream',b64('baixar/'+f))
@@ -79,6 +84,7 @@ def aula(num):
         elif s=='@steps': o.append('<div class="stp">'+''.join(f'<figure><img data-z loading="lazy" src="{img(a)}" alt="{b}"><figcaption><b>{t(b)}</b>{t(c)}</figcaption></figure>' for a,b,c in bloco())+'</div>')
         elif s=='@placar': o.append('<div class="plc">'+''.join(f'<p style="--n:{a}"><b>{a}</b><span>{b}</span></p>' for a,b in bloco())+'</div>')
         elif s=='@zap': o.append(ZAP);i+=1
+        elif s=='@demo': o.append(DEMO);i+=1
         elif s=='@gallery': o.append(galeria());i+=1
         elif s=='@phones': o.append('<div class="phs">'+''.join(f'<img data-z loading="lazy" src="{img(k+"_m")}" alt="{v} no celular">' for k,v in SITES[:4])+'</div>');i+=1
         elif s.startswith('@duo '):
@@ -107,7 +113,7 @@ def fim(k):
 corpo=''.join(f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>' for k,(m,_,c) in enumerate(A,1))
 def monta(modo):
     H=open('src.html').read()
-    for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','cloudflare','vercel','supabase','pix'))).items(): H=H.replace('{{%s}}'%k,v)
+    for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','blender','cloudflare','supabase','pix'))).items(): H=H.replace('{{%s}}'%k,v)
     u=sorted(set(re.findall(r'{{img:(\w+)}}',H)))
     if SITE:
         d=SITE+'/public/curso';os.makedirs(d,exist_ok=True)

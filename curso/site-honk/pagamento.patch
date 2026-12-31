@@ -308,7 +308,7 @@ index d128f38..08f386c 100644
      </div>
    )
 diff --git a/honkponk-app/src/app/checkout/success/page.tsx b/honkponk-app/src/app/checkout/success/page.tsx
-index a24cb52..5fdd393 100644
+index a24cb52..af4ab9c 100644
 --- a/honkponk-app/src/app/checkout/success/page.tsx
 +++ b/honkponk-app/src/app/checkout/success/page.tsx
 @@ -22,6 +22,8 @@ function SuccessContent() {
@@ -381,8 +381,8 @@ index a24cb52..5fdd393 100644
 +          <h1 style={{ fontSize: '2rem', fontWeight: 900, letterSpacing: -1, marginBottom: 12 }}>Curso liberado!</h1>
 +          <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7, marginBottom: 36 }}>
 +            {curso === 'kit'
-+              ? 'As 10 aulas já estão na sua conta, junto com 1 mês de buscas na Honk Ponk.'
-+              : 'As 10 aulas já estão na sua conta. Para voltar depois, entre com o mesmo e-mail.'}
++              ? 'As 16 aulas já estão na sua conta, junto com 1 mês de buscas na Honk Ponk.'
++              : 'As 16 aulas já estão na sua conta. Para voltar depois, entre com o mesmo e-mail.'}
 +          </p>
 +          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
 +            <a href="/curso" style={botao}>Começar o curso →</a>
@@ -398,10 +398,10 @@ index a24cb52..5fdd393 100644
        <div style={{ textAlign: 'center', maxWidth: 480 }}>
 diff --git a/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
 new file mode 100644
-index 0000000..65b2da7
+index 0000000..3b3c254
 --- /dev/null
 +++ b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +import { NextRequest, NextResponse } from 'next/server'
 +import { lerCurso, temAcessoAoCurso } from '@/lib/curso-acesso'
 +
@@ -409,7 +409,8 @@ index 0000000..65b2da7
 +
 +const ARQUIVOS = [
 +  'briefing.docx', 'proposta.docx', 'contrato.docx', 'planilha-contatos.xlsx',
-+  'site-cliente.zip', 'fotos-brasa27.zip', 'prototipo-volta-ja.html',
++  'fotos-brasa27.zip', 'prototipo-volta-ja.html', 'logo-3d.py',
++  'frontend-design.zip', 'web-design-guidelines.zip', 'gsap-core.zip', 'gsap-scrolltrigger.zip', 'motion-design.zip',
 +]
 +
 +export async function GET(request: NextRequest, { params }: { params: { arquivo: string } }) {
@@ -558,7 +559,7 @@ index 0000000..bd0e8c4
 +export const lerCurso = (...partes: string[]) => readFile(path.join(process.cwd(), 'conteudo', 'curso', ...partes))
 diff --git a/honkponk-app/src/lib/curso.ts b/honkponk-app/src/lib/curso.ts
 new file mode 100644
-index 0000000..6029e3a
+index 0000000..ec4aaae
 --- /dev/null
 +++ b/honkponk-app/src/lib/curso.ts
 @@ -0,0 +1,33 @@
@@ -573,7 +574,7 @@ index 0000000..6029e3a
 +    titulo: 'Honk Ponk — Curso de criação e venda de sites',
 +    descricao: 'Pagamento único',
 +    preco: 990,
-+    itens: ['10 aulas, da primeira página à venda', 'Prompts, proposta, contrato e planilha', 'Fotos e modelos para baixar', 'Acesso sem mensalidade'],
++    itens: ['16 aulas, da primeira página à venda', 'Prompts, proposta, contrato e planilha', 'Fotos, skills e modelos para baixar', 'Acesso sem mensalidade'],
 +  },
 +  kit: {
 +    nome: 'Curso + Honk Ponk',
