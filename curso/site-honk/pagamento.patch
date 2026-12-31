@@ -15,72 +15,8 @@ index cd1b3a2..9404cc0 100644
    async headers() {
      return [
        {
-diff --git a/honkponk-app/src/app/api/curso/pagamento/route.ts b/honkponk-app/src/app/api/curso/pagamento/route.ts
-new file mode 100644
-index 0000000..6141993
---- /dev/null
-+++ b/honkponk-app/src/app/api/curso/pagamento/route.ts
-@@ -0,0 +1,58 @@
-+import { NextRequest, NextResponse } from 'next/server'
-+import { createClient } from '@/lib/supabase/server'
-+import { temAcessoAoCurso } from '@/lib/curso-acesso'
-+import { CURSO, planoAtivo } from '@/lib/curso'
-+import type { OpcaoCurso } from '@/lib/curso'
-+import { PLANS } from '@/lib/plans'
-+
-+const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
-+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://honkponk.com.br'
-+
-+export async function POST(request: NextRequest) {
-+  try {
-+    const { opcao } = await request.json()
-+    if (opcao !== 'curso' && opcao !== 'kit') return NextResponse.json({ error: 'Opção inválida.' }, { status: 400 })
-+    const item = CURSO[opcao as OpcaoCurso]
-+
-+    // Quem está comprando vem da sessão, nunca do navegador.
-+    const supabase = createClient()
-+    const { data: { user } } = await supabase.auth.getUser()
-+    if (!user) return NextResponse.json({ error: 'Entre na sua conta para continuar.' }, { status: 401 })
-+    if (await temAcessoAoCurso()) return NextResponse.json({ error: 'Você já tem acesso ao curso.' }, { status: 409 })
-+
-+    if (opcao === 'kit') {
-+      const { data: perfil } = await supabase.from('users_profiles').select('plan, plan_expires_at').eq('id', user.id).maybeSingle()
-+      const ativo = planoAtivo(perfil)
-+      if (ativo && ativo !== 'freelancer') {
-+        return NextResponse.json({ error: `Você já tem o plano ${PLANS[ativo].name}. Escolha somente o curso.` }, { status: 409 })
-+      }
-+    }
-+
-+    const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
-+      method: 'POST',
-+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${MP_ACCESS_TOKEN}` },
-+      body: JSON.stringify({
-+        items: [{ id: opcao, title: item.titulo, description: item.descricao, quantity: 1, unit_price: item.preco / 100, currency_id: 'BRL' }],
-+        payer: { email: user.email },
-+        back_urls: {
-+          success: `${APP_URL}/checkout/success?curso=${opcao}`,
-+          failure: `${APP_URL}/checkout/failure?curso=${opcao}`,
-+          pending: `${APP_URL}/checkout/pending?curso=${opcao}`,
-+        },
-+        auto_return: 'approved',
-+        external_reference: `${user.id}|curso|${opcao}`,
-+        notification_url: `${APP_URL}/api/webhook`,
-+        statement_descriptor: 'HONK PONK',
-+        metadata: { user_id: user.id, curso: opcao },
-+      }),
-+    })
-+    const data = await res.json()
-+    if (!res.ok || !data.init_point) {
-+      return NextResponse.json({ error: data.message || 'Erro ao criar pagamento.' }, { status: 500 })
-+    }
-+    return NextResponse.json({ init_point: data.init_point })
-+  } catch (err) {
-+    console.error('curso/pagamento error:', err)
-+    return NextResponse.json({ error: 'Erro interno.' }, { status: 500 })
-+  }
-+}
 diff --git a/honkponk-app/src/app/api/webhook/route.ts b/honkponk-app/src/app/api/webhook/route.ts
-index aebf90b..f3624f2 100644
+index 4901742..f329022 100644
 --- a/honkponk-app/src/app/api/webhook/route.ts
 +++ b/honkponk-app/src/app/api/webhook/route.ts
 @@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
@@ -91,9 +27,9 @@ index aebf90b..f3624f2 100644
  
  const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
  const supabase = createClient(
-@@ -24,11 +25,12 @@ export async function POST(request: NextRequest) {
-       headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` },
-     })
+@@ -26,11 +27,12 @@ export async function POST(request: NextRequest) {
+     if (res.status === 404) return NextResponse.json({ received: true })
+     if (!res.ok) throw new Error(`Mercado Pago respondeu ${res.status}`)
      const payment = await res.json()
 -    if (payment.status !== 'approved') return NextResponse.json({ received: true })
      const ref = payment.external_reference || ''
@@ -105,7 +41,7 @@ index aebf90b..f3624f2 100644
      if (!userId || !type) return NextResponse.json({ received: true })
  
      // Só aceita exatamente "id|plano|meses" ou "id|coins|quantidade". Qualquer
-@@ -103,6 +105,32 @@ export async function POST(request: NextRequest) {
+@@ -63,6 +65,32 @@ export async function POST(request: NextRequest) {
    }
  }
  
@@ -138,134 +74,6 @@ index aebf90b..f3624f2 100644
  export async function GET() {
    return NextResponse.json({ ok: true })
  }
-diff --git a/honkponk-app/src/app/checkout/curso/page.tsx b/honkponk-app/src/app/checkout/curso/page.tsx
-new file mode 100644
-index 0000000..57a5986
---- /dev/null
-+++ b/honkponk-app/src/app/checkout/curso/page.tsx
-@@ -0,0 +1,122 @@
-+'use client'
-+import { useEffect, useState } from 'react'
-+import { useRouter } from 'next/navigation'
-+import Link from 'next/link'
-+import Image from 'next/image'
-+import { createClient } from '@/lib/supabase/client'
-+import { PLANS, formatPrice } from '@/lib/plans'
-+import { CURSO, planoAtivo } from '@/lib/curso'
-+import type { OpcaoCurso } from '@/lib/curso'
-+
-+export default function CheckoutCursoPage() {
-+  const router = useRouter()
-+  const [opcao, setOpcao] = useState<OpcaoCurso>('curso')
-+  const [pronto, setPronto] = useState(false)
-+  const [jaTem, setJaTem] = useState(false)
-+  const [planoMaior, setPlanoMaior] = useState('')
-+  const [loading, setLoading] = useState(false)
-+  const [error, setError] = useState('')
-+
-+  useEffect(() => {
-+    const inicial: OpcaoCurso = new URLSearchParams(window.location.search).get('opcao') === 'kit' ? 'kit' : 'curso'
-+    setOpcao(inicial)
-+    const supabase = createClient()
-+    supabase.auth.getUser().then(async ({ data: { user } }) => {
-+      if (!user) { router.replace(`/signup?next=${encodeURIComponent(`/checkout/curso?opcao=${inicial}`)}`); return }
-+      const [acesso, perfil] = await Promise.all([
-+        supabase.from('course_access').select('id').eq('status', 'ativo').limit(1),
-+        supabase.from('users_profiles').select('plan, plan_expires_at').eq('id', user.id).maybeSingle(),
-+      ])
-+      if (acesso.data?.length) setJaTem(true)
-+      const ativo = planoAtivo(perfil.data)
-+      if (ativo && ativo !== 'freelancer') { setPlanoMaior(PLANS[ativo].name); setOpcao('curso') }
-+      setPronto(true)
-+    })
-+  }, [router])
-+
-+  async function pagar() {
-+    setLoading(true)
-+    setError('')
-+    try {
-+      const res = await fetch('/api/curso/pagamento', {
-+        method: 'POST',
-+        headers: { 'Content-Type': 'application/json' },
-+        body: JSON.stringify({ opcao }),
-+      })
-+      const data = await res.json()
-+      if (data.init_point) { window.location.href = data.init_point; return }
-+      setError(data.error || 'Erro ao criar pagamento.')
-+    } catch { setError('Erro de conexão.') }
-+    setLoading(false)
-+  }
-+
-+  const item = CURSO[opcao]
-+  const travado = loading || !pronto
-+
-+  return (
-+    <div style={{ minHeight: '100vh', background: '#0f0f1a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-+      <div style={{ width: '100%', maxWidth: 480 }}>
-+        <div style={{ textAlign: 'center', marginBottom: 36 }}>
-+          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 24 }}>
-+            <Image src="/logo.png" alt="Honk Ponk" width={40} height={40} style={{ objectFit: 'contain', borderRadius: 8 }} />
-+            <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>Honk <em style={{ color: '#e879a0', fontStyle: 'normal' }}>Ponk</em></span>
-+          </Link>
-+          <h1 style={{ fontSize: '1.8rem', fontWeight: 800, letterSpacing: -1, marginBottom: 8 }}>
-+            {jaTem ? 'Você já tem o curso' : 'Curso de criação e venda de sites'}
-+          </h1>
-+        </div>
-+
-+        <div style={{ background: '#16162a', border: '1px solid rgba(248,182,200,0.18)', borderRadius: 20, padding: 32, marginBottom: 20 }}>
-+          {jaTem ? (
-+            <>
-+              <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7, marginBottom: 24 }}>O acesso já está liberado nesta conta. Não é necessário pagar de novo.</p>
-+              <a href="/curso" style={{ display: 'block', textAlign: 'center', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 12, padding: '16px', fontSize: '1.05rem', fontWeight: 700, textDecoration: 'none' }}>Abrir as aulas →</a>
-+            </>
-+          ) : (
-+            <>
-+              <div style={{ marginBottom: 24 }}>
-+                <div style={{ fontSize: '.75rem', fontWeight: 700, color: 'rgba(255,255,255,.4)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Opção</div>
-+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
-+                  {(Object.keys(CURSO) as OpcaoCurso[]).map(k => {
-+                    const bloqueada = k === 'kit' && !!planoMaior
-+                    return (
-+                      <button key={k} type="button" aria-pressed={opcao === k} disabled={bloqueada} onClick={() => setOpcao(k)}
-+                        style={{ background: opcao === k ? 'linear-gradient(135deg,#e879a0,#c2185b)' : 'rgba(255,255,255,.05)', border: `1.5px solid ${opcao === k ? '#e879a0' : 'rgba(255,255,255,.1)'}`, borderRadius: 10, padding: '12px 6px', color: '#fff', cursor: bloqueada ? 'not-allowed' : 'pointer', opacity: bloqueada ? .45 : 1, fontFamily: 'inherit', fontSize: '.85rem', fontWeight: 700, transition: 'all .2s' }}>
-+                        {CURSO[k].nome}
-+                      </button>
-+                    )
-+                  })}
-+                </div>
-+                {planoMaior && <p style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.5)', marginTop: 10, lineHeight: 1.5 }}>Você já tem o plano {planoMaior}, que inclui as buscas. Basta comprar o curso.</p>}
-+              </div>
-+
-+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 24, paddingBottom: 24, borderBottom: '1px solid rgba(255,255,255,.08)' }}>
-+                <div>
-+                  <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{item.nome}</div>
-+                  <div style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.5)', marginTop: 2 }}>{item.descricao}</div>
-+                </div>
-+                <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#e879a0', whiteSpace: 'nowrap' }}>{formatPrice(item.preco)}</div>
-+              </div>
-+
-+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
-+                {item.itens.map(f => (
-+                  <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '.9rem', color: 'rgba(255,255,255,.7)' }}>
-+                    <span style={{ color: '#4ade80' }}>✓</span> {f}
-+                  </li>
-+                ))}
-+              </ul>
-+              {error && <p role="alert" style={{ color: '#fb923c', fontSize: '.85rem', textAlign: 'center', marginBottom: 16 }}>{error}</p>}
-+              <button onClick={pagar} disabled={travado}
-+                style={{ width: '100%', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '16px', fontSize: '1.05rem', fontWeight: 700, cursor: travado ? 'not-allowed' : 'pointer', opacity: travado ? .7 : 1, fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.35)' }}>
-+                {loading ? 'Redirecionando...' : 'Pagar com Mercado Pago →'}
-+              </button>
-+            </>
-+          )}
-+        </div>
-+        <p style={{ textAlign: 'center', fontSize: '.875rem' }}>
-+          <a href="/curso" style={{ color: '#f8b6c8', textDecoration: 'none' }}>← Voltar para o curso</a>
-+        </p>
-+      </div>
-+    </div>
-+  )
-+}
 diff --git a/honkponk-app/src/app/checkout/failure/page.tsx b/honkponk-app/src/app/checkout/failure/page.tsx
 index e4ab2cf..48fdad1 100644
 --- a/honkponk-app/src/app/checkout/failure/page.tsx
@@ -309,7 +117,7 @@ index d128f38..08f386c 100644
      </div>
    )
 diff --git a/honkponk-app/src/app/checkout/success/page.tsx b/honkponk-app/src/app/checkout/success/page.tsx
-index a24cb52..5fdd393 100644
+index b45596e..a01817e 100644
 --- a/honkponk-app/src/app/checkout/success/page.tsx
 +++ b/honkponk-app/src/app/checkout/success/page.tsx
 @@ -22,6 +22,8 @@ function SuccessContent() {
@@ -321,7 +129,7 @@ index a24cb52..5fdd393 100644
  
    const [estado, setEstado] = useState<Estado>('confirmando')
    const [saldo, setSaldo] = useState<number | null>(null)
-@@ -35,6 +37,12 @@ function SuccessContent() {
+@@ -37,6 +39,12 @@ function SuccessContent() {
        setEstado('sem-sessao')
        return true
      }
@@ -334,7 +142,7 @@ index a24cb52..5fdd393 100644
      const { data } = await supabase
        .from('users_profiles')
        .select('plan, plan_expires_at, honk_coins')
-@@ -66,7 +74,7 @@ function SuccessContent() {
+@@ -68,7 +76,7 @@ function SuccessContent() {
        return true
      }
      return false
@@ -343,7 +151,7 @@ index a24cb52..5fdd393 100644
  
    useEffect(() => {
      let vivo = true
-@@ -127,7 +135,7 @@ function SuccessContent() {
+@@ -129,7 +137,7 @@ function SuccessContent() {
              animation: 'gira 900ms linear infinite',
            }} />
            <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: -.6, marginBottom: 12 }}>
@@ -352,7 +160,7 @@ index a24cb52..5fdd393 100644
            </h1>
            <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7 }}>
              Isso costuma levar poucos segundos. Fica nesta tela que ela avisa sozinha quando estiver tudo pronto.
-@@ -143,7 +151,7 @@ function SuccessContent() {
+@@ -145,7 +153,7 @@ function SuccessContent() {
        <div style={caixa}>
          <div style={{ textAlign: 'center', maxWidth: 480 }}>
            <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: -.6, marginBottom: 12 }}>
@@ -361,7 +169,7 @@ index a24cb52..5fdd393 100644
            </h1>
            <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7, marginBottom: 28 }}>
              {semSessao
-@@ -152,7 +160,7 @@ function SuccessContent() {
+@@ -154,7 +162,7 @@ function SuccessContent() {
            </p>
            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
              {!semSessao && <button onClick={tentarDeNovo} style={botao}>Verificar de novo</button>}
@@ -370,7 +178,7 @@ index a24cb52..5fdd393 100644
                {semSessao ? 'Entrar na conta' : 'Ir para o dashboard'}
              </Link>
            </div>
-@@ -161,6 +169,26 @@ function SuccessContent() {
+@@ -163,6 +171,26 @@ function SuccessContent() {
      )
    }
  
@@ -397,51 +205,6 @@ index a24cb52..5fdd393 100644
    return (
      <div style={caixa}>
        <div style={{ textAlign: 'center', maxWidth: 480 }}>
-diff --git a/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
-new file mode 100644
-index 0000000..3b3c254
---- /dev/null
-+++ b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
-@@ -0,0 +1,23 @@
-+import { NextRequest, NextResponse } from 'next/server'
-+import { lerCurso, temAcessoAoCurso } from '@/lib/curso-acesso'
-+
-+export const dynamic = 'force-dynamic'
-+
-+const ARQUIVOS = [
-+  'briefing.docx', 'proposta.docx', 'contrato.docx', 'planilha-contatos.xlsx',
-+  'fotos-brasa27.zip', 'prototipo-volta-ja.html', 'logo-3d.py',
-+  'frontend-design.zip', 'web-design-guidelines.zip', 'gsap-core.zip', 'gsap-scrolltrigger.zip', 'motion-design.zip',
-+]
-+
-+export async function GET(request: NextRequest, { params }: { params: { arquivo: string } }) {
-+  if (!ARQUIVOS.includes(params.arquivo)) return new NextResponse('Arquivo não encontrado.', { status: 404 })
-+  if (!(await temAcessoAoCurso())) return NextResponse.redirect(new URL('/login?next=/curso', request.url))
-+  const arquivo = await lerCurso('baixar', params.arquivo)
-+  return new Response(new Uint8Array(arquivo), {
-+    headers: {
-+      'Content-Type': 'application/octet-stream',
-+      'Content-Disposition': `attachment; filename="${params.arquivo}"`,
-+      'Cache-Control': 'private, no-store',
-+    },
-+  })
-+}
-diff --git a/honkponk-app/src/app/curso/route.ts b/honkponk-app/src/app/curso/route.ts
-new file mode 100644
-index 0000000..d4343ff
---- /dev/null
-+++ b/honkponk-app/src/app/curso/route.ts
-@@ -0,0 +1,10 @@
-+import { lerCurso, temAcessoAoCurso } from '@/lib/curso-acesso'
-+
-+export const dynamic = 'force-dynamic'
-+
-+export async function GET() {
-+  const html = await lerCurso((await temAcessoAoCurso()) ? 'aulas.html' : 'vitrine.html')
-+  return new Response(new Uint8Array(html), {
-+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' },
-+  })
-+}
 diff --git a/honkponk-app/src/app/login/page.tsx b/honkponk-app/src/app/login/page.tsx
 index a6f2cde..fc1be9b 100644
 --- a/honkponk-app/src/app/login/page.tsx
@@ -491,7 +254,7 @@ index a6f2cde..fc1be9b 100644
              ) : (
                <button onClick={() => setMode('login')} style={{ background: 'none', border: 'none', color: '#f8b6c8', cursor: 'pointer', fontFamily: 'inherit', fontSize: '.875rem' }}>← Voltar ao login</button>
 diff --git a/honkponk-app/src/app/signup/page.tsx b/honkponk-app/src/app/signup/page.tsx
-index 31abe61..7ceb71c 100644
+index d2c5cef..61953c7 100644
 --- a/honkponk-app/src/app/signup/page.tsx
 +++ b/honkponk-app/src/app/signup/page.tsx
 @@ -1,9 +1,10 @@
@@ -520,8 +283,8 @@ index 31abe61..7ceb71c 100644
    async function handleSignup(e: React.FormEvent) {
      e.preventDefault()
      if (!terms) { setError('Você precisa aceitar os Termos de Uso.'); return }
-@@ -45,7 +50,7 @@ export default function SignupPage() {
-       setError(error.message)
+@@ -49,7 +54,7 @@ export default function SignupPage() {
+         : 'Não foi possível criar a conta. Tente de novo em instantes.')
      } else if (signUpData.session) {
        // confirmação desativada — já logou
 -      router.push('/dashboard')
@@ -529,7 +292,7 @@ index 31abe61..7ceb71c 100644
      } else {
        // precisa confirmar o e-mail
        router.push('/signup/confirmar')
-@@ -81,7 +86,7 @@ export default function SignupPage() {
+@@ -85,7 +90,7 @@ export default function SignupPage() {
              </button>
            </form>
            <p style={{ marginTop: 20, textAlign: 'center', fontSize: '.875rem', color: 'rgba(255,255,255,.4)' }}>
@@ -538,65 +301,6 @@ index 31abe61..7ceb71c 100644
            </p>
          </div>
        </div>
-diff --git a/honkponk-app/src/lib/curso-acesso.ts b/honkponk-app/src/lib/curso-acesso.ts
-new file mode 100644
-index 0000000..bd0e8c4
---- /dev/null
-+++ b/honkponk-app/src/lib/curso-acesso.ts
-@@ -0,0 +1,14 @@
-+import { readFile } from 'fs/promises'
-+import path from 'path'
-+import { createClient } from '@/lib/supabase/server'
-+
-+export async function temAcessoAoCurso(): Promise<boolean> {
-+  const supabase = createClient()
-+  const { data: { user } } = await supabase.auth.getUser()
-+  if (!user) return false
-+  const { data } = await supabase
-+    .from('course_access').select('id').eq('user_id', user.id).eq('status', 'ativo').limit(1)
-+  return !!data?.length
-+}
-+
-+export const lerCurso = (...partes: string[]) => readFile(path.join(process.cwd(), 'conteudo', 'curso', ...partes))
-diff --git a/honkponk-app/src/lib/curso.ts b/honkponk-app/src/lib/curso.ts
-new file mode 100644
-index 0000000..976857d
---- /dev/null
-+++ b/honkponk-app/src/lib/curso.ts
-@@ -0,0 +1,33 @@
-+import { PLANS } from '@/lib/plans'
-+import type { Plan } from '@/lib/plans'
-+
-+export type OpcaoCurso = 'curso' | 'kit'
-+
-+export const CURSO: Record<OpcaoCurso, { nome: string; titulo: string; descricao: string; preco: number; itens: string[] }> = {
-+  curso: {
-+    nome: 'Curso',
-+    titulo: 'Honk Ponk — Curso de criação e venda de sites',
-+    descricao: 'Pagamento único',
-+    preco: 990,
-+    itens: ['10 aulas, da primeira página à venda', 'Prompts, proposta, contrato e planilha', 'Fotos, skills e modelos para baixar', 'Acesso sem mensalidade'],
-+  },
-+  kit: {
-+    nome: 'Curso + Honk Ponk',
-+    titulo: 'Honk Ponk — Curso + 1 mês do plano Freelancer',
-+    descricao: 'Pagamento único, sem renovação automática',
-+    preco: 2490,
-+    itens: ['Tudo do curso', '1 mês do plano Freelancer', '10 buscas de empresas por dia', 'WhatsApp, Instagram e telefone de cada empresa'],
-+  },
-+}
-+
-+export function planoAtivo(perfil: { plan?: string | null; plan_expires_at?: string | null } | null): Plan | null {
-+  const plano = perfil?.plan as Plan | undefined
-+  if (!plano || plano === 'free' || !PLANS[plano]) return null
-+  const vence = perfil?.plan_expires_at
-+  return !vence || new Date(vence).getTime() > Date.now() ? plano : null
-+}
-+
-+/** Para onde ir depois do login. Só aceita as páginas do curso, para o link não levar a outro site. */
-+export function destinoSeguro(next: string | null): string {
-+  return next && /^\/(curso|checkout\/curso(\?opcao=(curso|kit))?)$/.test(next) ? next : '/dashboard'
-+}
 diff --git a/honkponk-app/src/middleware.ts b/honkponk-app/src/middleware.ts
 index 10b45a7..8169639 100644
 --- a/honkponk-app/src/middleware.ts

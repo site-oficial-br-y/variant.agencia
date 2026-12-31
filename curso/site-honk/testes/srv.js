@@ -9,6 +9,12 @@ if(q.method==='OPTIONS')return j({});
 const t=(q.headers.authorization||'').replace('Bearer ',''),svc=t==='SERVICO';let uid='',em='';try{const c=JSON.parse(Buffer.from(t.split('.')[1],'base64url'));uid=c.sub;em=c.email}catch{}
 const role=svc?'service_role':uid?'authenticated':'anon';const U=(id,email)=>({id,aud:'authenticated',role:'authenticated',email,app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'})
 try{
+if(p==='/auth/v1/recover'){global.REC={email:b.email,desafio:b.code_challenge};return j({})}
+if(p==='/auth/v1/token'&&b.auth_code){const h=require('crypto').createHash('sha256').update(b.code_verifier||'').digest('base64url');if(b.auth_code!=='codigo'||h!==global.REC?.desafio)return j({code:'bad',message:'code invalido'},400);b.email=global.REC.email}
+if(p==='/auth/v1/user'&&q.method==='PUT'){global.SENHA=b.password;return j(U(uid,em))}
+if(p==='/senha')return j({s:global.SENHA||null})
+if(p.startsWith('/rest/v1/rpc/processa_pagamento'))return j((await como(role,uid,'select processa_pagamento($1,$2,$3,$4,$5,$6) x',[b.p_pagamento,b.p_user,b.p_tipo,b.p_quantidade,b.p_valor,b.p_precos]))[0].x)
+if(p.startsWith('/v1/payments/500'))return j({message:'fora'},500)
 if(p==='/auth/v1/user')return uid?j(U(uid,em)):j({msg:'x'},401)
 if(p==='/auth/v1/signup'||p==='/auth/v1/token'){let x=(await pool.query('select id from auth.users where email=$1',[b.email])).rows[0];if(!x){x=(await pool.query('insert into auth.users values(gen_random_uuid(),$1) returning id',[b.email])).rows[0];await pool.query('insert into users_profiles(id,email) values($1,$2)',[x.id,b.email])}return j({access_token:tok(x.id,b.email),refresh_token:'r',token_type:'bearer',expires_in:36e5,expires_at:4e9,user:U(x.id,b.email)})}
 if(p==='/checkout/preferences'){prefs.push(b);return j({id:'p',init_point:'http://localhost:3998/pagar'})}
