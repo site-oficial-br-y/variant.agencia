@@ -57,6 +57,9 @@ def aula(num):
             f,a=[x.strip() for x in s[5:].split('|')];o.append(f'<figure class="im {f}"><img data-z loading="lazy" src="{img(f)}" alt="{html.escape(a)}"><figcaption>{t(a)}</figcaption></figure>');i+=1
         elif s=='@quiz': o.append(quiz(num,bloco()))
         elif s=='@resumo': o.append('<section class="rsm"><h2>Em resumo</h2><ul>'+''.join(f'<li>{t(x[0])}</li>' for x in bloco())+'</ul></section>')
+        elif s.startswith('# Parte '):
+            h,x=[y.strip() for y in s[2:].split('|')];p,h=h.split(': ',1);a=f'a{num}-{len(idx)+1}';idx.append((a,f'{p}: {h}'))
+            o.append(f'<header class="pt" id="{a}"><small>{p}</small><h2>{t(h)}</h2><p>{t(x)}</p></header>');i+=1
         elif s.startswith('## '):
             h=s[3:];a=f'a{num}-{len(idx)+1}';idx.append((a,h));m=re.match(r'Passo (\d+): (.)(.*)',h)
             o.append(f'<h2 id="{a}">'+(f'<small>Passo {m[1]}</small>{t(m[2].upper()+m[3])}' if m else t(h))+'</h2>');i+=1
@@ -104,7 +107,7 @@ A=[aula(k) for k in range(1,N+1)]
 usadas.update(m['capa'] for m,_,_ in A)
 def linha(k): m=A[k-1][0];x=f'<p class="oq">{m["explica"]}</p>' if m.get("explica") else "";return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3>{x}<p>Você termina com {m["final"]}.</p></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
 lista=''.join(linha(k) for k in range(1,N+1))
-def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button" data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
+def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
 trilho=''.join(item(k) for k in range(1,N+1))
 def fim(k):
     v=f'<a class="vt" href="#/aula/{k-1}">Voltar para a aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar ao início</a>'

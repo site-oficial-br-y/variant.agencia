@@ -26,9 +26,9 @@ def doc(nome,partes):
             if re.match(r'^[A-ZÀ-Ú][^:.]{2,60}:$',l): p.runs[0].bold=True;p.paragraph_format.space_after=Pt(16)
     d.core_properties.author='Honk Ponk';d.core_properties.title=partes[0][0];d.save('baixar/'+nome)
 SUB='Troque os campos destacados e apague esta linha antes de enviar.'
-doc('briefing.docx',[('Briefing do site','Preencha com respostas específicas. Se faltar algo, pergunte ao cliente.',bloco(3,'Modelo de briefing')),('Exemplo: Brasa 27','Empresa fictícia usada no curso.',bloco(3,'Briefing da Brasa 27'))])
-doc('proposta.docx',[('Proposta de site',SUB,bloco(12,'Modelo de proposta'))])
-c=bloco(12,'Contrato simples').split('\n',1)[1].replace('\nAssinaturas','\n \n__________________________________\n[NOME DO CLIENTE], contratante\n__________________________________\n[SEU NOME], contratado')
+doc('briefing.docx',[('Briefing do site','Preencha com respostas específicas. Se faltar algo, pergunte ao cliente.',bloco(2,'Modelo de briefing')),('Exemplo: Brasa 27','Empresa fictícia usada no curso.',bloco(2,'Briefing da Brasa 27'))])
+doc('proposta.docx',[('Proposta de site',SUB,bloco(8,'Modelo de proposta'))])
+c=bloco(8,'Contrato simples').split('\n',1)[1].replace('\nAssinaturas','\n \n__________________________________\n[NOME DO CLIENTE], contratante\n__________________________________\n[SEU NOME], contratado')
 doc('contrato.docx',[('Contrato de criação de site','Modelo inicial, não substitui a orientação de um advogado. Apague esta linha antes de imprimir.',c)])
 w=Workbook();a=w.active;a.title='Contatos';H=['Empresa','Contato','Instagram','O que falta','Detalhe visto','Data','Situação','Próximo passo'];a.append(H)
 for r in [['Burger do Zé (exemplo)','(00) 00000-0000','@exemplo','Sem site','Smash duplo publicado ontem','05/01','Viu o exemplo','Ligar no dia 07'],['Lanches Sol (exemplo)','(00) 00000-0000','@exemplo','Site cortado no celular','Reforma da fachada','05/01','Não atendeu','Ligar às 15h do dia 06']]: a.append(r)
