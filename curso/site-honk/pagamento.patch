@@ -80,17 +80,18 @@ index 0000000..6141993
 +  }
 +}
 diff --git a/honkponk-app/src/app/api/webhook/route.ts b/honkponk-app/src/app/api/webhook/route.ts
-index a0062a1..0484f0b 100644
+index aebf90b..f3624f2 100644
 --- a/honkponk-app/src/app/api/webhook/route.ts
 +++ b/honkponk-app/src/app/api/webhook/route.ts
-@@ -1,5 +1,6 @@
- import { NextRequest, NextResponse } from 'next/server'
+@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
  import { createClient } from '@supabase/supabase-js'
+ import { PLANS } from '@/lib/plans'
+ import type { Plan } from '@/lib/plans'
 +import { CURSO } from '@/lib/curso'
  
  const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
  const supabase = createClient(
-@@ -22,11 +23,12 @@ export async function POST(request: NextRequest) {
+@@ -24,11 +25,12 @@ export async function POST(request: NextRequest) {
        headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` },
      })
      const payment = await res.json()
@@ -103,8 +104,8 @@ index a0062a1..0484f0b 100644
 +    if (payment.status !== 'approved') return NextResponse.json({ received: true })
      if (!userId || !type) return NextResponse.json({ received: true })
  
-     if (type === 'coins') {
-@@ -89,6 +91,32 @@ export async function POST(request: NextRequest) {
+     // Só aceita exatamente "id|plano|meses" ou "id|coins|quantidade". Qualquer
+@@ -103,6 +105,32 @@ export async function POST(request: NextRequest) {
    }
  }
  
