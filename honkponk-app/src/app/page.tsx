@@ -222,7 +222,7 @@ export default function HomePage() {
           <img src="/logo.png" alt="" width={72} height={72} style={{ margin: '0 auto 18px' }} />
           <h2 className="hp-h2" style={{ marginBottom: 14 }}>Seu próximo cliente<br /><span className="hp-rosa">já existe. Só falta achar.</span></h2>
           <p className="hp-lead" style={{ margin: '0 auto 28px' }}>Crie sua conta grátis e veja como funciona.</p>
-          <button onClick={() => setQuizOpen(true)} className="btn-primary hp-cta">Farejar clientes grátis →</button>
+          <Link href="/signup" className="btn-primary hp-cta">Criar conta grátis →</Link>
         </div>
       </section>
 
