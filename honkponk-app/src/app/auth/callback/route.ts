@@ -14,7 +14,9 @@ export async function GET(request: Request) {
         { id: data.user.id, email: data.user.email, plan: 'free', searches_today: 0, searches_reset_at: new Date().toISOString() },
         { onConflict: 'id', ignoreDuplicates: true }
       )
-      return NextResponse.redirect(`${origin}${next}`)
+      // Link de "esqueci minha senha": leva para a tela de criar outra.
+      const recuperacao = !!(data as { redirectType?: string | null }).redirectType
+      return NextResponse.redirect(`${origin}${recuperacao ? '/nova-senha' : next}`)
     }
   }
   return NextResponse.redirect(`${origin}/login?error=auth`)
