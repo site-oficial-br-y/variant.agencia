@@ -96,7 +96,7 @@ def aula(num):
 N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
 A=[aula(k) for k in range(1,N+1)]
 usadas.update(m['capa'] for m,_,_ in A)
-def linha(k): m=A[k-1][0];return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3><p>Você termina com {m["final"]}.</p></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
+def linha(k): m=A[k-1][0];x=f'<p class="oq">{m["explica"]}</p>' if m.get("explica") else "";return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3>{x}<p>Você termina com {m["final"]}.</p></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
 lista=''.join(linha(k) for k in range(1,N+1))
 def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button" data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
 trilho=''.join(item(k) for k in range(1,N+1))
