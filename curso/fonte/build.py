@@ -7,7 +7,7 @@ b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 usadas=set();SITE=sys.argv[2] if sys.argv[1:2]==['site'] else None
 def img(n): usadas.add(n); return '{{img:%s}}'%n
 def ico(n,c='currentColor'): return open(f'icons/{n}.svg').read().replace('<svg',f'<svg fill="{c}" aria-hidden="true"')
-COR={'claudecode':('#D97757','#fff'),'github':('#181717','#fff'),'vercel':('#fff','#000'),'cloudflare':('#F38020','#fff'),'supabase':('#1c1c1c','#3FCF8E'),'mercadopago':('#00B1EA','#fff')}
+COR={'claudecode':('#D97757','#fff'),'github':('#181717','#fff'),'vercel':('#fff','#000'),'cloudflare':('#F38020','#fff'),'supabase':('#1c1c1c','#3FCF8E'),'mercadopago':('#00B1EA','#fff'),'stripe':('#635BFF','#fff'),'pix':('#32BCAD','#fff')}
 def sel(n): b,c=COR[n]; return f'<i class="ic" style="background:{b}">{ico(n,c)}</i>'
 def t(s):
     s=html.escape(s,quote=False)
@@ -107,7 +107,7 @@ def fim(k):
 corpo=''.join(f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>' for k,(m,_,c) in enumerate(A,1))
 def monta(modo):
     H=open('src.html').read()
-    for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','cloudflare','vercel','supabase','mercadopago'))).items(): H=H.replace('{{%s}}'%k,v)
+    for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','cloudflare','vercel','supabase','pix'))).items(): H=H.replace('{{%s}}'%k,v)
     u=sorted(set(re.findall(r'{{img:(\w+)}}',H)))
     if SITE:
         d=SITE+'/public/curso';os.makedirs(d,exist_ok=True)
@@ -132,7 +132,7 @@ else:
     for a,b in (("if(MODO==='vitrine'){location.href='/checkout/curso?opcao='+x.dataset.pagar;return}",''),
       (' Por enquanto, todas as aulas estão abertas para avaliação.',' Até lá, as aulas ficam fechadas, como neste arquivo.'),
       ('<a class="bt" href="#/aula/1" data-fecha>Abrir a aula 1</a>',''),
-      ('O pagamento por Pix aparecerá aqui','Aqui abre o pagamento do Mercado Pago'),
+      ('O pagamento por Pix aparecerá aqui','Aqui abre o pagamento'),
       ('<a class="en so-vitrine" href="/login?next=/curso">Já comprei</a>','<a class="en so-vitrine" href="#/">Já comprei</a>')):
         assert a in x,a;x=x.replace(a,b)
     open('../1-nao-comprou.html','w').write(x)
