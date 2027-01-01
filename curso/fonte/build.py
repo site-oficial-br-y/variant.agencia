@@ -24,6 +24,10 @@ ZAP='''<figure class="zap"><div class="fone"><header><i></i><div><b>Hamburgueria
 def baixa(f): return '/curso/baixar/'+f if SITE else '#baixar:'+f
 FT=(('hero.png','Capa, sem fundo'),('hero.jpg','Capa, com fundo'),('burger-1.jpg','Brasa Clássica'),('burger-2.jpg','Brasa Bacon'),('batata.jpg','Batata da casa'),('preparo.jpg','Preparo'),('salao.jpg','Salão'))
 FOTOS='<div class="fts"><button type="button" class="bt gr" data-salva>Salvar as 7 fotos</button><p class="ft0" aria-live="polite" hidden></p><div>'+''.join(f'<figure><img src="#foto:{f}" alt="{l}" loading="lazy"><figcaption>{l}</figcaption><a href="#foto:{f}" download="{f}">Salvar</a></figure>' for f,l in FT)+'</div></div>'
+def metodo(curto):
+    t=open('baixar/metodo-honk.md').read();n=len(t.split())
+    if curto: return '<div class="met"><button type="button" class="bt gr" data-copy="met">Copiar método</button></div>'
+    return f'<div class="met cod0"><button type="button" class="bt gr" data-copy="met">Copiar método</button><p>Texto completo, com {n//1000}.{n%1000:03d} palavras</p><details class="mais vt"><summary>Ver o texto completo</summary><div><pre data-met>\n{html.escape(t,quote=False)}</pre></div></details></div>'
 def tela_cel(n,m):
     tr=dict(caminho=[('GitHub','Na conversa'),('>guarda cada versão','>todas as versões ficam lá')],chat=[('Baixe e salve na pasta do projeto','Baixe e abra no Chrome')],projeto=[('exemplo-hamburgueria','site.zip')]).get(n,[])
     for a,x in tr: assert a in m,(n,a);m=m.replace(a,x)
@@ -115,6 +119,7 @@ def aula(num,via):
             f,a=[x.strip() for x in s[6:].split('|')];o.append(f'<figure class="par um"><div><img data-z src="{img(f)}" alt="{html.escape(a)}"><figcaption>{t(a)}</figcaption></div></figure>');i+=1
         elif s.startswith('@par '):
             a,x,c,d=[x.strip() for x in s[5:].split('|')];o.append('<figure class="par">'+''.join(f'<div><img data-z src="{img(f)}" alt="{html.escape(l)}"><figcaption>{t(l)}</figcaption></div>' for f,l in((a,x),(c,d)))+'</figure>');i+=1
+        elif s in('@metodo','@metodo curto'): o.append(metodo('curto' in s));i+=1
         elif s=='@fotos': o.append(FOTOS);i+=1
         elif s=='@feito': o.append('<ul class="feito">'+''.join(f'<li>{t(x[0])}</li>' for x in bloco())+'</ul>')
         elif s=='@zap': o.append(ZAP);i+=1
