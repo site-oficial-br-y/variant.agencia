@@ -466,7 +466,7 @@ index b45596e..964add2 100644
        <div style={{ textAlign: 'center', maxWidth: 480 }}>
 diff --git a/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
 new file mode 100644
-index 0000000..345b306
+index 0000000..f887da2
 --- /dev/null
 +++ b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
 @@ -0,0 +1,27 @@
@@ -478,7 +478,7 @@ index 0000000..345b306
 +const ARQUIVOS = [
 +  'briefing.docx', 'proposta.docx', 'contrato.docx', 'planilha-contatos.xlsx',
 +  'fotos-brasa27.zip', 'prototipo-volta-ja.html', 'logo-3d.py',
-+  'frontend-design.zip', 'web-design-guidelines.zip', 'gsap-core.zip', 'gsap-scrolltrigger.zip', 'motion-design.zip',
++  'metodo-honk.md', 'metodo-honk.pdf', 'metodo-honk.zip', 'frontend-design.zip', 'web-design-guidelines.zip', 'gsap-core.zip', 'gsap-scrolltrigger.zip', 'motion-design.zip',
 +]
 +const DAS_AULAS_GRATIS = ['briefing.docx', 'fotos-brasa27.zip']
 +

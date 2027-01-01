@@ -60,3 +60,9 @@ for k in sorted(os.listdir('skills')):
     with zipfile.ZipFile(f'baixar/{k}.zip','w',zipfile.ZIP_DEFLATED) as z:
         for r,_,fs in os.walk('skills/'+k):
             for f in sorted(fs): z.write(f'{r}/{f}',os.path.relpath(f'{r}/{f}','skills'))
+# o método é editado em ../metodo/metodo-honk.md
+import shutil,subprocess
+subprocess.run(['node','pdf-metodo.js'],check=True);shutil.copy('../metodo/metodo-honk.pdf','baixar/metodo-honk.pdf')
+shutil.copy('../metodo/metodo-honk.md','baixar/metodo-honk.md')
+for p in ('baixar/','../metodo/'):
+    with zipfile.ZipFile(p+'metodo-honk.zip','w',zipfile.ZIP_DEFLATED) as z: z.write('../metodo/metodo-honk.md','metodo-honk/SKILL.md')
