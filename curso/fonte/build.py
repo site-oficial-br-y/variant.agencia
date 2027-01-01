@@ -53,7 +53,7 @@ def versao(tx,v):
 def aula(num,via):
     L=versao(open(f'aulas/{num}.md').read(),via).split('\n');meta={};i=0
     while L[i].strip(): k,v=L[i].split(': ',1);meta[k]=v;i+=1
-    o=[];idx=[];ck=0
+    o=[];idx=[];ck=0;et=[]
     def bloco():
         nonlocal i
         r=[];i+=1
@@ -64,6 +64,8 @@ def aula(num,via):
     while i<len(L):
         s=L[i].rstrip()
         if not s: i+=1
+        elif s.startswith('=== '):
+            et.append(s[4:]);o.append(f'\0{len(et)}\0');i+=1
         elif s=='+++': o.append('</div></details>');i+=1
         elif s.startswith('+++ '):
             h=s[4:]
@@ -106,6 +108,11 @@ def aula(num,via):
             ck+=1;o.append(f'<div class="chk"><b>{"Confira antes de avançar"}</b>'+''.join(f'<label><input type="checkbox" data-k="{num}.{ck}.{j}"><span>{t(x[0])}</span></label>' for j,x in enumerate(bloco()))+'</div>')
         elif s=='@steps': o.append('<div class="stp">'+''.join(f'<figure><img data-z loading="lazy" src="{img(a)}" alt="{b}"><figcaption><b>{t(b)}</b>{t(c)}</figcaption></figure>' for a,b,c in bloco())+'</div>')
         elif s=='@placar': o.append('<div class="plc">'+''.join(f'<p style="--n:{a}"><b>{a}</b><span>{b}</span></p>' for a,b in bloco())+'</div>')
+        elif s.startswith('@foto '):
+            f,a=[x.strip() for x in s[6:].split('|')];o.append(f'<figure class="par um"><div><img data-z src="{img(f)}" alt="{html.escape(a)}"><figcaption>{t(a)}</figcaption></div></figure>');i+=1
+        elif s.startswith('@par '):
+            a,x,c,d=[x.strip() for x in s[5:].split('|')];o.append('<figure class="par">'+''.join(f'<div><img data-z src="{img(f)}" alt="{html.escape(l)}"><figcaption>{t(l)}</figcaption></div>' for f,l in((a,x),(c,d)))+'</figure>');i+=1
+        elif s=='@feito': o.append('<ul class="feito">'+''.join(f'<li>{t(x[0])}</li>' for x in bloco())+'</ul>')
         elif s=='@zap': o.append(ZAP);i+=1
         elif s=='@demo': o.append(DEMO);i+=1
         elif s=='@gallery': o.append(galeria());i+=1
@@ -122,7 +129,20 @@ def aula(num,via):
     cx=f'<div class="nesta"><div><b>O que você fará</b><ul>'+''.join(f'<li>{t(x.strip())}</li>' for x in meta['fara'].split(';'))+f'</ul></div><div><b>O que você precisa</b><p>{t(meta["precisa"])}</p></div></div>'
     n=next(x for x in VIAS if x[0]==via)
     cx=f'<div class="sv"><p>Versão: <b>{n[1]}, {n[2]}</b></p><button type="button" data-troca>Trocar</button></div>'+cx
+    if et: cx,c,idx=etapas(num,via,meta,et,c)
     return meta,idx,cx+c
+def etapas(num,via,m,et,c):
+    # aula em telas: a capa é a etapa 0, a última é a conclusão
+    n=next(x for x in VIAS if x[0]==via);T=len(et)-1;p=re.split(r'\0\d+\0',c);assert not p[0].strip(),'texto antes da primeira etapa'
+    capa=f'<div class="ab1"><div class="sv"><p>Versão: <b>{n[1]}, {n[2]}</b></p><button type="button" data-troca>Trocar</button></div><ol class="le">'+''.join(f'<li><a href="#/aula/{num}/{k+1}">{t(x)}</a></li>' for k,x in enumerate(et[:-1]))+f'</ol><p class="pz"><b>Você precisa de:</b> {t(m["precisa"])}</p><a class="bt gr" data-come="{num}" href="#/aula/{num}/1">Começar</a></div>'
+    o=''
+    for k,x in enumerate(et,1):
+        fimd=k==T+1
+        barra=f'<div class="eb"><p>{"Concluída" if fimd else f"Etapa {k} de {T}"}</p><i>'+''.join(f'<b{" class=on" if j<=k else ""}></b>' for j in range(1,T+1))+'</i></div>'
+        volta=f'#/aula/{num}/{k-1}' if k>1 else f'#/aula/{num}'
+        pe='' if fimd else f'<nav class="en"><a class="vt" href="{volta}">Voltar</a><a class="bt" href="#/aula/{num}/{k+1}"><small>{"Terminar" if k==T else "Próxima etapa"}</small>{t(et[k])}</a></nav>'
+        o+=f'<section class="etp{" fe1" if fimd else ""}" data-e="{k}">{barra}<h2>{t(x)}</h2>{p[k]}{pe}</section>'
+    return capa,o,[(f'/{num}/{k}',x) for k,x in enumerate(et,1)]
 N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
 AV={v[0]:[aula(k,v[0]) for k in range(1,N+1)] for v in VIAS}
 A=AV['gratis']
@@ -138,7 +158,7 @@ def linha(k,modo):
     href='/signup?next=/curso' if modo=='vitrine' and livre else '#opcoes' if modo=='vitrine' else f'#/aula/{k}'
     bt='Abrir aula' if livre else 'Desbloquear'
     return f'<a href="{href}" class="r{"" if livre else " trc"}" data-l="{k}"><span class="cp"><img src="{img(m["capa"])}" alt="" loading="lazy"></span><div class="infa"><p class="al"><b>Aula {k}</b>{tg}<em></em></p><h3>{m["titulo"]}</h3>{ex}<p>Você termina com {m["final"]}.</p></div><span class="go"><span>{bt}</span>{SETA if livre else CAD}</span></a>'
-def item(k): return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a>'+''.join(f'<nav data-via="{v}">'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} data-ir="{a}">{html.escape(h)}</button>' for a,h in AV[v][k-1][1])+'</nav>' for v in AV)+'</div>'
+def item(k): return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a>'+''.join(f'<nav data-via="{v}">'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} {"data-et" if a[0]=="/" else "data-ir"}="{a}">{html.escape(h)}</button>' for a,h in AV[v][k-1][1])+'</nav>' for v in AV)+'</div>'
 def fechada(k): return f'<div class="tl fx" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a></div>'
 def tranca(k):
     m=A[k-1][0]
@@ -148,7 +168,11 @@ def fim(k):
     v=f'<a class="vt" href="#/aula/{k-1}">Voltar para a aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar ao início</a>'
     p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir para a aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<N else f'<a class="bt" href="#/" data-fim="{N}"><small>Concluir o curso</small>Voltar ao início</a>'
     return f'<footer class="nx">{v}{p}</footer>'
-def artigo(k): return f'<article id="aula-{k}" hidden>'+''.join((lambda m,_,c:f'<div class="ver" data-via="{v}"><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}</div>')(*AV[v][k-1]) for v in AV)+f'{fim(k)}</article>'
+def versao_html(k,v):
+    m,_,c=AV[v][k-1];cab=f'<header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>'
+    i=c.find('<section class="etp')
+    return f'<div class="ver" data-via="{v}">'+(cab+c if i<0 else f'<section class="etp" data-e="0">{cab}{c[:i]}</section>{c[i:]}')+'</div>'
+def artigo(k): return f'<article id="aula-{k}" hidden>'+''.join(versao_html(k,v) for v in AV)+f'{fim(k)}</article>'
 def monta(modo):
     H=open('src.html').read();am=modo=='amostra';K=range(1,N+1)
     lista=''.join(linha(k,modo) for k in K)
