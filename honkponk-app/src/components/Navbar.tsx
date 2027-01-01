@@ -38,7 +38,7 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
       {/* Links — escondidos no mobile */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
         <div className="nav-links" style={{ display: 'flex', gap: 20 }}>
-          {[['#como-funciona','Como funciona'],['#recursos','Recursos'],['#precos','Preços']].map(([href,label]) => (
+          {[['#como-funciona','Como funciona'],['#recursos','Recursos'],['#precos','Preços'],['/curso','Curso']].map(([href,label]) => (
             <a key={href} href={href} style={{ fontSize: '.82rem', fontWeight: 500, color: 'rgba(255,255,255,.6)', textDecoration: 'none', whiteSpace: 'nowrap' }}>{label}</a>
           ))}
           <button onClick={onOpenQuiz} style={{ fontSize: '.82rem', fontWeight: 500, color: 'rgba(255,255,255,.6)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'inherit', whiteSpace: 'nowrap' }}>Buscar leads</button>

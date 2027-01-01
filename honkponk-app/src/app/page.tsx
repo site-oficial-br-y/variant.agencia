@@ -214,6 +214,23 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Curso */}
+      <section id="curso" className="hp-sec hp-curso">
+        <div className="reveal hp-wrap hp-curso-g">
+          <div>
+            <span className="hp-label">Novo curso</span>
+            <h2 className="hp-h2">Ainda não sabe<br /><span className="hp-rosa">criar o site?</span></h2>
+            <p className="hp-lead hp-curso-p">São 10 aulas: criar o site com inteligência artificial, publicar, achar o cliente e fechar a venda. Pelo celular ou pelo computador, sem programar.</p>
+            <a href="/curso" className="btn-primary hp-cta">Ver o curso →</a>
+            <p className="hp-curso-n">3 aulas grátis. O curso completo custa R$ 9,90, uma vez só.</p>
+          </div>
+          <a href="/curso" className="hp-curso-f" aria-label="Ver o curso">
+            <img className="d" src="/curso-loja.webp" alt="Site de uma loja de roupas, exemplo do curso" width={1300} height={813} loading="lazy" />
+            <img className="m" src="/curso-hamburgueria.webp" alt="Site de uma hamburgueria no celular, exemplo do curso" width={620} height={1342} loading="lazy" />
+          </a>
+        </div>
+      </section>
+
       <PricingSection onGetStarted={() => setQuizOpen(true)} />
 
       {/* Chamada final */}
@@ -246,6 +263,7 @@ export default function HomePage() {
           <span style={{ fontWeight: 800, fontSize: '1rem' }}>Honk <em style={{ color: '#e879a0', fontStyle: 'normal' }}>Ponk</em></span>
         </div>
         <div style={{ display: 'flex', gap: 20, justifyContent: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
+          <a href="/curso" style={{ color: 'rgba(255,255,255,.35)', fontSize: '.8rem', textDecoration: 'none' }}>Curso</a>
           <Link href="/termos" style={{ color: 'rgba(255,255,255,.35)', fontSize: '.8rem', textDecoration: 'none' }}>Termos de Uso</Link>
           <Link href="/privacidade" style={{ color: 'rgba(255,255,255,.35)', fontSize: '.8rem', textDecoration: 'none' }}>Privacidade</Link>
           <a href="mailto:honkponkoficial@gmail.com" style={{ color: 'rgba(255,255,255,.35)', fontSize: '.8rem', textDecoration: 'none' }}>Contato</a>
@@ -377,12 +395,25 @@ export default function HomePage() {
         .hp-com-h span{font-size:.72rem;color:rgba(255,255,255,.4)}
         .hp-com p{font-size:.95rem;line-height:1.55;margin:6px 0 8px;color:rgba(255,255,255,.85)}
         .hp-com small{font-size:.72rem;color:#fbbf24}
+        .hp-curso{overflow:hidden;background:radial-gradient(ellipse 50% 70% at 78% 50%,rgba(194,24,91,.2),transparent 70%),#0f0f1a}
+        .hp-curso-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center}
+        .hp-curso-p{font-size:1.05rem;line-height:1.7;color:rgba(255,255,255,.65);margin:20px 0 28px;max-width:460px}
+        .hp-curso .hp-cta{text-decoration:none}
+        .hp-curso-n{margin-top:16px;font-size:.88rem;color:rgba(255,255,255,.6)}
+        .hp-curso-f{position:relative;display:block;padding-bottom:9%}
+        .hp-curso-f img{display:block;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+        .hp-curso-f .d{width:118%;max-width:none;border-radius:18px;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+        .hp-curso-f .m{position:absolute;left:3%;bottom:0;width:26%;border-radius:20px;border:5px solid #0b0b13;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+        .hp-curso-f:hover .d{transform:translateX(-14px)}
+        .hp-curso-f:hover .m{transform:translateY(-12px)}
         .hp-final{padding:110px 24px;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgba(232,121,160,.18),transparent 70%),#0f0f1a}
         @media (max-width:900px){
           .hp-radar{height:380px}
           .hp-linha,.hp-depo{grid-template-columns:minmax(0,1fr)}
           .hp-passo{padding:30px 0 10px}
           .hp-bento{grid-template-columns:minmax(0,1fr)}
+          .hp-curso-g{grid-template-columns:minmax(0,1fr);gap:44px}
+          .hp-curso-f .m{left:3%;width:28%}
           .hp-b1,.hp-b2,.hp-b3,.hp-b4,.hp-b5{grid-column:auto;grid-row:auto}
         }
       ` }} />
