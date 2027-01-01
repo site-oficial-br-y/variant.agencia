@@ -21,15 +21,37 @@ DEMO='<div class="dem">'+''.join(f'<button type="button" class="dm {c}" data-dem
  ('d4','<i class="f1"></i><i class="f2">BRASA</i><i class="f3"><img src="{{img:burger}}" alt=""></i>','Profundidade','Cada camada anda uma distância')))+'</div>'
 def galeria(): return '<div class="gal" tabindex="0" aria-label="Sites de exemplo">'+''.join(f'<figure><img data-z class="gd" src="{img(k+"_d")}" alt="{v}, no computador"><img data-z class="gm" src="{img(k+"_m")}" alt="{v}, no celular"><figcaption>{v}</figcaption></figure>' for k,v in SITES)+'</div>'
 ZAP='''<figure class="zap"><div class="fone"><header><i></i><div><b>Hamburgueria</b><small>conversa de exemplo</small></div></header><p class="eu">Olá, tudo bem? Vi o Instagram de vocês e gostei muito do smash duplo.</p><p class="eu">Procurei o site para ver o cardápio completo, mas não encontrei. Eu crio sites para hamburguerias e tenho um exemplo pronto. Posso enviar para você ver?</p></div><ol class="leg"><li><b class="mk">1</b><span>Um elogio verdadeiro e específico</span></li><li><b class="mk">2</b><span>O problema, apresentado com respeito</span></li><li><b class="mk">3</b><span>Uma pergunta simples, fácil de responder</span></li></ol></figure>'''
-def baixa(f): return '/curso/baixar/'+f if SITE else 'data:%s;base64,%s'%(mimetypes.guess_type(f)[0] or 'application/octet-stream',b64('baixar/'+f))
+def baixa(f): return '/curso/baixar/'+f if SITE else '#baixar:'+f
+def tela_cel(n,m):
+    tr=dict(caminho=[('GitHub','Google Drive')],chat=[('Baixe e salve na pasta do projeto','Baixe e abra no Chrome')],projeto=[('exemplo-hamburgueria','site.zip')]).get(n,[])
+    for a,x in tr: assert a in m,(n,a);m=m.replace(a,x)
+    if n=='caminho': m=re.sub(r'<i class="ic" style="background:#181717">.*?</i>','<i class="ic" style="background:#1f6f43"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l2 2h8v9H4z" fill="#fff"/></svg></i>',m,flags=re.S)
+    return m
 def quiz(num,rs):
     o='<section class="qz"><h2>Teste rápido</h2>'
     for k,(p,c,e1,e2,x) in enumerate(rs):
         op=[(c,1),(e1,0),(e2,0)];random.Random(num*100+k).shuffle(op)
         o+=f'<div class="q1" role="group" aria-label="Pergunta {k+1}"><p>{t(p)}</p>'+''.join(f'<button type="button" data-q="{v}">{t(a)}</button>' for a,v in op)+f'<p class="ex" aria-live="polite" hidden><b></b> {t(x)}</p></div>'
     return o+'</section>'
-def aula(num):
-    L=open(f'aulas/{num}.md').read().split('\n');meta={};i=0
+VIAS=(('cel','Celular','de graça','Você usa o aplicativo do Claude e faz tudo no próprio celular.'),('gratis','Computador','de graça','Você usa o site do Claude e guarda o projeto em uma pasta.'),('code','Claude Code','pago','O Claude trabalha direto no projeto. Funciona no computador e no celular.'))
+def versao(tx,v):
+    # <<cel,gratis: texto>> na linha e :::cel,gratis ... ::: em bloco. Some tudo o que não é da versão v
+    ve=lambda q:v in q.replace('livre','cel,gratis').split(',')
+    s=[];p=[]
+    for l in tx.split('\n'):
+        m=re.fullmatch(r':::([a-z,]+)',l.strip())
+        if m: p.append(ve(m[1]));continue
+        if l.strip()==':::': p.pop();continue
+        if not all(p): continue
+        n=l
+        while (k:=re.sub(r'<<([a-z,]+): ((?:(?!<<).)*?)>>',lambda m:m[2] if ve(m[1]) else '',n))!=n: n=k
+        if n!=l and re.fullmatch(r'\s*(\d+\.|-)?\s*',n): continue
+        if v=='cel': n=re.sub(r'\b([Cc])lique(?= (?:no|na|nos|nas|em|ali|com o)\b)',lambda m:('T' if m[1]=='C' else 't')+'oque',n)
+        assert '<<' not in n and '>>' not in n,n
+        s.append(n)
+    assert not p,'bloco ::: aberto';return '\n'.join(s)
+def aula(num,via):
+    L=versao(open(f'aulas/{num}.md').read(),via).split('\n');meta={};i=0
     while L[i].strip(): k,v=L[i].split(': ',1);meta[k]=v;i+=1
     o=[];idx=[];ck=0
     def bloco():
@@ -42,12 +64,10 @@ def aula(num):
     while i<len(L):
         s=L[i].rstrip()
         if not s: i+=1
-        elif s in(':::gratis',':::cel',':::livre',':::code'): o.append(f'<div class="via" data-via="{s[3:]}"><p class="vr">{dict(gratis="No computador, de graça",cel="No celular, de graça",livre="No plano gratuito",code="No Claude Code")[s[3:]]}</p>');i+=1
-        elif s==':::': o.append('</div>');i+=1
         elif s=='+++': o.append('</div></details>');i+=1
         elif s.startswith('+++ '):
             h=s[4:]
-            if h.startswith('Passo '): a=f'a{num}-{len(idx)+1}';idx.append((a,h.split(' (')[0]))
+            if h.startswith('Passo '): a=f'{via}-a{num}-{len(idx)+1}';idx.append((a,h.split(' (')[0]))
             else: a=''
             o.append(f'<details class="mais"{f" id={chr(34)}{a}{chr(34)}" if a else ""}><summary>{t(h)}</summary><div>');i+=1
         elif s.startswith('@baixar '):
@@ -58,10 +78,10 @@ def aula(num):
         elif s=='@quiz': o.append(quiz(num,bloco()))
         elif s=='@resumo': o.append('<section class="rsm"><h2>Em resumo</h2><ul>'+''.join(f'<li>{t(x[0])}</li>' for x in bloco())+'</ul></section>')
         elif s.startswith('# Parte '):
-            h,x=[y.strip() for y in s[2:].split('|')];p,h=h.split(': ',1);a=f'a{num}-{len(idx)+1}';idx.append((a,f'{p}: {h}'))
+            h,x=[y.strip() for y in s[2:].split('|')];p,h=h.split(': ',1);a=f'{via}-a{num}-{len(idx)+1}';idx.append((a,f'{p}: {h}'))
             o.append(f'<header class="pt" id="{a}"><small>{p}</small><h2>{t(h)}</h2><p>{t(x)}</p></header>');i+=1
         elif s.startswith('## '):
-            h=s[3:];a=f'a{num}-{len(idx)+1}';idx.append((a,h));m=re.match(r'Passo (\d+): (.)(.*)',h)
+            h=s[3:];a=f'{via}-a{num}-{len(idx)+1}';idx.append((a,h));m=re.match(r'Passo (\d+): (.)(.*)',h)
             o.append(f'<h2 id="{a}">'+(f'<small>Passo {m[1]}</small>{t(m[2].upper()+m[3])}' if m else t(h))+'</h2>');i+=1
         elif s.startswith('### '): o.append(f'<h3>{t(s[4:])}</h3>');i+=1
         elif s.startswith('> '):
@@ -92,19 +112,22 @@ def aula(num):
         elif s=='@phones': o.append('<div class="phs">'+''.join(f'<img data-z loading="lazy" src="{img(k+"_m")}" alt="{v} no celular">' for k,v in SITES[:4])+'</div>');i+=1
         elif s.startswith('@duo '):
             a,b,c,d=[x.strip() for x in s[5:].split('|')];o.append(f'<div class="duo"><figure class="ruim"><img data-z src="{img(a)}" alt="{html.escape(c)}"><figcaption>{t(c)}</figcaption></figure><figure class="bom"><img data-z src="{img(b)}" alt="{html.escape(d)}"><figcaption>{t(d)}</figcaption></figure></div>');i+=1
-        elif s.startswith('@mock '): m=M[s[6:]];usadas.update(re.findall(r'{{img:(\w+)}}',m));o.append(m);i+=1
+        elif s.startswith('@mock '): m=M[s[6:]];m=tela_cel(s[6:],m) if via=='cel' else m;usadas.update(re.findall(r'{{img:(\w+)}}',m));o.append(m);i+=1
         elif s.startswith('@'): raise SystemExit('bloco desconhecido '+s)
         else: o.append(f'<p>{t(s)}</p>');i+=1
-    c=''.join(o);assert c.count('class="via"')==sum(x.strip()==':::' for x in L),f'aula {num}: bloco ::: aberto'
+    c=''.join(o)
     assert c.count('class="mais"')==sum(x.strip()=='+++' for x in L),f'aula {num}: +++ aberto'
-    tx='\n'.join(L);tx=re.sub(r'(?s)```.*?\n```',' ',tx);tx=re.sub(r'(?s)\n:::(?:gratis|cel|livre)\n.*?\n:::(?=\n)',' ',tx)
+    tx='\n'.join(L);tx=re.sub(r'(?s)```.*?\n```',' ',tx);
     meta['tempo']=f'Leitura de {5*round(len(tx.split())/170/5+.3)} min · prática: '+meta['pratica']
     cx=f'<div class="nesta"><div><b>O que você fará</b><ul>'+''.join(f'<li>{t(x.strip())}</li>' for x in meta['fara'].split(';'))+f'</ul></div><div><b>O que você precisa</b><p>{t(meta["precisa"])}</p></div></div>'
-    if 'class="via"' in c: cx+='<div class="sv"><b>Como você vai fazer?</b><div role="group" aria-label="Como você vai fazer o curso?"><button type="button" data-v="cel"><b>Celular</b>de graça</button><button type="button" data-v="gratis"><b>Computador</b>de graça</button><button type="button" data-v="code"><b>Claude Code</b>pago</button></div><p>Escolha o seu. Os trechos com uma linha rosa mudam para o que você usa. O restante da aula é igual.</p></div>'
+    n=next(x for x in VIAS if x[0]==via)
+    cx=f'<div class="sv"><p>Versão: <b>{n[1]}, {n[2]}</b></p><button type="button" data-troca>Trocar</button></div>'+cx
     return meta,idx,cx+c
 N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
-A=[aula(k) for k in range(1,N+1)]
+AV={v[0]:[aula(k,v[0]) for k in range(1,N+1)] for v in VIAS}
+A=AV['gratis']
 usadas.update(m['capa'] for m,_,_ in A)
+ESC='<section id="esc" hidden><h1>Como você vai fazer o curso?</h1><p class="in">As aulas mostrarão somente as instruções da sua escolha. Você pode trocar quando quiser.</p><div role="group" aria-label="Escolha a versão">'+''.join(f'<button type="button" data-v="{a}"><b>{x}</b><em>{y}</em><span>{z}</span></button>' for a,x,y,z in VIAS)+'</div></section>'
 GRATIS=3
 CAD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3m-11 0h12v10H6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'
 SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -115,7 +138,7 @@ def linha(k,modo):
     href='/signup?next=/curso' if modo=='vitrine' and livre else '#opcoes' if modo=='vitrine' else f'#/aula/{k}'
     bt='Abrir aula' if livre else 'Desbloquear'
     return f'<a href="{href}" class="r{"" if livre else " trc"}" data-l="{k}"><span class="cp"><img src="{img(m["capa"])}" alt="" loading="lazy"></span><div class="infa"><p class="al"><b>Aula {k}</b>{tg}<em></em></p><h3>{m["titulo"]}</h3>{ex}<p>Você termina com {m["final"]}.</p></div><span class="go"><span>{bt}</span>{SETA if livre else CAD}</span></a>'
-def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
+def item(k): return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a>'+''.join(f'<nav data-via="{v}">'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} data-ir="{a}">{html.escape(h)}</button>' for a,h in AV[v][k-1][1])+'</nav>' for v in AV)+'</div>'
 def fechada(k): return f'<div class="tl fx" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a></div>'
 def tranca(k):
     m=A[k-1][0]
@@ -125,12 +148,12 @@ def fim(k):
     v=f'<a class="vt" href="#/aula/{k-1}">Voltar para a aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar ao início</a>'
     p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir para a aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<N else f'<a class="bt" href="#/" data-fim="{N}"><small>Concluir o curso</small>Voltar ao início</a>'
     return f'<footer class="nx">{v}{p}</footer>'
-def artigo(k): m,_,c=A[k-1];return f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>'
+def artigo(k): return f'<article id="aula-{k}" hidden>'+''.join((lambda m,_,c:f'<div class="ver" data-via="{v}"><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}</div>')(*AV[v][k-1]) for v in AV)+f'{fim(k)}</article>'
 def monta(modo):
     H=open('src.html').read();am=modo=='amostra';K=range(1,N+1)
     lista=''.join(linha(k,modo) for k in K)
     trilho=''.join(fechada(k) if am and k>GRATIS else item(k) for k in K)
-    corpo=''.join(tranca(k) if am and k>GRATIS else artigo(k) for k in K)
+    corpo=ESC+''.join(tranca(k) if am and k>GRATIS else artigo(k) for k in K)
     for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','blender','cloudflare','supabase','pix'))).items(): H=H.replace('{{%s}}'%k,v)
     u=sorted(set(re.findall(r'{{img:(\w+)}}',H)))
     if SITE:
@@ -142,6 +165,8 @@ def monta(modo):
         H=re.sub(r'{{img:(\w+)}}',lambda m:fim[m[1]],H).replace('{{IMGS}}','{}')
     else:
         H=re.sub(r'src="{{img:(\w+)}}"',r'data-i="\1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="',H)
+        dl={f:'data:%s;base64,%s'%(mimetypes.guess_type(f)[0] or 'application/octet-stream',b64('baixar/'+f)) for f in sorted(set(re.findall(r'href="#baixar:([^"]+)"',H)))}
+        H=H.replace('</body>','<script>const DL='+json.dumps(dl)+';document.querySelectorAll(\'a[href^="#baixar:"]\').forEach(a=>a.href=DL[a.getAttribute("href").slice(8)])</script></body>')
         H=H.replace('{{IMGS}}',json.dumps({k:'data:image/webp;base64,'+b64(f'img/{k}.webp') for k in u})).replace('{{INTER}}',b64('fonts/inter.woff2')).replace('{{MONO}}',b64('fonts/mono.woff2')).replace('{{TOPO}}',b64('img/topografia.svg')).replace('{{PIG}}',b64('icons/pig.png'))
     assert '{{' not in re.sub(r'<script>.*?</script>','',H,flags=re.S),re.findall(r'{{.{0,30}',H)[:4]
     return H
