@@ -11,7 +11,7 @@ Os passos 1 a 4 já foram feitos. Para atualizar só o conteúdo, repetir 3 e 4.
 O SQL vem antes do código: sem as tabelas, `/curso` mostra o aviso de falha momentânea.
 
 - Sem login: página de venda. Com conta: aulas 1 a 3. A partir da 4, as duas opções. Quem comprou: tudo.
-- Curso: R$ 9,90. Curso + 1 mês de Freelancer: R$ 19,90. Só essas duas compras abrem o curso.
+- Curso: R$ 9,90. Curso + 1 mês de Freelancer: R$ 24,90. Só essas duas compras abrem o curso.
   Comprar Freelancer, Agência ou Empresa pela página de planos NÃO abre.
 - Quem libera é o servidor, depois de consultar o pagamento e conferir o valor (`lib/curso-pagamento.ts`).
 - Aviso perdido: ao abrir `/curso`, o site procura a compra no Mercado Pago (`course_pedidos`, 30 dias).

@@ -27,7 +27,7 @@ await p.context().setOffline(true);await p.evaluate(()=>location.hash='#/aula/3/
 // banco fora: quem pagou nunca ve a tela de compra
 await modo({CAI:'course_access'});let r=await p.request.get(S+'/curso');h=await r.text();T('banco fora: aviso, sem vender',r.status()===503&&h.includes('não é preciso pagar de novo')&&!h.includes('Comprar'),r.status());T('banco fora: nao cobra',(await p.request.post(S+'/api/curso/pagamento',{data:{opcao:'curso'}})).status()===503);await modo({CAI:''});T('voltou',(await(await p.request.get(S+'/curso')).text()).includes('id="aula-10"'))
 // liberacao falha e tenta de novo
-let q=await nova();await entra(q,E('e'));const B=await uid(E('e'));await modo({CAI:'rpc/libera_curso'});T('falha devolve 500',await aviso('e'+x,ref(B,'kit',19.9))===500&&!await ativos(B));await modo({CAI:''});T('segunda tentativa libera',await aviso('e'+x)===200&&await ativos(B)===1&&(await perfil(B)).plan==='freelancer')
+let q=await nova();await entra(q,E('e'));const B=await uid(E('e'));await modo({CAI:'rpc/libera_curso'});T('falha devolve 500',await aviso('e'+x,ref(B,'kit',24.9))===500&&!await ativos(B));await modo({CAI:''});T('segunda tentativa libera',await aviso('e'+x)===200&&await ativos(B)===1&&(await perfil(B)).plan==='freelancer')
 // busca do MP fora: pagina abre normal
 let s=await nova();await entra(s,E('s'),'/checkout/curso?opcao=curso');await s.locator('button:has-text("Pagar"):not([disabled])').click();await s.waitForURL(/pagar/);const C=await uid(E('s'));await modo({SEMBUSCA:true});await s.goto(S+'/curso');T('MP fora: abre gratis',(await s.content()).includes('Suas 3 aulas'));await modo({SEMBUSCA:false})
 // tela de sucesso acha a compra sem o aviso
