@@ -22,8 +22,10 @@ DEMO='<div class="dem">'+''.join(f'<button type="button" class="dm {c}" data-dem
 def galeria(): return '<div class="gal" tabindex="0" aria-label="Sites de exemplo">'+''.join(f'<figure><img data-z class="gd" src="{img(k+"_d")}" alt="{v}, no computador"><img data-z class="gm" src="{img(k+"_m")}" alt="{v}, no celular"><figcaption>{v}</figcaption></figure>' for k,v in SITES)+'</div>'
 ZAP='''<figure class="zap"><div class="fone"><header><i></i><div><b>Hamburgueria</b><small>conversa de exemplo</small></div></header><p class="eu">Olá, tudo bem? Vi o Instagram de vocês e gostei muito do smash duplo.</p><p class="eu">Procurei o site para ver o cardápio completo, mas não encontrei. Eu crio sites para hamburguerias e tenho um exemplo pronto. Posso enviar para você ver?</p></div><ol class="leg"><li><b class="mk">1</b><span>Um elogio verdadeiro e específico</span></li><li><b class="mk">2</b><span>O problema, apresentado com respeito</span></li><li><b class="mk">3</b><span>Uma pergunta simples, fácil de responder</span></li></ol></figure>'''
 def baixa(f): return '/curso/baixar/'+f if SITE else '#baixar:'+f
+FT=(('hero.png','Capa, sem fundo'),('hero.jpg','Capa, com fundo'),('burger-1.jpg','Brasa Clássica'),('burger-2.jpg','Brasa Bacon'),('batata.jpg','Batata da casa'),('preparo.jpg','Preparo'),('salao.jpg','Salão'))
+FOTOS='<div class="fts"><button type="button" class="bt gr" data-salva>Salvar as 7 fotos</button><p class="ft0" aria-live="polite" hidden></p><div>'+''.join(f'<figure><img src="#foto:{f}" alt="{l}" loading="lazy"><figcaption>{l}</figcaption><a href="#foto:{f}" download="{f}">Salvar</a></figure>' for f,l in FT)+'</div></div>'
 def tela_cel(n,m):
-    tr=dict(caminho=[('GitHub','Google Drive')],chat=[('Baixe e salve na pasta do projeto','Baixe e abra no Chrome')],projeto=[('exemplo-hamburgueria','site.zip')]).get(n,[])
+    tr=dict(caminho=[('GitHub','Na conversa'),('>guarda cada versão','>todas as versões ficam lá')],chat=[('Baixe e salve na pasta do projeto','Baixe e abra no Chrome')],projeto=[('exemplo-hamburgueria','site.zip')]).get(n,[])
     for a,x in tr: assert a in m,(n,a);m=m.replace(a,x)
     if n=='caminho': m=re.sub(r'<i class="ic" style="background:#181717">.*?</i>','<i class="ic" style="background:#1f6f43"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l2 2h8v9H4z" fill="#fff"/></svg></i>',m,flags=re.S)
     return m
@@ -46,6 +48,7 @@ def versao(tx,v):
         n=l
         while (k:=re.sub(r'<<([a-z,]+): ((?:(?!<<).)*?)>>',lambda m:m[2] if ve(m[1]) else '',n))!=n: n=k
         if n!=l and re.fullmatch(r'\s*(\d+\.|-)?\s*',n): continue
+        if v=='gratis': n=re.sub(r'\b([Tt])oque(?= (?:no|na|nos|nas|em)\b)',lambda m:('C' if m[1]=='T' else 'c')+'lique',n)
         if v=='cel': n=re.sub(r'\b([Cc])lique(?= (?:no|na|nos|nas|em|ali|com o)\b)',lambda m:('T' if m[1]=='C' else 't')+'oque',n)
         assert '<<' not in n and '>>' not in n,n
         s.append(n)
@@ -112,6 +115,7 @@ def aula(num,via):
             f,a=[x.strip() for x in s[6:].split('|')];o.append(f'<figure class="par um"><div><img data-z src="{img(f)}" alt="{html.escape(a)}"><figcaption>{t(a)}</figcaption></div></figure>');i+=1
         elif s.startswith('@par '):
             a,x,c,d=[x.strip() for x in s[5:].split('|')];o.append('<figure class="par">'+''.join(f'<div><img data-z src="{img(f)}" alt="{html.escape(l)}"><figcaption>{t(l)}</figcaption></div>' for f,l in((a,x),(c,d)))+'</figure>');i+=1
+        elif s=='@fotos': o.append(FOTOS);i+=1
         elif s=='@feito': o.append('<ul class="feito">'+''.join(f'<li>{t(x[0])}</li>' for x in bloco())+'</ul>')
         elif s=='@zap': o.append(ZAP);i+=1
         elif s=='@demo': o.append(DEMO);i+=1
@@ -119,7 +123,7 @@ def aula(num,via):
         elif s=='@phones': o.append('<div class="phs">'+''.join(f'<img data-z loading="lazy" src="{img(k+"_m")}" alt="{v} no celular">' for k,v in SITES[:4])+'</div>');i+=1
         elif s.startswith('@duo '):
             a,b,c,d=[x.strip() for x in s[5:].split('|')];o.append(f'<div class="duo"><figure class="ruim"><img data-z src="{img(a)}" alt="{html.escape(c)}"><figcaption>{t(c)}</figcaption></figure><figure class="bom"><img data-z src="{img(b)}" alt="{html.escape(d)}"><figcaption>{t(d)}</figcaption></figure></div>');i+=1
-        elif s.startswith('@mock '): m=M[s[6:]];m=tela_cel(s[6:],m) if via=='cel' else m;usadas.update(re.findall(r'{{img:(\w+)}}',m));o.append(m);i+=1
+        elif s.startswith('@mock '): m=M[s[6:]];m=tela_cel(s[6:],m) if via!='code' else m;usadas.update(re.findall(r'{{img:(\w+)}}',m));o.append(m);i+=1
         elif s.startswith('@'): raise SystemExit('bloco desconhecido '+s)
         else: o.append(f'<p>{t(s)}</p>');i+=1
     c=''.join(o)
@@ -186,9 +190,12 @@ def monta(modo):
             x=open(f,'rb').read();n,e=os.path.basename(f).rsplit('.',1);n=f'{n}-{hashlib.md5(x).hexdigest()[:8]}.{e}';open(f'{d}/{n}','wb').write(x);return '/curso/'+n
         fim={k:pub(f'img/{k}.webp') for k in u}
         for a,f in (('data:font/woff2;base64,{{INTER}}','fonts/inter.woff2'),('data:font/woff2;base64,{{MONO}}','fonts/mono.woff2'),('data:image/svg+xml;base64,{{TOPO}}','img/topografia.svg'),('data:image/png;base64,{{PIG}}','icons/pig.png')): H=H.replace(a,pub(f))
+        H=re.sub(r'#foto:([\w.-]+)',lambda m:pub('brasa/'+m[1]),H)
         H=re.sub(r'{{img:(\w+)}}',lambda m:fim[m[1]],H).replace('{{IMGS}}','{}')
     else:
         H=re.sub(r'src="{{img:(\w+)}}"',r'data-i="\1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="',H)
+        ft={f:'data:%s;base64,%s'%(mimetypes.guess_type(f)[0],b64('brasa/'+f)) for f in sorted(set(re.findall(r'#foto:([\w.-]+)',H)))}
+        if ft: H=re.sub(r'src="#foto:([\w.-]+)"',r'data-ft="\1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="',H).replace('</body>','<script>const FTS='+json.dumps(ft)+';document.querySelectorAll("[data-ft]").forEach(a=>a.src=FTS[a.dataset.ft]);document.querySelectorAll(\'a[href^="#foto:"]\').forEach(a=>a.href=FTS[a.getAttribute("href").slice(6)])</script></body>')
         dl={f:'data:%s;base64,%s'%(mimetypes.guess_type(f)[0] or 'application/octet-stream',b64('baixar/'+f)) for f in sorted(set(re.findall(r'href="#baixar:([^"]+)"',H)))}
         H=H.replace('</body>','<script>const DL='+json.dumps(dl)+';document.querySelectorAll(\'a[href^="#baixar:"]\').forEach(a=>a.href=DL[a.getAttribute("href").slice(8)])</script></body>')
         H=H.replace('{{IMGS}}',json.dumps({k:'data:image/webp;base64,'+b64(f'img/{k}.webp') for k in u})).replace('{{INTER}}',b64('fonts/inter.woff2')).replace('{{MONO}}',b64('fonts/mono.woff2')).replace('{{TOPO}}',b64('img/topografia.svg')).replace('{{PIG}}',b64('icons/pig.png'))
