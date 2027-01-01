@@ -15,7 +15,7 @@ export const CURSO: Record<OpcaoCurso, { nome: string; titulo: string; descricao
     nome: 'Curso + Honk Ponk',
     titulo: 'Honk Ponk — Curso + 1 mês do plano Freelancer',
     descricao: 'Pagamento único, sem renovação automática',
-    preco: 1990,
+    preco: 2490,
     itens: ['As 10 aulas e todos os modelos', '1 mês do plano Freelancer', '10 buscas de empresas por dia', 'WhatsApp, Instagram e telefone de cada empresa'],
   },
 }
