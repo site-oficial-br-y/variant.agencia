@@ -1,6 +1,6 @@
-# Curso dentro da honkponk.com.br (ainda NÃO está no ar)
+# Curso dentro da honkponk.com.br (no ar desde 01/01/2027, sem divulgação)
 
-Só publicar quando o dono mandar. Ordem:
+Os passos 1 a 4 já foram feitos. Para atualizar só o conteúdo, repetir 3 e 4.
 
 1. Rodar `curso.sql` no Supabase da Honk. Só cria coisa nova, não altera nada existente.
 2. Partindo de `origin/main`: `git apply curso/site-honk/pagamento.patch`
