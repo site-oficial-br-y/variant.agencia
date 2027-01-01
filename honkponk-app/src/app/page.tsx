@@ -254,7 +254,7 @@ export default function HomePage() {
         <p style={{ fontSize: '.75rem', color: 'rgba(255,255,255,.2)' }}>© {new Date().getFullYear()} Honk Ponk. Todos os direitos reservados.</p>
       </footer>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
         .reveal.visible { opacity: 1; transform: translateY(0); }
@@ -385,7 +385,7 @@ export default function HomePage() {
           .hp-bento{grid-template-columns:minmax(0,1fr)}
           .hp-b1,.hp-b2,.hp-b3,.hp-b4,.hp-b5{grid-column:auto;grid-row:auto}
         }
-      `}</style>
+      ` }} />
 
     </>
   )

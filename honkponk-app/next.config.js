@@ -3,6 +3,12 @@ const nextConfig = {
   images: {
     domains: ['site-oficial-br-y.github.io'],
   },
+  experimental: {
+    outputFileTracingIncludes: {
+      '/curso': ['./conteudo/curso/*.html'],
+      '/curso/baixar/[arquivo]': ['./conteudo/curso/baixar/*'],
+    },
+  },
   async headers() {
     return [
       {

@@ -1,9 +1,10 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { destinoSeguro } from '@/lib/curso'
 
 export default function SignupPage() {
   const [email, setEmail] = useState('')
@@ -11,8 +12,12 @@ export default function SignupPage() {
   const [terms, setTerms] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [destino, setDestino] = useState('/dashboard')
   const router = useRouter()
   const supabase = createClient()
+
+  useEffect(() => { setDestino(destinoSeguro(new URLSearchParams(window.location.search).get('next'))) }, [])
+  const manterDestino = destino === '/dashboard' ? '' : `?next=${encodeURIComponent(destino)}`
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault()
@@ -49,7 +54,7 @@ export default function SignupPage() {
         : 'Não foi possível criar a conta. Tente de novo em instantes.')
     } else if (signUpData.session) {
       // confirmação desativada — já logou
-      router.push('/dashboard')
+      destino === '/curso' ? window.location.assign(destino) : router.push(destino)
     } else {
       // precisa confirmar o e-mail
       router.push('/signup/confirmar')
@@ -85,7 +90,7 @@ export default function SignupPage() {
             </button>
           </form>
           <p style={{ marginTop: 20, textAlign: 'center', fontSize: '.875rem', color: 'rgba(255,255,255,.4)' }}>
-            Já tem conta? <Link href="/login" style={{ color: '#f8b6c8', textDecoration: 'none' }}>Entrar</Link>
+            Já tem conta? <Link href={`/login${manterDestino}`} style={{ color: '#f8b6c8', textDecoration: 'none' }}>Entrar</Link>
           </p>
         </div>
       </div>

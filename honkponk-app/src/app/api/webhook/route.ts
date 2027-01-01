@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { PLANS } from '@/lib/plans'
 import type { Plan } from '@/lib/plans'
+import { aplicaPagamento } from '@/lib/curso-pagamento'
 
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
 const supabase = createClient(
@@ -26,11 +27,15 @@ export async function POST(request: NextRequest) {
     if (res.status === 404) return NextResponse.json({ received: true })
     if (!res.ok) throw new Error(`Mercado Pago respondeu ${res.status}`)
     const payment = await res.json()
-    if (payment.status !== 'approved') return NextResponse.json({ received: true })
     const ref = payment.external_reference || ''
     const parts = ref.split('|')
     const userId = parts[0]
     const type = parts[1]
+    if (type === 'curso') {
+      await aplicaPagamento(String(paymentId), payment)
+      return NextResponse.json({ received: true })
+    }
+    if (payment.status !== 'approved') return NextResponse.json({ received: true })
     if (!userId || !type) return NextResponse.json({ received: true })
 
     // Só aceita exatamente "id|plano|meses" ou "id|coins|quantidade". Qualquer

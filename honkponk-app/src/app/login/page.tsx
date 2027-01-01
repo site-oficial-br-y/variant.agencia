@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { destinoSeguro } from '@/lib/curso'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [resetSent, setResetSent] = useState(false)
   const [mode, setMode] = useState<'login' | 'reset'>('login')
+  const [destino, setDestino] = useState('/dashboard')
   const router = useRouter()
   const supabase = createClient()
 
@@ -21,6 +23,8 @@ export default function LoginPage() {
       setError('Esse link venceu ou foi aberto em outro navegador. Peça um novo e abra no mesmo aparelho.')
     }
   }, [])
+  useEffect(() => { setDestino(destinoSeguro(new URLSearchParams(window.location.search).get('next'))) }, [])
+  const manterDestino = destino === '/dashboard' ? '' : `?next=${encodeURIComponent(destino)}`
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -34,7 +38,7 @@ export default function LoginPage() {
         setError('E-mail ou senha incorretos.')
       }
     } else {
-      router.push('/dashboard')
+      destino === '/curso' ? window.location.assign(destino) : router.push(destino)
     }
     setLoading(false)
   }
@@ -99,7 +103,7 @@ export default function LoginPage() {
               <>
                 <button onClick={() => setMode('reset')} style={{ background: 'none', border: 'none', color: '#f8b6c8', cursor: 'pointer', fontFamily: 'inherit', fontSize: '.875rem' }}>Esqueci minha senha</button>
                 <span style={{ margin: '0 10px' }}>·</span>
-                <Link href="/signup" style={{ color: '#f8b6c8', textDecoration: 'none' }}>Criar conta</Link>
+                <Link href={`/signup${manterDestino}`} style={{ color: '#f8b6c8', textDecoration: 'none' }}>Criar conta</Link>
               </>
             ) : (
               <button onClick={() => setMode('login')} style={{ background: 'none', border: 'none', color: '#f8b6c8', cursor: 'pointer', fontFamily: 'inherit', fontSize: '.875rem' }}>← Voltar ao login</button>

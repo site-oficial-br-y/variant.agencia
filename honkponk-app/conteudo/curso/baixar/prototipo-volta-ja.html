@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Volta Já</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#eef1ea;color:#1c2b24}
+header{background:#1f4a38;color:#f4f7ee;padding:28px 20px 72px}
+.w{max-width:680px;margin:0 auto}
+h1{font-size:30px;letter-spacing:-.03em;line-height:1.1}
+header p{opacity:.85;margin-top:6px}
+.aviso{font-size:14px;margin-top:14px;border-left:3px solid #e6b94a;padding-left:10px}
+main{padding:0 20px 60px;margin-top:-46px}
+form,.lista{background:#fff;border-radius:14px;padding:18px;box-shadow:0 6px 22px rgba(28,43,36,.1)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:14px;font-weight:600;display:grid;gap:5px;min-width:0}
+input{font:inherit;padding:11px 12px;border:1.5px solid #c5d0c8;border-radius:9px;width:100%;min-width:0;background:#fff;color:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #e6b94a;outline-offset:2px}
+label:first-child{grid-column:1/-1}
+form button{grid-column:1/-1;background:#1f4a38;color:#fff;border:0;border-radius:9px;padding:13px;font:700 16px system-ui;cursor:pointer}
+#erro{grid-column:1/-1;color:#a4321f;font-size:14px}
+#erro:empty{display:none}
+.lista{margin-top:18px}
+h2{font-size:20px;letter-spacing:-.02em}
+.c{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #e1e7e2}
+.c:first-of-type{margin-top:12px}
+.c div{flex:1;min-width:0}
+.c b{display:block;overflow-wrap:anywhere}
+.c small{color:#5c6d64;font-size:14px}
+.c.atrasado small{color:#a4321f;font-weight:600}
+.c a{background:#e6b94a;color:#1c2b24;font-weight:700;text-decoration:none;border-radius:9px;padding:9px 13px;font-size:14px;white-space:nowrap}
+.c button{border:0;background:none;color:#5c6d64;cursor:pointer;font:14px system-ui;text-decoration:underline;padding:8px 0}
+.vazio{color:#5c6d64;padding-top:10px}
+</style></head><body>
+<header><div class="w"><h1>Volta Já</h1><p>Veja quais clientes não aparecem há mais de 30 dias.</p><p class="aviso">Protótipo. Use somente nomes e números fictícios.</p></div></header>
+<main class="w">
+<form id="f" novalidate>
+<label>Nome do cliente<input id="nome" autocomplete="off"></label>
+<label>WhatsApp com DDD<input id="fone" inputmode="tel" placeholder="(00) 00000-0000"></label>
+<label>Última visita<input id="data" type="date"></label>
+<p id="erro" role="alert"></p><button>Adicionar cliente</button></form>
+<section class="lista"><h2 id="tt"></h2><div id="l"></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),DIA=864e5
+const hoje=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
+const atras=n=>new Date(hoje()-n*DIA).toISOString().slice(0,10)
+let c=JSON.parse(localStorage.voltaja||'null')||[{n:'Cliente Exemplo A',f:'00000000000',d:atras(43)},{n:'Cliente Exemplo B',f:'00000000000',d:atras(34)},{n:'Cliente Exemplo C',f:'00000000000',d:atras(9)}]
+const dias=x=>Math.round((hoje()-Date.parse(x.d))/DIA)
+function mostra(){
+ localStorage.voltaja=JSON.stringify(c);c.sort((a,b)=>dias(b)-dias(a));$('l').textContent=''
+ const q=c.filter(x=>dias(x)>30).length;$('tt').textContent=q===1?'1 cliente para chamar':q+' clientes para chamar'
+ if(!c.length){const p=document.createElement('p');p.className='vazio';p.textContent='Nenhum cliente ainda. Adicione o primeiro acima.';$('l').append(p)}
+ c.forEach((x,i)=>{const e=document.createElement('div');e.className='c'+(dias(x)>30?' atrasado':'')
+  const t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=x.n;s.textContent=dias(x)===0?'Veio hoje':'Última visita há '+dias(x)+(dias(x)===1?' dia':' dias');t.append(b,s);e.append(t)
+  if(dias(x)>30){const a=document.createElement('a');a.textContent='Chamar';a.target='_blank';a.rel='noopener';a.href='https://wa.me/55'+x.f+'?text='+encodeURIComponent('Olá, '+x.n+'! Faz um tempo que você não aparece. Quer marcar um horário?');e.append(a)}
+  const r=document.createElement('button');r.type='button';r.textContent='Remover';r.setAttribute('aria-label','Remover '+x.n);r.onclick=()=>{c.splice(i,1);mostra()};e.append(r);$('l').append(e)})}
+$('f').onsubmit=e=>{e.preventDefault();const n=$('nome').value.trim(),f=$('fone').value.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,''),d=$('data').value
+ const m=!n?'Escreva o nome do cliente.':!/^\d{10,11}$/.test(f)?'Digite o WhatsApp com DDD, por exemplo (00) 00000-0000.':!d?'Escolha a data da última visita.':Date.parse(d)>hoje()?'A data não pode estar no futuro.':''
+ $('erro').textContent=m;if(m)return;c.push({n,f,d});e.target.reset();mostra()}
+mostra()
+</script></body></html>

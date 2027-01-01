@@ -22,6 +22,8 @@ function SuccessContent() {
   const plano = params.get('plan') as Plan | null
   const coinsComprados = Number(params.get('coins') || 0)
   const ehCoins = coinsComprados > 0
+  const curso = params.get('curso')
+  const aguardando = params.get('espera') === '1'
 
   const [estado, setEstado] = useState<Estado>('confirmando')
   const [saldo, setSaldo] = useState<number | null>(null)
@@ -29,12 +31,22 @@ function SuccessContent() {
   const antes = params.get('antes')
   const saldoInicial = useRef<number | null>(antes === null ? null : Number(antes))
   const tentativas = useRef(0)
+  const [rodada, setRodada] = useState(0)
 
   const conferir = useCallback(async (): Promise<boolean> => {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       setEstado('sem-sessao')
+      return true
+    }
+    if (curso) {
+      // De tempos em tempos o servidor também procura a compra no Mercado Pago,
+      // para o curso abrir mesmo que o aviso automático não chegue.
+      const procurar = tentativas.current % 4 === 1 ? '?procurar=1' : ''
+      const { estado: acesso } = await (await fetch(`/api/curso/verificar${procurar}`, { method: 'POST' })).json()
+      if (acesso !== 'ativo') return false
+      setEstado('pronto')
       return true
     }
     const { data } = await supabase
@@ -68,7 +80,7 @@ function SuccessContent() {
       return true
     }
     return false
-  }, [ehCoins, plano])
+  }, [ehCoins, plano, curso])
 
   useEffect(() => {
     let vivo = true
@@ -93,12 +105,12 @@ function SuccessContent() {
 
     rodar()
     return () => { vivo = false; clearTimeout(timer) }
-  }, [conferir])
+  }, [conferir, rodada])
 
   const tentarDeNovo = () => {
     tentativas.current = 0
     setEstado('confirmando')
-    conferir().catch(() => {})
+    setRodada(n => n + 1)
   }
 
   const config = plano ? PLANS[plano] : null
@@ -129,7 +141,7 @@ function SuccessContent() {
             animation: 'gira 900ms linear infinite',
           }} />
           <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: -.6, marginBottom: 12 }}>
-            Pagamento aprovado. Confirmando a liberação.
+            {aguardando ? 'Verificando o seu pagamento.' : 'Pagamento aprovado. Confirmando a liberação.'}
           </h1>
           <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7 }}>
             Isso costuma levar poucos segundos. Fica nesta tela que ela avisa sozinha quando estiver tudo pronto.
@@ -145,18 +157,40 @@ function SuccessContent() {
       <div style={caixa}>
         <div style={{ textAlign: 'center', maxWidth: 480 }}>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: -.6, marginBottom: 12 }}>
-            Pagamento aprovado.
+            {aguardando ? 'Pagamento ainda não confirmado.' : 'Pagamento aprovado.'}
           </h1>
           <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7, marginBottom: 28 }}>
             {semSessao
               ? 'Entre na sua conta para ver a liberação. Se ela ainda não tiver aparecido, aguarde alguns minutos e recarregue.'
-              : 'A liberação está demorando mais que o normal. Ela costuma cair sozinha em alguns minutos. Se não cair, escreve para honkponkoficial@gmail.com que eu resolvo no mesmo dia.'}
+              : curso
+                ? 'Pode fechar esta página sem medo: a compra fica ligada à sua conta. Assim que o pagamento for confirmado, entre em honkponk.com.br/curso com o mesmo e-mail e as aulas estarão abertas. Dúvidas: honkponkoficial@gmail.com.'
+                : 'A liberação está demorando mais que o normal. Ela costuma cair sozinha em alguns minutos. Se não cair, escreve para honkponkoficial@gmail.com que eu resolvo no mesmo dia.'}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             {!semSessao && <button onClick={tentarDeNovo} style={botao}>Verificar de novo</button>}
-            <Link href={semSessao ? '/login' : '/dashboard'} style={semSessao ? botao : botaoSecundario}>
-              {semSessao ? 'Entrar na conta' : 'Ir para o dashboard'}
+            <Link href={semSessao ? (curso ? '/login?next=/curso' : '/login') : curso ? '/curso' : '/dashboard'} style={semSessao ? botao : botaoSecundario}>
+              {semSessao ? 'Entrar na conta' : curso ? 'Ir para o curso' : 'Ir para o dashboard'}
             </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (curso) {
+    return (
+      <div style={caixa}>
+        <div style={{ textAlign: 'center', maxWidth: 480 }}>
+          <div style={{ fontSize: '4rem', marginBottom: 24 }}>🎉</div>
+          <h1 style={{ fontSize: '2rem', fontWeight: 900, letterSpacing: -1, marginBottom: 12 }}>Curso liberado!</h1>
+          <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7, marginBottom: 36 }}>
+            {curso === 'kit'
+              ? 'As 10 aulas já estão na sua conta, junto com 1 mês de buscas na Honk Ponk.'
+              : 'As 10 aulas já estão na sua conta. Para voltar depois, entre com o mesmo e-mail.'}
+          </p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <a href="/curso" style={botao}>Começar o curso →</a>
+            {curso === 'kit' && <Link href="/dashboard" style={botaoSecundario}>Ir para o dashboard</Link>}
           </div>
         </div>
       </div>
