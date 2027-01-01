@@ -39,7 +39,7 @@ def quiz(num,rs):
         op=[(c,1),(e1,0),(e2,0)];random.Random(num*100+k).shuffle(op)
         o+=f'<div class="q1" role="group" aria-label="Pergunta {k+1}"><p>{t(p)}</p>'+''.join(f'<button type="button" data-q="{v}">{t(a)}</button>' for a,v in op)+f'<p class="ex" aria-live="polite" hidden><b></b> {t(x)}</p></div>'
     return o+'</section>'
-VIAS=(('cel','Celular','de graça','Você usa o aplicativo do Claude e faz tudo no próprio celular.'),('gratis','Computador','de graça','Você usa o site do Claude e guarda o projeto em uma pasta.'),('code','Claude Code','pago','O Claude trabalha direto no projeto. Funciona no computador e no celular.'))
+VIAS=(('cel','Celular','de graça','Você usa o aplicativo do Claude e faz tudo no próprio celular.'),('gratis','Computador','de graça','Você usa o site do Claude, e o projeto fica na conversa.'),('code','Claude Code','pago','O Claude trabalha direto no projeto. Funciona no computador e no celular.'))
 def versao(tx,v):
     # <<cel,gratis: texto>> na linha e :::cel,gratis ... ::: em bloco. Some tudo o que não é da versão v
     ve=lambda q:v in q.replace('livre','cel,gratis').split(',')
@@ -168,6 +168,8 @@ def linha(k,modo):
     bt='Abrir aula' if livre else 'Desbloquear'
     return f'<a href="{href}" class="r{"" if livre else " trc"}" data-l="{k}"><span class="cp"><img src="{img(m["capa"])}" alt="" loading="lazy"></span><div class="infa"><p class="al"><b>Aula {k}</b>{tg}<em></em></p><h3>{m["titulo"]}</h3>{ex}<p>Você termina com {m["final"]}.</p></div><span class="go"><span>{bt}</span>{SETA if livre else CAD}</span></a>'
 def item(k): return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a>'+''.join(f'<nav data-via="{v}">'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} {"data-et" if a[0]=="/" else "data-ir"}="{a}">{html.escape(h)}</button>' for a,h in AV[v][k-1][1])+'</nav>' for v in AV)+'</div>'
+MAT=(('contrato.docx','Contrato','Aula 8'),('proposta.docx','Proposta','Aula 8'),('planilha-contatos.xlsx','Planilha de contatos','Aula 7'),('briefing.docx','Perguntas para o cliente','Aula 2'),('prototipo-volta-ja.html','Protótipo Volta Já','Aula 9'),('logo-3d.py','Logo em 3D, para computador','Aula 5'))
+def materiais(): return '<section class="w s mat"><h2>Seus materiais</h2><p class="in">Tudo o que você vai usar de novo, sem procurar nas aulas.</p><div class="mt1"><div><b>Método Honk</b><p>Cole no começo de cada conversa em que for criar um site.</p></div><button type="button" class="bt" data-copy="met">Copiar método</button></div><div class="mtg">'+''.join(f'<a class="bx" download="{f}" href="{baixa(f)}"><i aria-hidden="true">{f.rsplit(".",1)[1].upper()}</i><span><b>{a}</b>{b}</span><em>Baixar</em></a>' for f,a,b in MAT)+'</div></section>'
 def fechada(k): return f'<div class="tl fx" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a></div>'
 def tranca(k):
     m=A[k-1][0]
@@ -187,7 +189,7 @@ def monta(modo):
     lista=''.join(linha(k,modo) for k in K)
     trilho=''.join(fechada(k) if am and k>GRATIS else item(k) for k in K)
     corpo=ESC+''.join(tranca(k) if am and k>GRATIS else artigo(k) for k in K)
-    for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','blender','cloudflare','supabase','pix'))).items(): H=H.replace('{{%s}}'%k,v)
+    for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,MATERIAIS=materiais() if modo in('aluno','previa') else '',AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','blender','cloudflare','supabase','pix'))).items(): H=H.replace('{{%s}}'%k,v)
     u=sorted(set(re.findall(r'{{img:(\w+)}}',H)))
     if SITE:
         d=SITE+'/public/curso';os.makedirs(d,exist_ok=True)

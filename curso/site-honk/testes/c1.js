@@ -9,6 +9,7 @@ const perfil=async i=>(await Q('select plan,honk_coins,plan_expires_at,extract(e
 const ativos=async i=>(await Q("select 1 from course_access where user_id=$1 and status='ativo'",[i])).length
 let b;const nova=async(m,estado)=>{const c=await b.newContext({viewport:m?{width:390,height:844}:{width:1440,height:900},acceptDownloads:true,storageState:estado});await c.route('**/api/validate-email',r=>r.fulfill({json:{valid:true}}));await c.route(/googletagmanager/,r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(9000);p.erros=[];p.on('pageerror',e=>p.erros.push(e.message));return p}
 const entra=async(p,email,q='/curso',tipo='signup')=>{await p.goto(`${S}/${tipo}?next=${encodeURIComponent(q)}`);await p.fill('[type=email]',email);await p.fill('[type=password]','senha123');if(tipo==='signup')await p.check('[type=checkbox]');await p.click('[type=submit]');await p.waitForURL(u=>u.pathname+u.search===q)}
+const fim=async(p,n,v='cel')=>{await p.goto(S+'/curso#/aula/'+n);await p.waitForTimeout(300);if(await p.locator('#esc').isVisible())await p.click(`#esc [data-v=${v}]`);await p.evaluate(h=>location.hash=h,'#/aula/'+n+'/99');await p.locator(`#aula-${n} [data-fim]`).click({timeout:5000})}
 const roda=f=>(async()=>{b=await chromium.launch();try{await f()}catch(e){ruim.push('PAROU '+e.stack.slice(0,500))}console.log('ok',ok,'| falhou',ruim.length,ruim);await b.close();await pg.end()})()
 // compra, aulas grátis, tentativas de burlar
 roda(async()=>{const x=Date.now(),E=n=>n+x+'@exemplo.com'
@@ -19,11 +20,11 @@ for(const a of ['/curso/aulas.html','/conteudo/curso/aulas.html','/curso/baixar/
 T('pagar sem login',(await p.request.post(S+'/api/curso/pagamento',{data:{opcao:'curso'}})).status()===401)
 await p.click('[data-gratis]');await p.waitForURL(/signup\?next/);await entra(p,E('a'));const A=await uid(E('a'))
 h=await p.content();T('conta gratis: 1-3 abertas',h.includes('Suas 3 aulas')&&[1,2,3].every(k=>h.includes(`id="aula-${k}"`)))
-T('4-10 sem conteudo',!h.includes('Contrato simples')&&!h.includes('contrato.docx')&&!h.includes('logo-3d.py')&&!h.includes('frontend-design.zip')&&!h.includes('blender.org/lab'))
+T('metodo nao vaza',!h.includes('Não faça entrevista além disso')&&!h.includes('Seus materiais'));T('4-10 sem conteudo',!h.includes('Contrato simples')&&!h.includes('contrato.docx')&&!h.includes('logo-3d.py')&&!h.includes('frontend-design.zip')&&!h.includes('blender.org/lab'))
 await p.screenshot({path:'am.png'})
 T('baixa o da aula 2',(await p.request.get(S+'/curso/baixar/fotos-brasa27.zip',{maxRedirects:0})).status()===200)
 for(const a of ['contrato.docx','logo-3d.py','gsap-core.zip'])T('nao baixa '+a,(await p.request.get(S+'/curso/baixar/'+a,{maxRedirects:0})).status()===307)
-await p.goto(S+'/curso#/aula/3');await p.locator('#aula-3 [data-fim]').click();await p.waitForTimeout(500);T('aula 4 mostra opcoes',await p.locator('#aula-4 .op.so').isVisible()&&await p.locator('#aula-4 .op.hk').isVisible())
+await fim(p,3);await p.waitForTimeout(500);T('aula 4 mostra opcoes',await p.locator('#aula-4 .op.so').isVisible()&&await p.locator('#aula-4 .op.hk').isVisible())
 await p.screenshot({path:'a4.png',fullPage:true})
 await p.locator('#aula-4 [data-pagar=curso]').click();await p.waitForURL(/checkout\/curso\?opcao=curso/);await p.locator('button:has-text("Pagar"):not([disabled])').click();await p.waitForURL(/pagar/)
 let pf=(await(await fetch(F+'/prefs')).json()).filter(z=>z.external_reference.startsWith(A)).pop();T('preco curso',pf.items[0].unit_price===9.9&&pf.external_reference===A+'|curso|curso',pf)
@@ -37,7 +38,7 @@ T('grava acesso',(await R('POST','course_access',{user_id:A,opcao:'curso',mp_pay
 T('progresso de outro',(await R('POST','course_progress',{user_id:PL,dados:{}})).status===400)
 // compra certa, 5 avisos juntos
 const w=await Promise.all([1,2,3,4,5].map(()=>aviso('ok'+x,ref(A,'curso',9.9))));T('5 avisos = 1 acesso',w.every(s=>s===200)&&(await Q('select 1 from course_access where user_id=$1',[A])).length===1,w);T('curso nao da plano',(await perfil(A)).plan==='free')
-await p.goto(S+'/checkout/success?curso=curso');await p.getByText('Curso liberado!').waitFor();await p.click('text=Começar o curso');await p.waitForURL(S+'/curso');T('10 aulas',(await p.content()).includes('id="aula-10"'))
+await p.goto(S+'/checkout/success?curso=curso');await p.getByText('Curso liberado!').waitFor();await p.click('text=Começar o curso');await p.waitForURL(S+'/curso');T('10 aulas',(await p.content()).includes('id="aula-10"'));T('seus materiais',await p.getByText('Seus materiais').isVisible());for(const l of await p.locator('.mat a').evaluateAll(a=>a.map(x=>x.href)))T('material '+l,(await p.request.get(l,{maxRedirects:0})).status()===200)
 for(const a of ['briefing.docx','proposta.docx','contrato.docx','planilha-contatos.xlsx','fotos-brasa27.zip','prototipo-volta-ja.html','logo-3d.py','frontend-design.zip','web-design-guidelines.zip','gsap-core.zip','gsap-scrolltrigger.zip','motion-design.zip'])T('baixa '+a,(await p.request.get(S+'/curso/baixar/'+a,{maxRedirects:0})).status()===200)
 T('nao cobra de novo',(await p.request.post(S+'/api/curso/pagamento',{data:{opcao:'kit'}})).status()===409)
 // combo

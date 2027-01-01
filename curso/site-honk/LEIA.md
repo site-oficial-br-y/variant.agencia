@@ -18,4 +18,4 @@ O SQL vem antes do código: sem as tabelas, `/curso` mostra o aviso de falha mom
 - Estorno total fecha o curso e tira o mês do combo.
 - Progresso do aluno na conta (`course_progress`), com cópia no navegador.
 - Cortesia: `select libera_curso('<id do usuário>','curso','cortesia-<nome>',0,'{}');`
-- `testes/`: `c1.js` e `c2.js`, 73 verificações com Mercado Pago e Supabase simulados sobre um Postgres local.
+- `testes/`: `c1.js` e `c2.js`, 81 verificações com Mercado Pago e Supabase simulados sobre um Postgres local.
