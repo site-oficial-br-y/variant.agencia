@@ -68,7 +68,7 @@ Exemplos de sites reais feitos com este método:
 Antes do código, escreva para si mesmo:
 - **A ideia em uma frase:** "[objeto, forma ou frase do negócio] vira [parte da página]".
 - **Onde ela aparece:** na capa e em pelo menos mais dois lugares.
-- **O momento principal:** a cena que a pessoa vai querer mostrar para alguém.
+- **A imagem principal:** a composição parada que a pessoa vai querer mostrar para alguém. Ela precisa funcionar em um print, sem nenhum movimento.
 
 **Teste da troca:** se der para trocar o nome e as fotos e usar a página em outra empresa do mesmo ramo, não há ideia. Pense em três opções, descarte a primeira, que costuma ser a óbvia, e escolha a melhor.
 
@@ -149,7 +149,7 @@ def recortar(entrada, saida, caixa):
     cv2.imwrite(saida, np.dstack([im, f]))
 ```
 
-Olhe o recorte sobre um fundo claro e um escuro. Se comeu parte da pessoa ou deixou sobras, **não use**: escolha a capa sem recorte da seção 3. Recorte malfeito é pior do que nenhum.
+Olhe o recorte sobre um fundo claro e um escuro. Confira também a montagem: a luz, o tamanho e a sombra precisam combinar com o que está em volta. Se comeu parte da pessoa, deixou sobras ou pareceu colagem, **não use**: escolha a capa sem recorte da seção 3. Recorte malfeito é pior do que nenhum.
 
 **Foto pequena:** use em tamanho pequeno ou transforme em duas cores da marca (duotone). Não amplie até borrar.
 **Fotos que não combinam:** aproxime a temperatura e as sombras de todas.
@@ -158,12 +158,22 @@ Olhe o recorte sobre um fundo claro e um escuro. Se comeu parte da pessoa ou dei
 
 ## 5. Movimento
 
-Todo site tem:
-1. **Entrada da capa** em camadas, com até 1,2 segundo.
-2. **Um momento principal** ligado à rolagem, que usa a ideia da seção 2.
-3. **Revelações diferentes** conforme o conteúdo: foto que se abre, linha que se desenha, título que sobe de trás de uma máscara.
-4. **Resposta ao toque e ao cursor** em tudo que é clicável.
-5. **Fundo vivo**.
+O site é uma ferramenta de trabalho: a pessoa entra para ver o serviço, o preço, o endereço e chamar. O movimento dá acabamento e nunca fica no caminho dela.
+
+Todo site de empresa tem:
+1. **Entrada da capa**, uma única vez, com até 1,2 segundo.
+2. **Revelações curtas** conforme a seção aparece, de até 0,8 segundo, variando com o conteúdo: foto que se abre, linha que se desenha, título que sobe de trás de uma máscara.
+3. **Resposta ao toque e ao cursor** em tudo que é clicável.
+4. **Fundo vivo**, lento e discreto.
+5. **Uma interação útil**, se combinar com a ideia: lista que abre, filtro, comparação de antes e depois, galeria que a pessoa arrasta com o dedo.
+
+**Proibido em site de empresa:**
+- Prender a tela enquanto a pessoa rola, ou fazer a rolagem comandar uma cena, trocar textos ou montar um objeto. Isso só serve para vídeo ou página de lançamento, e só se a pessoa pedir.
+- Seção com mais de uma tela de altura que existe apenas para mostrar uma animação.
+- Recortar fotos do cliente e fazer os pedaços voarem, girarem, flutuarem ou entrarem um no outro. Objeto recortado fica parado, ou se move no máximo 12px com o cursor.
+- Movimento repetido sem parar em foto, produto, logo ou botão.
+
+**Na dúvida entre animar e deixar parado, deixe parado.** Um layout forte sem animação parece profissional. Uma animação fraca derruba um layout forte.
 
 O movimento precisa ser suave e nunca esconder conteúdo. Base pronta, sem biblioteca:
 
@@ -216,7 +226,7 @@ O movimento precisa ser suave e nunca esconder conteúdo. Base pronta, sem bibli
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 ```
 
-Adapte tudo isso. Se o momento principal pedir mais do que a base oferece, escreva o código dele.
+Adapte tudo isso com moderação. Use `data-rola` em no máximo duas fotos, com valores de até 60.
 
 ## 6. Técnica
 
@@ -249,9 +259,11 @@ Corrija tudo que receber "não":
 5. Nenhum título, rosto ou botão está cortado ou coberto?
 6. Há uma faixa vazia, parecendo que faltou algo?
 7. No celular, nome, foto e botão aparecem na primeira tela? Nada arrasta para o lado?
-8. Todo texto está legível, inclusive sobre as fotos?
-9. Telefone, preço, horário e endereço são idênticos aos prints?
-10. O que ainda parece modelo pronto? Refaça essa parte.
+8. Todo texto está legível, inclusive sobre as fotos? O nome da empresa aparece inteiro, sem nada na frente da segunda linha e sem letra cortada na borda?
+9. O botão fixo do celular tampa algum rosto, título ou informação?
+10. Alguma animação atrasa a pessoa, prende a rolagem ou parece brincadeira? Retire.
+11. Telefone, preço, horário e endereço são idênticos aos prints?
+12. O que ainda parece modelo pronto? Refaça essa parte.
 
 Faça pelo menos **duas rodadas**. A primeira versão quase nunca é a boa.
 
@@ -266,6 +278,7 @@ Entregue os dois formatos e escreva no máximo isto:
 ## 9. Quando a pessoa reclamar
 
 - "Tá feio", "sem graça" ou "parece IA" é sobre a ideia, não sobre a cor do botão. Mude a composição de verdade e volte à seção 2.
+- Reclamação de animação: retire ou simplifique. Não troque por outra mais elaborada.
 - Reclamação específica: corrija só aquilo e não mexa no resto.
 - Se ela apontar um erro, confira no resultado antes de responder.
 - Não defenda o que você fez. Entregue a versão nova.
