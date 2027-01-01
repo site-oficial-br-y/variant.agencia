@@ -44,7 +44,7 @@ for x in b[1]: x.font=Font(bold=True,color='FFFFFF');x.fill=PatternFill('solid',
 b.column_dimensions['A'].width=26;b.column_dimensions['B'].width=14
 for x in b[len(SIT)+2]: x.font=Font(bold=True)
 k=w.create_sheet('Clientes',1);k.append(['Cliente','Site','Valor da criação','Mensalidade','Dia do vencimento','Último mês pago','Alterações no mês (até 3)','Domínio registrado em','Renovação do domínio'])
-k.append(['Doce Horta (exemplo)','docehorta.com.br',650,70,10,'01/2027',1,'Nome do cliente','20/01/2028'])
+k.append(['Doce Horta (exemplo)','docehorta.com.br',650,70,10,'03/2027',1,'Nome do cliente','20/01/2028'])
 for i,l in enumerate([28,26,18,15,19,18,25,23,22]): k.column_dimensions['ABCDEFGHI'[i]].width=l
 for x in k[1]: x.font=Font(bold=True,color='FFFFFF');x.fill=PatternFill('solid',fgColor='5B2348')
 for n in range(2,102): k[f'C{n}'].number_format=k[f'D{n}'].number_format='"R$" #,##0.00'
