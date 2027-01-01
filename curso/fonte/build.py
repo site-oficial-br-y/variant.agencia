@@ -106,7 +106,15 @@ N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
 A=[aula(k) for k in range(1,N+1)]
 usadas.update(m['capa'] for m,_,_ in A)
 GRATIS=3
-def linha(k,modo): m=A[k-1][0];tg='' if modo=='aluno' else '<span class="sel">Grátis</span>' if k<=GRATIS else '<span class="sel pg2">Curso completo</span>';x=f'<p class="oq">{m["explica"]}</p>' if m.get("explica") else "";return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div>{tg}<h3>{m["titulo"]}</h3>{x}<p>Você termina com {m["final"]}.</p></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
+CAD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3m-11 0h12v10H6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+def linha(k,modo):
+    m=A[k-1][0];livre=modo=='aluno' or k<=GRATIS
+    tg='' if modo=='aluno' else '<span class="sel">Grátis</span>' if livre else '<span class="sel pg2">Curso completo</span>'
+    ex=f'<p class="oq">{m["explica"]}</p>' if m.get('explica') else ''
+    href='/signup?next=/curso' if modo=='vitrine' and livre else '#opcoes' if modo=='vitrine' else f'#/aula/{k}'
+    bt='Abrir aula' if livre else 'Desbloquear'
+    return f'<a href="{href}" class="r{"" if livre else " trc"}" data-l="{k}"><span class="cp"><img src="{img(m["capa"])}" alt="" loading="lazy"></span><div class="infa"><p class="al"><b>Aula {k}</b>{tg}<em></em></p><h3>{m["titulo"]}</h3>{ex}<p>Você termina com {m["final"]}.</p></div><span class="go"><span>{bt}</span>{SETA if livre else CAD}</span></a>'
 def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
 def fechada(k): return f'<div class="tl fx" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a></div>'
 def tranca(k):
