@@ -107,25 +107,25 @@ Isto vale para o que já chegou. Trabalhe com o que recebeu. Peça o arquivo ori
 from PIL import Image, ImageFilter
 import numpy as np
 
-def logo_do_print(entrada, saida, cor=None, ampliar=4):
-    """cor=(r,g,b) pinta a logo de uma cor só. None mantém as cores originais."""
-    im = Image.open(entrada).convert("RGB")
-    im = im.resize((im.width * ampliar, im.height * ampliar), Image.LANCZOS)
-    a = np.asarray(im).astype(float)
-    borda = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
-    fundo = np.median(borda, axis=0)
-    d = np.sqrt(((a - fundo) ** 2).sum(2))
-    d /= np.percentile(d[d > d.max() * .35], 60)
-    liso = Image.fromarray((np.clip(d, 0, 1) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(ampliar * .8))
-    d = np.asarray(liso) / 255
-    t = np.clip((d - .42) / .16, 0, 1)
-    alfa = t * t * (3 - 2 * t)
-    rgb = np.empty_like(a); rgb[:] = cor if cor else 0
-    if not cor:
-        k = np.clip(d, .05, 1)[..., None]
-        rgb = np.clip((a - fundo * (1 - k)) / k, 0, 255)
-    out = Image.fromarray(np.dstack([rgb, alfa * 255]).astype("uint8"), "RGBA")
-    out.crop(out.getchannel("A").getbbox()).save(saida)
+entrada, saida = "logo-do-print.png", "logo.png"
+cor = None  # (150, 30, 60) pinta a logo de uma cor só. None mantém as originais
+ampliar = 4
+
+im = Image.open(entrada).convert("RGB")
+im = im.resize((im.width * ampliar, im.height * ampliar), Image.LANCZOS)
+a = np.asarray(im).astype(float)
+lados = (a[:6], a[-6:], a[:, :6], a[:, -6:])
+fundo = np.median(np.concatenate([x.reshape(-1, 3) for x in lados]), axis=0)
+d = np.sqrt(((a - fundo) ** 2).sum(2))
+d /= np.percentile(d[d > d.max() * .35], 60)
+liso = Image.fromarray((np.clip(d, 0, 1) * 255).astype("uint8"))
+d = np.asarray(liso.filter(ImageFilter.GaussianBlur(ampliar * .8))) / 255
+t = np.clip((d - .42) / .16, 0, 1)
+alfa = t * t * (3 - 2 * t)
+k = np.clip(d, .05, 1)[..., None]
+rgb = np.full_like(a, cor) if cor else np.clip((a - fundo * (1 - k)) / k, 0, 255)
+out = Image.fromarray(np.dstack([rgb, alfa * 255]).astype("uint8"), "RGBA")
+out.crop(out.getchannel("A").getbbox()).save(saida)
 ```
 
 Compare o resultado com o print, **letra por letra**. Se a logo for simples, redesenhe em SVG. Se for complexa e estiver borrada demais, escreva o nome com uma fonte parecida e avise que é provisório.
@@ -135,18 +135,21 @@ Compare o resultado com o print, **letra por letra**. Se a logo for simples, red
 ```python
 import cv2, numpy as np
 
-def recortar(entrada, saida, caixa):
-    """caixa = (x, y, largura, altura) em volta da pessoa ou do produto."""
-    im = cv2.imread(entrada); m = np.zeros(im.shape[:2], np.uint8)
-    cv2.grabCut(im, m, caixa, np.zeros((1, 65)), np.zeros((1, 65)), 8, cv2.GC_INIT_WITH_RECT)
-    f = np.where((m == 1) | (m == 3), 255, 0).astype("uint8")
-    n, r, st, _ = cv2.connectedComponentsWithStats(f)
-    f = np.where(r == 1 + st[1:, cv2.CC_STAT_AREA].argmax(), 255, 0).astype("uint8")
-    n, r, st, _ = cv2.connectedComponentsWithStats(255 - f)
-    for i in range(1, n):  # fecha os furos pequenos no meio do recorte
-        if st[i, cv2.CC_STAT_AREA] < f.size * .004: f[r == i] = 255
-    f = cv2.GaussianBlur(cv2.erode(f, np.ones((3, 3))), (0, 0), 1.3)
-    cv2.imwrite(saida, np.dstack([im, f]))
+entrada, saida = "foto.jpg", "recorte.png"
+caixa = (100, 50, 400, 900)  # x, y, largura, altura em volta da pessoa ou do produto
+
+im = cv2.imread(entrada)
+m = np.zeros(im.shape[:2], np.uint8)
+z1, z2 = np.zeros((1, 65)), np.zeros((1, 65))
+cv2.grabCut(im, m, caixa, z1, z2, 8, cv2.GC_INIT_WITH_RECT)
+f = np.where((m == 1) | (m == 3), 255, 0).astype("uint8")
+n, r, st, c = cv2.connectedComponentsWithStats(f)
+f = np.where(r == 1 + st[1:, 4].argmax(), 255, 0).astype("uint8")
+n, r, st, c = cv2.connectedComponentsWithStats(255 - f)
+furos = np.flatnonzero(st[:, 4] < f.size * .004)
+f[np.isin(r, furos)] = 255  # fecha os furos pequenos no meio do recorte
+f = cv2.GaussianBlur(cv2.erode(f, np.ones((3, 3))), (0, 0), 1.3)
+cv2.imwrite(saida, np.dstack([im, f]))
 ```
 
 Olhe o recorte sobre um fundo claro e um escuro. Confira também a montagem: a luz, o tamanho e a sombra precisam combinar com o que está em volta. Se comeu parte da pessoa, deixou sobras ou pareceu colagem, **não use**: escolha a capa sem recorte da seção 3. Recorte malfeito é pior do que nenhum.
@@ -178,52 +181,96 @@ Todo site de empresa tem:
 O movimento precisa ser suave e nunca esconder conteúdo. Base pronta, sem biblioteca:
 
 ```html
-<canvas id="fundo" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1"></canvas>
+<canvas id="fundo" aria-hidden="true"></canvas>
 <script>
 (() => {
-  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const raiz = document.documentElement;
-  // 1. Revelação: o elemento com data-rev recebe a classe "vi". O CSS só esconde quando <html> tem "js".
-  const revs = document.querySelectorAll('[data-rev]');
-  if (!calmo && 'IntersectionObserver' in window) {
-    raiz.classList.add('js');
-    const o = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vi'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-    revs.forEach(e => o.observe(e));
-  }
-  // 2. Fundo vivo: troque as três cores por tons vizinhos da cor da marca.
-  const TONS = ['#1b4f40', '#0c2a22', '#2b5a3f'], BASE = '#11352b';
-  const c = document.getElementById('fundo'), x = c.getContext('2d');
-  let mx = .5, my = .4, px = .5, py = .4, t = 0, ant = 0;
-  const mede = () => { c.width = Math.ceil(innerWidth / 8); c.height = Math.ceil(innerHeight / 8); pinta(); };
-  const pinta = () => {
-    const w = c.width, h = c.height, r = Math.max(w, h), s = scrollY / innerHeight;
-    x.fillStyle = BASE; x.fillRect(0, 0, w, h);
-    [[.2 + Math.sin(t + s) * .18, .2 + Math.cos(t * .8 + s * .7) * .2], [px, py], [.8 + Math.cos(t * .6 - s) * .2, .8 + Math.sin(t * .9 + s * .5) * .2]]
-      .forEach(([a, b], i) => { const g = x.createRadialGradient(a * w, b * h, 0, a * w, b * h, r * .62); g.addColorStop(0, TONS[i]); g.addColorStop(1, TONS[i] + '00'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-  };
-  // 3. Profundidade: data-prof="12" move até 12px com o cursor. data-rola="-60" move até 60px com a rolagem.
-  const prof = [...document.querySelectorAll('[data-prof]')], rola = [...document.querySelectorAll('[data-rola]')];
-  addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
-  const quadro = n => {
-    requestAnimationFrame(quadro);
-    if (document.hidden) return;
-    px += (mx - px) * .05; py += (my - py) * .05;
-    prof.forEach(e => { const k = +e.dataset.prof * 2; e.style.translate = `${(.5 - px) * k}px ${(.5 - py) * k}px`; });
-    rola.forEach(e => { const b = e.parentElement.getBoundingClientRect(); if (b.bottom > -200 && b.top < innerHeight + 200) e.style.transform = `translate3d(0,${((b.top + b.height / 2) / innerHeight - .5) * +e.dataset.rola}px,0)`; });
-    if (n - ant > 33) { ant = n; t += .006; pinta(); }
-  };
-  addEventListener('resize', mede); mede();
-  if (!calmo) requestAnimationFrame(quadro);
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const todos = q => [...document.querySelectorAll(q)];
+
+/* 1. Revelação: quem tem data-rev recebe a classe "vi".
+O CSS só esconde quando <html> tem a classe "js". */
+if (!calmo && 'IntersectionObserver' in window) {
+document.documentElement.classList.add('js');
+const o = new IntersectionObserver(l => l.forEach(e => {
+if (!e.isIntersecting) return;
+e.target.classList.add('vi');
+o.unobserve(e.target);
+}), { rootMargin: '0px 0px -12% 0px' });
+todos('[data-rev]').forEach(e => o.observe(e));
+}
+
+/* 2. Fundo vivo: troque por tons vizinhos da cor da marca. */
+const TONS = ['#1b4f40', '#0c2a22', '#2b5a3f'];
+const BASE = '#11352b';
+const c = document.getElementById('fundo');
+const x = c.getContext('2d');
+let mx = .5, my = .4, px = .5, py = .4, t = 0, ant = 0;
+const mancha = (a, b, cor) => {
+const w = c.width, h = c.height;
+const r = Math.max(w, h) * .62;
+const g = x.createRadialGradient(a * w, b * h, 0, a * w, b * h, r);
+g.addColorStop(0, cor);
+g.addColorStop(1, cor + '00');
+x.fillStyle = g;
+x.fillRect(0, 0, w, h);
+};
+const pinta = () => {
+const s = scrollY / innerHeight;
+x.fillStyle = BASE;
+x.fillRect(0, 0, c.width, c.height);
+mancha(.2 + Math.sin(t + s) * .18, .2 + Math.cos(t * .8 + s) * .2, TONS[0]);
+mancha(px, py, TONS[1]);
+mancha(.8 + Math.cos(t * .6 - s) * .2, .8 + Math.sin(t * .9) * .2, TONS[2]);
+};
+const mede = () => {
+c.width = Math.ceil(innerWidth / 8);
+c.height = Math.ceil(innerHeight / 8);
+pinta();
+};
+
+/* 3. Profundidade: data-prof="12" move até 12px com o cursor.
+data-rola="-60" move até 60px com a rolagem. */
+const prof = todos('[data-prof]');
+const rola = todos('[data-rola]');
+addEventListener('pointermove', e => {
+mx = e.clientX / innerWidth;
+my = e.clientY / innerHeight;
+}, { passive: true });
+const quadro = n => {
+requestAnimationFrame(quadro);
+if (document.hidden) return;
+px += (mx - px) * .05;
+py += (my - py) * .05;
+prof.forEach(e => {
+const k = +e.dataset.prof * 2;
+e.style.translate = (.5 - px) * k + 'px ' + (.5 - py) * k + 'px';
+});
+rola.forEach(e => {
+const b = e.parentElement.getBoundingClientRect();
+if (b.bottom < -200 || b.top > innerHeight + 200) return;
+const p = (b.top + b.height / 2) / innerHeight - .5;
+const y = Math.max(-1, Math.min(1, p)) * +e.dataset.rola;
+e.style.transform = 'translate3d(0,' + y + 'px,0)';
+});
+if (n - ant > 33) { ant = n; t += .006; pinta(); }
+};
+addEventListener('resize', mede);
+mede();
+if (!calmo) requestAnimationFrame(quadro);
 })();
 </script>
 ```
 
 ```css
+#fundo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 /* Exemplos de revelação. Crie outras que combinem com a ideia do site. */
-.js [data-rev="foto"] { clip-path: inset(0 0 100% 0); transition: clip-path 1.1s cubic-bezier(.16,1,.3,1); }
-.js [data-rev="sobe"] { translate: 0 40px; opacity: 0; transition: translate 1s cubic-bezier(.16,1,.3,1), opacity .7s; }
+.js [data-rev] { transition: all .8s cubic-bezier(.16,1,.3,1); }
+.js [data-rev="foto"] { clip-path: inset(0 0 100% 0); }
+.js [data-rev="sobe"] { translate: 0 40px; opacity: 0; }
 .js [data-rev].vi { clip-path: inset(0); translate: none; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+* { animation: none !important; transition: none !important; }
+}
 ```
 
 Adapte tudo isso com moderação. Use `data-rola` em no máximo duas fotos, com valores de até 60.
@@ -253,17 +300,17 @@ Se tiver navegador ou Playwright, fotografe em 1440x900 e 390x844: a capa e cada
 Corrija tudo que receber "não":
 
 1. Passa no teste da troca da seção 2?
-2. A capa faria alguém parar? Tem camadas ou é só foto e texto lado a lado?
+2. A capa faria alguém parar? Ela tem profundidade, em vez de só foto e texto lado a lado?
 3. A ideia aparece em pelo menos três lugares?
 4. Cada seção tem uma composição diferente da anterior?
-5. Nenhum título, rosto ou botão está cortado ou coberto?
-6. Há uma faixa vazia, parecendo que faltou algo?
+5. Todos os títulos, rostos e botões aparecem inteiros, sem corte e sem nada na frente?
+6. A página está sem faixas vazias, daquelas que parecem que faltou algo?
 7. No celular, nome, foto e botão aparecem na primeira tela? Nada arrasta para o lado?
-8. Todo texto está legível, inclusive sobre as fotos? O nome da empresa aparece inteiro, sem nada na frente da segunda linha e sem letra cortada na borda?
-9. O botão fixo do celular tampa algum rosto, título ou informação?
-10. Alguma animação atrasa a pessoa, prende a rolagem ou parece brincadeira? Retire.
+8. Todo texto está legível, inclusive sobre as fotos? O nome da empresa aparece inteiro, sem letra cortada na borda?
+9. O botão fixo do celular deixa livres os rostos, os títulos e as informações?
+10. Todas as animações são curtas e discretas, sem prender a rolagem? Retire as que não forem.
 11. Telefone, preço, horário e endereço são idênticos aos prints?
-12. O que ainda parece modelo pronto? Refaça essa parte.
+12. A página está livre de qualquer parte com cara de modelo pronto? Refaça a que tiver.
 
 Faça pelo menos **duas rodadas**. A primeira versão quase nunca é a boa.
 
