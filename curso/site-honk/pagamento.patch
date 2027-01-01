@@ -759,11 +759,11 @@ index 0000000..2f87fca
 +}
 diff --git a/honkponk-app/src/lib/curso-progresso.ts b/honkponk-app/src/lib/curso-progresso.ts
 new file mode 100644
-index 0000000..45a004c
+index 0000000..dca6030
 --- /dev/null
 +++ b/honkponk-app/src/lib/curso-progresso.ts
 @@ -0,0 +1,22 @@
-+export type Progresso = { fim: Record<string, 1>; ck: Record<string, number>; via?: 'gratis' | 'code'; viaEm?: number }
++export type Progresso = { fim: Record<string, 1>; ck: Record<string, number>; via?: 'cel' | 'gratis' | 'code'; viaEm?: number }
 +
 +const objeto = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {})
 +
@@ -774,7 +774,7 @@ index 0000000..45a004c
 +  const ck: Record<string, number> = {}
 +  for (const k of Object.keys(objeto(b.fim)).slice(0, 50)) if (/^\d{1,2}$/.test(k)) fim[k] = 1
 +  for (const [k, v] of Object.entries(objeto(b.ck)).slice(0, 400)) if (/^\d{1,2}\.\d{1,2}\.\d{1,2}$/.test(k) && Number.isFinite(v)) ck[k] = Number(v)
-+  const via = b.via === 'code' || b.via === 'gratis' ? b.via : undefined
++  const via = b.via === 'code' || b.via === 'gratis' || b.via === 'cel' ? b.via : undefined
 +  return { fim, ck, ...(via ? { via, viaEm: Number.isFinite(b.viaEm) ? Number(b.viaEm) : 0 } : {}) }
 +}
 +

@@ -42,7 +42,7 @@ def aula(num):
     while i<len(L):
         s=L[i].rstrip()
         if not s: i+=1
-        elif s in(':::gratis',':::code'): o.append(f'<div class="via" data-via="{s[3:]}"><p class="vr">{dict(gratis="Para quem usa de graça",code="Para quem usa o Claude Code")[s[3:]]}</p>');i+=1
+        elif s in(':::gratis',':::cel',':::livre',':::code'): o.append(f'<div class="via" data-via="{s[3:]}"><p class="vr">{dict(gratis="No computador, de graça",cel="No celular, de graça",livre="No plano gratuito",code="No Claude Code")[s[3:]]}</p>');i+=1
         elif s==':::': o.append('</div>');i+=1
         elif s=='+++': o.append('</div></details>');i+=1
         elif s.startswith('+++ '):
@@ -97,10 +97,10 @@ def aula(num):
         else: o.append(f'<p>{t(s)}</p>');i+=1
     c=''.join(o);assert c.count('class="via"')==sum(x.strip()==':::' for x in L),f'aula {num}: bloco ::: aberto'
     assert c.count('class="mais"')==sum(x.strip()=='+++' for x in L),f'aula {num}: +++ aberto'
-    tx='\n'.join(L);tx=re.sub(r'(?s)```.*?\n```',' ',tx);tx=re.sub(r'(?s)\n:::gratis.*?\n:::(?=\n)',' ',tx)
+    tx='\n'.join(L);tx=re.sub(r'(?s)```.*?\n```',' ',tx);tx=re.sub(r'(?s)\n:::(?:gratis|cel|livre)\n.*?\n:::(?=\n)',' ',tx)
     meta['tempo']=f'Leitura de {5*round(len(tx.split())/170/5+.3)} min · prática: '+meta['pratica']
     cx=f'<div class="nesta"><div><b>O que você fará</b><ul>'+''.join(f'<li>{t(x.strip())}</li>' for x in meta['fara'].split(';'))+f'</ul></div><div><b>O que você precisa</b><p>{t(meta["precisa"])}</p></div></div>'
-    if 'class="via"' in c: cx+='<div class="sv"><div class="sl"><b>Como você usa o Claude?</b><div role="group" aria-label="Como você usa o Claude?"><button type="button" data-v="gratis">De graça, no site</button><button type="button" data-v="code">Claude Code, pago</button></div></div><p class="sg">Você pede no site do Claude, baixa o arquivo e salva na pasta.</p><p class="sc">O Claude trabalha direto no projeto guardado no GitHub, sem você instalar nada.</p><p>Só os trechos marcados com uma linha rosa mudam. O restante da aula é igual.</p></div>'
+    if 'class="via"' in c: cx+='<div class="sv"><b>Como você vai fazer?</b><div role="group" aria-label="Como você vai fazer o curso?"><button type="button" data-v="cel"><b>Celular</b>de graça</button><button type="button" data-v="gratis"><b>Computador</b>de graça</button><button type="button" data-v="code"><b>Claude Code</b>pago</button></div><p>Escolha o seu. Os trechos com uma linha rosa mudam para o que você usa. O restante da aula é igual.</p></div>'
     return meta,idx,cx+c
 N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
 A=[aula(k) for k in range(1,N+1)]
