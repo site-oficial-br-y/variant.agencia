@@ -70,10 +70,11 @@ export default function HomePage() {
         <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 60, alignItems: 'center', position: 'relative', zIndex: 1 }}>
           {/* Texto */}
           <div className="reveal">
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(248,182,200,.1)', border: '1px solid rgba(248,182,200,.25)', borderRadius: 100, padding: '6px 14px', fontSize: '.78rem', fontWeight: 600, color: '#f8b6c8', marginBottom: 24 }}>
-              <span style={{ width: 6, height: 6, background: '#e879a0', borderRadius: '50%', display: 'inline-block', animation: 'blink 2s ease-in-out infinite' }} />
-              Prospecção inteligente com dados reais
-            </div>
+            <a href="/curso" className="hp-novo">
+              <img src="/curso-hamburgueria.webp" alt="" width={620} height={1342} />
+              <span className="hp-novo-t"><em>Curso novo</em><strong>Aprenda a criar e vender sites</strong><small>As 3 primeiras aulas são grátis</small></span>
+              <i aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></i>
+            </a>
             <h1 style={{ fontSize: 'clamp(2.2rem,5vw,3.6rem)', fontWeight: 900, lineHeight: 1.1, letterSpacing: -2, marginBottom: 20 }}>
               Encontre clientes<br />
               <span style={{ background: 'linear-gradient(135deg,#e879a0,#f8b6c8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>antes da concorrência.</span>
@@ -250,7 +251,7 @@ export default function HomePage() {
           <p style={{ color: 'rgba(255,255,255,.45)', marginBottom: 28, fontSize: '.9rem' }}>Receba dicas de vendas e atualizações do Honk Ponk. Sem spam.</p>
           <form action="https://api.web3forms.com/submit" method="POST" style={{ display: 'flex', gap: 10 }}>
             <input type="hidden" name="access_key" value="886d635d-f949-4a6d-b349-e11fdfa5463f" />
-            <input type="email" name="email" required placeholder="seu@email.com" style={{ flex: 1, background: 'rgba(255,255,255,.06)', border: '1.5px solid rgba(255,255,255,.12)', borderRadius: 12, padding: '13px 18px', color: '#fff', fontSize: '.95rem', fontFamily: 'inherit', outline: 'none' }} />
+            <input type="email" name="email" required placeholder="seu@email.com" style={{ flex: 1, minWidth: 0, background: 'rgba(255,255,255,.06)', border: '1.5px solid rgba(255,255,255,.12)', borderRadius: 12, padding: '13px 18px', color: '#fff', fontSize: '.95rem', fontFamily: 'inherit', outline: 'none' }} />
             <button type="submit" className="btn-primary" style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '13px 22px', fontSize: '.9rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>Inscrever →</button>
           </form>
         </div>
@@ -313,7 +314,7 @@ export default function HomePage() {
         .hp-balao i{width:32px;height:32px;border-radius:10px;background:#1fae55;color:#fff;display:flex;align-items:center;justify-content:center;margin-left:4px}
         .hp-balao i svg{display:block}
         @keyframes hpBalao{from{opacity:0;transform:translate(-50%,8px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
-        .hp-sec{padding:110px 24px;background:#0f0f1a;position:relative}
+        .hp-sec{padding:110px 24px;background:#0f0f1a;position:relative;overflow-x:clip}
         .hp-sec-alt{background:linear-gradient(180deg,#0f0f1a,#14111f 40%,#0f0f1a)}
         .hp-sec-head{margin-bottom:56px;max-width:720px}
         .hp-label{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e879a0;margin-bottom:16px}
@@ -395,6 +396,19 @@ export default function HomePage() {
         .hp-com-h span{font-size:.72rem;color:rgba(255,255,255,.4)}
         .hp-com p{font-size:.95rem;line-height:1.55;margin:6px 0 8px;color:rgba(255,255,255,.85)}
         .hp-com small{font-size:.72rem;color:#fbbf24}
+        .hp-novo{position:relative;display:flex;align-items:center;max-width:500px;min-height:112px;padding:18px 18px 18px 118px;margin-bottom:32px;border-radius:22px;overflow:hidden;background:linear-gradient(100deg,#fff 30%,#ffd9e5);color:#1a0d16;text-decoration:none;box-shadow:0 18px 50px rgba(232,121,160,.38);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+        .hp-novo img{position:absolute;left:18px;top:16px;width:82px;height:auto;border-radius:12px;border:3px solid #1a0d16;transform:rotate(-5deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+        .hp-novo-t{flex:1;min-width:0;display:grid;gap:5px}
+        .hp-novo em{font-style:normal;font-size:.8rem;font-weight:800;color:#c2185b}
+        .hp-novo strong{font-size:1.28rem;font-weight:900;letter-spacing:-.035em;line-height:1.1}
+        .hp-novo small{font-size:.86rem;font-weight:500;color:#5a4250}
+        .hp-novo i{flex:none;display:grid;place-items:center;width:46px;height:46px;margin-left:12px;border-radius:50%;background:linear-gradient(135deg,#e879a0,#c2185b);color:#fff}
+        .hp-novo i svg{animation:hpSeta 1.8s ease-in-out infinite}
+        @keyframes hpSeta{0%,60%,100%{transform:none}30%{transform:translateX(5px)}}
+        .hp-novo:hover{transform:translateY(-3px);box-shadow:0 26px 60px rgba(232,121,160,.5)}
+        .hp-novo:hover img{transform:rotate(-2deg) translateY(-8px)}
+        @media (max-width:420px){.hp-novo{padding:16px 14px 16px 100px;margin-bottom:28px}.hp-novo img{left:13px;width:74px}.hp-novo strong{font-size:1.14rem}.hp-novo small{font-size:.78rem;letter-spacing:-.01em}.hp-novo i{width:40px;height:40px;margin-left:8px}}
+        @media (prefers-reduced-motion:reduce){.hp-novo i svg{animation:none}}
         .hp-curso{overflow:hidden;background:radial-gradient(ellipse 50% 70% at 78% 50%,rgba(194,24,91,.2),transparent 70%),#0f0f1a}
         .hp-curso-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center}
         .hp-curso-p{font-size:1.05rem;line-height:1.7;color:rgba(255,255,255,.65);margin:20px 0 28px;max-width:460px}

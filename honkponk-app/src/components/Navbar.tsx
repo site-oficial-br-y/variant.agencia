@@ -60,7 +60,7 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
                 Entrar
               </Link>
               <Link href="/signup" style={{ background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 10, padding: '8px 16px', fontSize: '.82rem', fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 15px rgba(232,121,160,.35)', whiteSpace: 'nowrap' }}>
-                Criar conta grátis →
+                Criar conta<span className="nav-extra"> grátis →</span>
               </Link>
             </>
           )}
@@ -71,6 +71,9 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
         @media (max-width: 640px) {
           .nav-links { display: none !important; }
           .nav-icon { display: none !important; }
+        }
+        @media (max-width: 380px) {
+          .nav-extra { display: none; }
         }
       `}</style>
     </nav>
