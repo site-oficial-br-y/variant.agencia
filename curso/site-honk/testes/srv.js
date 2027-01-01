@@ -21,8 +21,12 @@ if(p==='/checkout/preferences'){prefs.push(b);return j({id:'p',init_point:'http:
 if(p==='/pagar'){r.writeHead(200,{'content-type':'text/html'});return r.end('<h1>MERCADO PAGO</h1>')}
 if(p==='/prefs')return j(prefs)
 if(p==='/pag'){PAG[b.id]=b;return j({})}
+if(p==='/v1/payments/search'){if(global.SEMBUSCA)return j({message:'fora'},500);return j({results:Object.values(PAG).filter(x=>x.external_reference===u.searchParams.get('external_reference'))})}
+if(p==='/modo'){Object.assign(global,b);return j({})}
+if(global.CAI&&p.startsWith('/rest/v1/'+global.CAI))return j({message:'banco fora'},500)
 if(p.startsWith('/v1/payments/'))return j(PAG[p.split('/').pop()]||{status:'nada'})
-if(p.startsWith('/rest/v1/rpc/libera_curso'))return j((await como(role,uid,'select libera_curso($1,$2,$3,$4) x',[b.p_user,b.p_opcao,b.p_pagamento,b.p_valor]))[0].x)
+if(p.startsWith('/rest/v1/rpc/libera_curso'))return j((await como(role,uid,'select libera_curso($1,$2,$3,$4,$5) x',[b.p_user,b.p_opcao,b.p_pagamento,b.p_valor,b.p_precos]))[0].x)
+if(p.startsWith('/rest/v1/rpc/estorna_curso'))return j((await como(role,uid,'select estorna_curso($1,$2) x',[b.p_pagamento,b.p_precos]))[0].x)
 const tb=p.split('/').pop();const w=[],a=[];for(const[k,v]of u.searchParams)if(v.startsWith('eq.')){a.push(v.slice(3));w.push(`${k}=$${a.length}`)}const W=w.length?' where '+w.join(' and '):''
 if(q.method==='GET'){const x=await como(role,uid,`select * from ${tb}${W}`,a);return j((q.headers.accept||'').includes('pgrst.object')?x[0]??null:x)}
 if(q.method==='PATCH'){const n=a.length,k=Object.keys(b);return j(await como(role,uid,`update ${tb} set ${k.map((c,i)=>c+'=$'+(n+i+1)).join()}${W} returning *`,[...a,...Object.values(b)]))}

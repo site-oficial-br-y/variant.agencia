@@ -105,17 +105,24 @@ def aula(num):
 N=len([f for f in os.listdir('aulas') if re.match(r'\d+\.md',f)])
 A=[aula(k) for k in range(1,N+1)]
 usadas.update(m['capa'] for m,_,_ in A)
-def linha(k): m=A[k-1][0];x=f'<p class="oq">{m["explica"]}</p>' if m.get("explica") else "";return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div><h3>{m["titulo"]}</h3>{x}<p>Você termina com {m["final"]}.</p></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
-lista=''.join(linha(k) for k in range(1,N+1))
+GRATIS=3
+def linha(k,modo): m=A[k-1][0];tg='' if modo=='aluno' else '<span class="sel">Grátis</span>' if k<=GRATIS else '<span class="sel pg2">Curso completo</span>';x=f'<p class="oq">{m["explica"]}</p>' if m.get("explica") else "";return f'<a href="#/aula/{k}" class="r"><span class="nn">{k}</span><div>{tg}<h3>{m["titulo"]}</h3>{x}<p>Você termina com {m["final"]}.</p></div><img src="{img(m["capa"])}" alt="" loading="lazy"></a>'
 def item(k): m,ix,_=A[k-1];return f'<div class="tl" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {m["titulo"]}</span></a><nav>'+''.join(f'<button type="button"{" class=np" if h.startswith("Parte ") else ""} data-ir="{a}">{html.escape(h)}</button>' for a,h in ix)+'</nav></div>'
-trilho=''.join(item(k) for k in range(1,N+1))
+def fechada(k): return f'<div class="tl fx" data-a="{k}"><a href="#/aula/{k}"><i></i><span>{k}. {A[k-1][0]["titulo"]}</span></a></div>'
+def tranca(k):
+    m=A[k-1][0]
+    h,x=('Você já criou o seu primeiro site','Agora falta deixá-lo com acabamento profissional, publicar e vender. Escolha como continuar.') if k==GRATIS+1 else ('Esta aula faz parte do curso completo','Escolha uma das opções para abrir as aulas 4 a 10.')
+    return f'<article id="aula-{k}" class="tranca" hidden><header class="cab"><div><p class="tp">Aula {k} de {N}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header><h2>{h}</h2><p>{x}</p>{open("ops.html").read()}<p class="o">Pagamento único, por Pix ou cartão. Nada é cobrado de novo. O mês de Honk Ponk não se renova sozinho. Reembolso em até 7 dias, se você não gostar.</p><p class="japg">Já pagou? <a href="/checkout/success?curso=curso&amp;espera=1">Verificar o meu pagamento</a></p><footer class="nx"><a class="vt" href="#/aula/{GRATIS if k==GRATIS+1 else 1}">Voltar para as aulas grátis</a></footer></article>'
 def fim(k):
     v=f'<a class="vt" href="#/aula/{k-1}">Voltar para a aula {k-1}</a>' if k>1 else '<a class="vt" href="#/">Voltar ao início</a>'
     p=f'<a class="bt" href="#/aula/{k+1}" data-fim="{k}"><small>Concluir e ir para a aula {k+1}</small>{A[k][0]["titulo"]}</a>' if k<N else f'<a class="bt" href="#/" data-fim="{N}"><small>Concluir o curso</small>Voltar ao início</a>'
     return f'<footer class="nx">{v}{p}</footer>'
-corpo=''.join(f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>' for k,(m,_,c) in enumerate(A,1))
+def artigo(k): m,_,c=A[k-1];return f'<article id="aula-{k}" hidden><header class="cab"><div><p class="tp">Aula {k} de {N} · {m["tempo"]}</p><h1>{m["titulo"]}</h1><p class="rs">{m["resumo"]}</p></div><img data-z src="{img(m["capa"])}" alt=""></header>{c}{fim(k)}</article>'
 def monta(modo):
-    H=open('src.html').read()
+    H=open('src.html').read();am=modo=='amostra';K=range(1,N+1)
+    lista=''.join(linha(k,modo) for k in K)
+    trilho=''.join(fechada(k) if am and k>GRATIS else item(k) for k in K)
+    corpo=''.join(tranca(k) if am and k>GRATIS else artigo(k) for k in K)
     for k,v in dict(N=str(N),MODO=modo,LISTA=lista,TRILHO='' if modo=='vitrine' else trilho,AULAS='' if modo=='vitrine' else corpo,GALERIA=galeria(),ZAPICO=ico('whatsapp'),FERR=''.join(sel(x) for x in ('claudecode','github','blender','cloudflare','supabase','pix'))).items(): H=H.replace('{{%s}}'%k,v)
     u=sorted(set(re.findall(r'{{img:(\w+)}}',H)))
     if SITE:
@@ -132,17 +139,13 @@ def monta(modo):
     return H
 if SITE:
     c=SITE+'/conteudo/curso';shutil.rmtree(c,ignore_errors=True);shutil.rmtree(SITE+'/public/curso',ignore_errors=True);os.makedirs(c);shutil.copytree('baixar',c+'/baixar')
-    for m,f in (('vitrine','vitrine.html'),('aluno','aulas.html')):
-        x=monta(m);open(f'{c}/{f}','w').write(x);print(f,round(len(x.encode())/1024),'KB')
+    shutil.copy('instavel.html',c)
+    for m,f in (('vitrine','vitrine.html'),('amostra','amostra.html'),('aluno','aulas.html')):
+        x=monta(m);assert m=='aluno' or 'contrato.docx' not in x;open(f'{c}/{f}','w').write(x);print(f,round(len(x.encode())/1024),'KB')
 else:
     x=monta('previa');open('../curso-honkponk.html','w').write(x);print(round(len(x)/1e6,2),'MB')
-    # demonstrações separadas: quem não comprou e quem comprou
-    x=monta('vitrine')
-    for a,b in (("if(MODO==='vitrine'){location.href='/checkout/curso?opcao='+x.dataset.pagar;return}",''),
-      (' Por enquanto, todas as aulas estão abertas para avaliação.',' Até lá, as aulas ficam fechadas, como neste arquivo.'),
-      ('<a class="bt" href="#/aula/1" data-fecha>Abrir a aula 1</a>',''),
-      ('O pagamento por Pix aparecerá aqui','Aqui abre o pagamento'),
-      ('<a class="en so-vitrine" href="/login?next=/curso">Já comprei</a>','<a class="en so-vitrine" href="#/">Já comprei</a>')):
-        assert a in x,a;x=x.replace(a,b)
-    open('../1-nao-comprou.html','w').write(x)
-    open('../2-ja-comprou.html','w').write(monta('aluno'))
+    # demonstrações separadas: visitante, quem só criou a conta e quem comprou
+    for m,f in (('vitrine','1-visitante.html'),('amostra','2-aulas-gratis.html'),('aluno','3-ja-comprou.html')):
+        x=monta(m).replace('href="/signup?next=/curso" data-gratis','href="2-aulas-gratis.html"').replace('href="/login?next=/curso"','href="3-ja-comprou.html"').replace('href="/checkout/success?curso=curso&amp;espera=1"','href="#/"')
+        a="if(MODO!=='previa'){location.href='/checkout/curso?opcao='+x.dataset.pagar;return}";assert a in x
+        open('../'+f,'w').write(x.replace(a,'').replace(' Por enquanto, todas as aulas estão abertas para avaliação.','').replace('<a class="bt" href="#/aula/1" data-fecha>Abrir a aula 1</a>','').replace('O pagamento por Pix aparecerá aqui','Aqui abre o pagamento'))

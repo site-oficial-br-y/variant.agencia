@@ -15,19 +15,148 @@ index cd1b3a2..9404cc0 100644
    async headers() {
      return [
        {
+diff --git a/honkponk-app/src/app/api/curso/pagamento/route.ts b/honkponk-app/src/app/api/curso/pagamento/route.ts
+new file mode 100644
+index 0000000..d4d8188
+--- /dev/null
++++ b/honkponk-app/src/app/api/curso/pagamento/route.ts
+@@ -0,0 +1,59 @@
++import { NextRequest, NextResponse } from 'next/server'
++import { createClient } from '@/lib/supabase/server'
++import { acessoAoCurso } from '@/lib/curso-acesso'
++import { registraPedido } from '@/lib/curso-pagamento'
++import { CURSO, comboBloqueado } from '@/lib/curso'
++import type { OpcaoCurso } from '@/lib/curso'
++
++const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
++const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://honkponk.com.br'
++
++export async function POST(request: NextRequest) {
++  try {
++    const { opcao } = await request.json()
++    if (opcao !== 'curso' && opcao !== 'kit') return NextResponse.json({ error: 'Opção inválida.' }, { status: 400 })
++    const item = CURSO[opcao as OpcaoCurso]
++
++    // Quem está comprando vem da sessão, nunca do navegador.
++    // A busca no Mercado Pago evita cobrar de novo quem já pagou e ainda não foi liberado.
++    const { estado, userId, email } = await acessoAoCurso(true)
++    if (estado === 'instavel') return NextResponse.json({ error: 'Não foi possível confirmar a sua conta agora. Tente de novo em instantes.' }, { status: 503 })
++    if (!userId) return NextResponse.json({ error: 'Entre na sua conta para continuar.' }, { status: 401 })
++    if (estado === 'ativo') return NextResponse.json({ error: 'Você já tem acesso ao curso. Abra honkponk.com.br/curso.' }, { status: 409 })
++
++    if (opcao === 'kit') {
++      const { data: perfil, error } = await createClient().from('users_profiles').select('plan, plan_expires_at').eq('id', userId).maybeSingle()
++      if (error) return NextResponse.json({ error: 'Não foi possível confirmar o seu plano agora. Tente de novo em instantes.' }, { status: 503 })
++      const motivo = comboBloqueado(perfil)
++      if (motivo) return NextResponse.json({ error: motivo }, { status: 409 })
++    }
++    await registraPedido(userId)
++
++    const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${MP_ACCESS_TOKEN}` },
++      body: JSON.stringify({
++        items: [{ id: opcao, title: item.titulo, description: item.descricao, quantity: 1, unit_price: item.preco / 100, currency_id: 'BRL' }],
++        payer: { email: email },
++        back_urls: {
++          success: `${APP_URL}/checkout/success?curso=${opcao}`,
++          failure: `${APP_URL}/checkout/failure?curso=${opcao}`,
++          pending: `${APP_URL}/checkout/pending?curso=${opcao}`,
++        },
++        auto_return: 'approved',
++        external_reference: `${userId}|curso|${opcao}`,
++        notification_url: `${APP_URL}/api/webhook`,
++        statement_descriptor: 'HONK PONK',
++        metadata: { user_id: userId, curso: opcao },
++      }),
++    })
++    const data = await res.json()
++    if (!res.ok || !data.init_point) {
++      return NextResponse.json({ error: data.message || 'Erro ao criar pagamento.' }, { status: 500 })
++    }
++    return NextResponse.json({ init_point: data.init_point })
++  } catch (err) {
++    console.error('curso/pagamento error:', err)
++    return NextResponse.json({ error: 'Erro interno.' }, { status: 500 })
++  }
++}
+diff --git a/honkponk-app/src/app/api/curso/progresso/route.ts b/honkponk-app/src/app/api/curso/progresso/route.ts
+new file mode 100644
+index 0000000..28b4d4f
+--- /dev/null
++++ b/honkponk-app/src/app/api/curso/progresso/route.ts
+@@ -0,0 +1,43 @@
++import { NextRequest, NextResponse } from 'next/server'
++import { createClient } from '@/lib/supabase/server'
++import { junta, limpa } from '@/lib/curso-progresso'
++
++export const dynamic = 'force-dynamic'
++
++async function guardado() {
++  const supabase = createClient()
++  const { data: { user } } = await supabase.auth.getUser()
++  if (!user) return null
++  const { data, error } = await supabase.from('course_progress').select('dados').eq('user_id', user.id).maybeSingle()
++  if (error) throw error
++  return { supabase, id: user.id, dados: limpa(data?.dados) }
++}
++
++const falhou = (err: unknown) => {
++  console.error('curso/progresso:', err)
++  return NextResponse.json({ error: 'Não foi possível salvar agora.' }, { status: 500 })
++}
++
++export async function GET() {
++  try {
++    const g = await guardado()
++    if (!g) return NextResponse.json({ error: 'Entre na sua conta.' }, { status: 401 })
++    return NextResponse.json({ u: g.id, dados: g.dados }, { headers: { 'Cache-Control': 'no-store' } })
++  } catch (err) { return falhou(err) }
++}
++
++export async function PUT(request: NextRequest) {
++  try {
++    const texto = await request.text()
++    if (texto.length > 20000) return NextResponse.json({ error: 'Grande demais.' }, { status: 413 })
++    let corpo: { u?: string }
++    try { corpo = JSON.parse(texto) } catch { return NextResponse.json({ error: 'Formato inválido.' }, { status: 400 }) }
++    const g = await guardado()
++    if (!g) return NextResponse.json({ error: 'Entre na sua conta.' }, { status: 401 })
++    if (corpo?.u !== g.id) return NextResponse.json({ error: 'Outra conta.' }, { status: 409 })
++    const { error } = await g.supabase.from('course_progress').upsert(
++      { user_id: g.id, dados: junta(g.dados, limpa(corpo)), updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
++    if (error) throw error
++    return NextResponse.json({ ok: true })
++  } catch (err) { return falhou(err) }
++}
+diff --git a/honkponk-app/src/app/api/curso/verificar/route.ts b/honkponk-app/src/app/api/curso/verificar/route.ts
+new file mode 100644
+index 0000000..56041db
+--- /dev/null
++++ b/honkponk-app/src/app/api/curso/verificar/route.ts
+@@ -0,0 +1,9 @@
++import { NextRequest, NextResponse } from 'next/server'
++import { acessoAoCurso } from '@/lib/curso-acesso'
++
++export const dynamic = 'force-dynamic'
++
++export async function POST(request: NextRequest) {
++  const { estado } = await acessoAoCurso(request.nextUrl.searchParams.get('procurar') === '1')
++  return NextResponse.json({ estado }, { headers: { 'Cache-Control': 'no-store' } })
++}
 diff --git a/honkponk-app/src/app/api/webhook/route.ts b/honkponk-app/src/app/api/webhook/route.ts
-index 4901742..f329022 100644
+index 4901742..8c84804 100644
 --- a/honkponk-app/src/app/api/webhook/route.ts
 +++ b/honkponk-app/src/app/api/webhook/route.ts
 @@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
  import { createClient } from '@supabase/supabase-js'
  import { PLANS } from '@/lib/plans'
  import type { Plan } from '@/lib/plans'
-+import { CURSO } from '@/lib/curso'
++import { aplicaPagamento } from '@/lib/curso-pagamento'
  
  const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN!
  const supabase = createClient(
-@@ -26,11 +27,12 @@ export async function POST(request: NextRequest) {
+@@ -26,11 +27,15 @@ export async function POST(request: NextRequest) {
      if (res.status === 404) return NextResponse.json({ received: true })
      if (!res.ok) throw new Error(`Mercado Pago respondeu ${res.status}`)
      const payment = await res.json()
@@ -36,44 +165,142 @@ index 4901742..f329022 100644
      const parts = ref.split('|')
      const userId = parts[0]
      const type = parts[1]
-+    if (type === 'curso') return await tratarCurso(String(paymentId), payment, parts)
++    if (type === 'curso') {
++      await aplicaPagamento(String(paymentId), payment)
++      return NextResponse.json({ received: true })
++    }
 +    if (payment.status !== 'approved') return NextResponse.json({ received: true })
      if (!userId || !type) return NextResponse.json({ received: true })
  
      // Só aceita exatamente "id|plano|meses" ou "id|coins|quantidade". Qualquer
-@@ -63,6 +65,32 @@ export async function POST(request: NextRequest) {
-   }
- }
- 
-+async function tratarCurso(paymentId: string, payment: { status?: string; transaction_amount?: number }, parts: string[]) {
-+  const [userId, , opcao] = parts
-+  if (payment.status === 'refunded' || payment.status === 'charged_back') {
-+    const { error } = await supabase.from('course_access').update({ status: 'estornado' }).eq('mp_payment_id', paymentId)
-+    if (error) throw error
-+    return NextResponse.json({ received: true })
-+  }
-+  if (payment.status !== 'approved') return NextResponse.json({ received: true })
+diff --git a/honkponk-app/src/app/checkout/curso/page.tsx b/honkponk-app/src/app/checkout/curso/page.tsx
+new file mode 100644
+index 0000000..2b0f872
+--- /dev/null
++++ b/honkponk-app/src/app/checkout/curso/page.tsx
+@@ -0,0 +1,122 @@
++'use client'
++import { useEffect, useState } from 'react'
++import { useRouter } from 'next/navigation'
++import Link from 'next/link'
++import Image from 'next/image'
++import { createClient } from '@/lib/supabase/client'
++import { formatPrice } from '@/lib/plans'
++import { CURSO, comboBloqueado } from '@/lib/curso'
++import type { OpcaoCurso } from '@/lib/curso'
 +
-+  // O valor pago precisa bater com o preço da opção: a referência sozinha não prova o que foi comprado.
-+  const item = opcao === 'curso' || opcao === 'kit' ? CURSO[opcao] : null
-+  const valor = Math.round((payment.transaction_amount || 0) * 100)
-+  if (!item || parts.length !== 3 || valor < item.preco) {
-+    console.error('Pagamento de curso ignorado:', paymentId, parts.length, valor)
-+    return NextResponse.json({ received: true, ignored: true })
++export default function CheckoutCursoPage() {
++  const router = useRouter()
++  const [opcao, setOpcao] = useState<OpcaoCurso>('curso')
++  const [pronto, setPronto] = useState(false)
++  const [jaTem, setJaTem] = useState(false)
++  const [bloqueio, setBloqueio] = useState('')
++  const [loading, setLoading] = useState(false)
++  const [error, setError] = useState('')
++
++  useEffect(() => {
++    const inicial: OpcaoCurso = new URLSearchParams(window.location.search).get('opcao') === 'kit' ? 'kit' : 'curso'
++    setOpcao(inicial)
++    const supabase = createClient()
++    supabase.auth.getUser().then(async ({ data: { user } }) => {
++      if (!user) { router.replace(`/signup?next=${encodeURIComponent(`/checkout/curso?opcao=${inicial}`)}`); return }
++      const [acesso, perfil] = await Promise.all([
++        supabase.from('course_access').select('id').eq('status', 'ativo').limit(1),
++        supabase.from('users_profiles').select('plan, plan_expires_at').eq('id', user.id).maybeSingle(),
++      ])
++      if (acesso.data?.length) setJaTem(true)
++      const motivo = comboBloqueado(perfil.data)
++      if (motivo) { setBloqueio(motivo); setOpcao('curso') }
++      setPronto(true)
++    })
++  }, [router])
++
++  async function pagar() {
++    setLoading(true)
++    setError('')
++    try {
++      const res = await fetch('/api/curso/pagamento', {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json' },
++        body: JSON.stringify({ opcao }),
++      })
++      const data = await res.json()
++      if (data.init_point) { window.location.href = data.init_point; return }
++      setError(data.error || 'Erro ao criar pagamento.')
++    } catch { setError('Erro de conexão.') }
++    setLoading(false)
 +  }
 +
-+  // A função do banco libera tudo de uma vez e recusa pagamento repetido. Se falhar,
-+  // a resposta é 500 e o Mercado Pago tenta de novo.
-+  const { data, error } = await supabase.rpc('libera_curso', {
-+    p_user: userId, p_opcao: opcao, p_pagamento: paymentId, p_valor: valor,
-+  })
-+  if (error) throw error
-+  return NextResponse.json({ received: true, duplicate: data === 'repetido' })
++  const item = CURSO[opcao]
++  const travado = loading || !pronto
++
++  return (
++    <div style={{ minHeight: '100vh', background: '#0f0f1a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
++      <div style={{ width: '100%', maxWidth: 480 }}>
++        <div style={{ textAlign: 'center', marginBottom: 36 }}>
++          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 24 }}>
++            <Image src="/logo.png" alt="Honk Ponk" width={40} height={40} style={{ objectFit: 'contain', borderRadius: 8 }} />
++            <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>Honk <em style={{ color: '#e879a0', fontStyle: 'normal' }}>Ponk</em></span>
++          </Link>
++          <h1 style={{ fontSize: '1.8rem', fontWeight: 800, letterSpacing: -1, marginBottom: 8 }}>
++            {jaTem ? 'Você já tem o curso' : 'Curso de criação e venda de sites'}
++          </h1>
++        </div>
++
++        <div style={{ background: '#16162a', border: '1px solid rgba(248,182,200,0.18)', borderRadius: 20, padding: 32, marginBottom: 20 }}>
++          {jaTem ? (
++            <>
++              <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7, marginBottom: 24 }}>O acesso já está liberado nesta conta. Não é necessário pagar de novo.</p>
++              <a href="/curso" style={{ display: 'block', textAlign: 'center', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', borderRadius: 12, padding: '16px', fontSize: '1.05rem', fontWeight: 700, textDecoration: 'none' }}>Abrir as aulas →</a>
++            </>
++          ) : (
++            <>
++              <div style={{ marginBottom: 24 }}>
++                <div style={{ fontSize: '.75rem', fontWeight: 700, color: 'rgba(255,255,255,.4)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Opção</div>
++                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
++                  {(Object.keys(CURSO) as OpcaoCurso[]).map(k => {
++                    const bloqueada = k === 'kit' && !!bloqueio
++                    return (
++                      <button key={k} type="button" aria-pressed={opcao === k} disabled={bloqueada} onClick={() => setOpcao(k)}
++                        style={{ background: opcao === k ? 'linear-gradient(135deg,#e879a0,#c2185b)' : 'rgba(255,255,255,.05)', border: `1.5px solid ${opcao === k ? '#e879a0' : 'rgba(255,255,255,.1)'}`, borderRadius: 10, padding: '12px 6px', color: '#fff', cursor: bloqueada ? 'not-allowed' : 'pointer', opacity: bloqueada ? .45 : 1, fontFamily: 'inherit', fontSize: '.85rem', fontWeight: 700, transition: 'all .2s' }}>
++                        {CURSO[k].nome}
++                      </button>
++                    )
++                  })}
++                </div>
++                {bloqueio && <p style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.5)', marginTop: 10, lineHeight: 1.5 }}>{bloqueio}</p>}
++              </div>
++
++              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 24, paddingBottom: 24, borderBottom: '1px solid rgba(255,255,255,.08)' }}>
++                <div>
++                  <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{item.nome}</div>
++                  <div style={{ fontSize: '.82rem', color: 'rgba(255,255,255,.5)', marginTop: 2 }}>{item.descricao}</div>
++                </div>
++                <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#e879a0', whiteSpace: 'nowrap' }}>{formatPrice(item.preco)}</div>
++              </div>
++
++              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
++                {item.itens.map(f => (
++                  <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '.9rem', color: 'rgba(255,255,255,.7)' }}>
++                    <span style={{ color: '#4ade80' }}>✓</span> {f}
++                  </li>
++                ))}
++              </ul>
++              {error && <p role="alert" style={{ color: '#fb923c', fontSize: '.85rem', textAlign: 'center', marginBottom: 16 }}>{error}</p>}
++              <button onClick={pagar} disabled={travado}
++                style={{ width: '100%', background: 'linear-gradient(135deg,#e879a0,#c2185b)', color: '#fff', border: 'none', borderRadius: 12, padding: '16px', fontSize: '1.05rem', fontWeight: 700, cursor: travado ? 'not-allowed' : 'pointer', opacity: travado ? .7 : 1, fontFamily: 'inherit', boxShadow: '0 8px 30px rgba(232,121,160,.35)' }}>
++                {loading ? 'Redirecionando...' : 'Pagar com Mercado Pago →'}
++              </button>
++            </>
++          )}
++        </div>
++        <p style={{ textAlign: 'center', fontSize: '.875rem' }}>
++          <a href="/curso" style={{ color: '#f8b6c8', textDecoration: 'none' }}>← Voltar para o curso</a>
++        </p>
++      </div>
++    </div>
++  )
 +}
-+
- export async function GET() {
-   return NextResponse.json({ ok: true })
- }
 diff --git a/honkponk-app/src/app/checkout/failure/page.tsx b/honkponk-app/src/app/checkout/failure/page.tsx
 index e4ab2cf..48fdad1 100644
 --- a/honkponk-app/src/app/checkout/failure/page.tsx
@@ -117,7 +344,7 @@ index d128f38..08f386c 100644
      </div>
    )
 diff --git a/honkponk-app/src/app/checkout/success/page.tsx b/honkponk-app/src/app/checkout/success/page.tsx
-index b45596e..a01817e 100644
+index b45596e..964add2 100644
 --- a/honkponk-app/src/app/checkout/success/page.tsx
 +++ b/honkponk-app/src/app/checkout/success/page.tsx
 @@ -22,6 +22,8 @@ function SuccessContent() {
@@ -129,20 +356,31 @@ index b45596e..a01817e 100644
  
    const [estado, setEstado] = useState<Estado>('confirmando')
    const [saldo, setSaldo] = useState<number | null>(null)
-@@ -37,6 +39,12 @@ function SuccessContent() {
+@@ -29,6 +31,7 @@ function SuccessContent() {
+   const antes = params.get('antes')
+   const saldoInicial = useRef<number | null>(antes === null ? null : Number(antes))
+   const tentativas = useRef(0)
++  const [rodada, setRodada] = useState(0)
+ 
+   const conferir = useCallback(async (): Promise<boolean> => {
+     const supabase = createClient()
+@@ -37,6 +40,15 @@ function SuccessContent() {
        setEstado('sem-sessao')
        return true
      }
 +    if (curso) {
-+      const { data: acesso } = await supabase.from('course_access').select('id').eq('status', 'ativo').limit(1)
-+      if (!acesso?.length) return false
++      // De tempos em tempos o servidor também procura a compra no Mercado Pago,
++      // para o curso abrir mesmo que o aviso automático não chegue.
++      const procurar = tentativas.current % 4 === 1 ? '?procurar=1' : ''
++      const { estado: acesso } = await (await fetch(`/api/curso/verificar${procurar}`, { method: 'POST' })).json()
++      if (acesso !== 'ativo') return false
 +      setEstado('pronto')
 +      return true
 +    }
      const { data } = await supabase
        .from('users_profiles')
        .select('plan, plan_expires_at, honk_coins')
-@@ -68,7 +76,7 @@ function SuccessContent() {
+@@ -68,7 +80,7 @@ function SuccessContent() {
        return true
      }
      return false
@@ -151,7 +389,22 @@ index b45596e..a01817e 100644
  
    useEffect(() => {
      let vivo = true
-@@ -129,7 +137,7 @@ function SuccessContent() {
+@@ -93,12 +105,12 @@ function SuccessContent() {
+ 
+     rodar()
+     return () => { vivo = false; clearTimeout(timer) }
+-  }, [conferir])
++  }, [conferir, rodada])
+ 
+   const tentarDeNovo = () => {
+     tentativas.current = 0
+     setEstado('confirmando')
+-    conferir().catch(() => {})
++    setRodada(n => n + 1)
+   }
+ 
+   const config = plano ? PLANS[plano] : null
+@@ -129,7 +141,7 @@ function SuccessContent() {
              animation: 'gira 900ms linear infinite',
            }} />
            <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: -.6, marginBottom: 12 }}>
@@ -160,7 +413,7 @@ index b45596e..a01817e 100644
            </h1>
            <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7 }}>
              Isso costuma levar poucos segundos. Fica nesta tela que ela avisa sozinha quando estiver tudo pronto.
-@@ -145,7 +153,7 @@ function SuccessContent() {
+@@ -145,17 +157,19 @@ function SuccessContent() {
        <div style={caixa}>
          <div style={{ textAlign: 'center', maxWidth: 480 }}>
            <h1 style={{ fontSize: '1.6rem', fontWeight: 900, letterSpacing: -.6, marginBottom: 12 }}>
@@ -169,16 +422,22 @@ index b45596e..a01817e 100644
            </h1>
            <p style={{ color: 'rgba(255,255,255,.6)', lineHeight: 1.7, marginBottom: 28 }}>
              {semSessao
-@@ -154,7 +162,7 @@ function SuccessContent() {
+               ? 'Entre na sua conta para ver a liberação. Se ela ainda não tiver aparecido, aguarde alguns minutos e recarregue.'
+-              : 'A liberação está demorando mais que o normal. Ela costuma cair sozinha em alguns minutos. Se não cair, escreve para honkponkoficial@gmail.com que eu resolvo no mesmo dia.'}
++              : curso
++                ? 'Pode fechar esta página sem medo: a compra fica ligada à sua conta. Assim que o pagamento for confirmado, entre em honkponk.com.br/curso com o mesmo e-mail e as aulas estarão abertas. Dúvidas: honkponkoficial@gmail.com.'
++                : 'A liberação está demorando mais que o normal. Ela costuma cair sozinha em alguns minutos. Se não cair, escreve para honkponkoficial@gmail.com que eu resolvo no mesmo dia.'}
            </p>
            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
              {!semSessao && <button onClick={tentarDeNovo} style={botao}>Verificar de novo</button>}
 -            <Link href={semSessao ? '/login' : '/dashboard'} style={semSessao ? botao : botaoSecundario}>
-+            <Link href={semSessao ? (curso ? '/login?next=/curso' : '/login') : '/dashboard'} style={semSessao ? botao : botaoSecundario}>
-               {semSessao ? 'Entrar na conta' : 'Ir para o dashboard'}
+-              {semSessao ? 'Entrar na conta' : 'Ir para o dashboard'}
++            <Link href={semSessao ? (curso ? '/login?next=/curso' : '/login') : curso ? '/curso' : '/dashboard'} style={semSessao ? botao : botaoSecundario}>
++              {semSessao ? 'Entrar na conta' : curso ? 'Ir para o curso' : 'Ir para o dashboard'}
              </Link>
            </div>
-@@ -163,6 +171,26 @@ function SuccessContent() {
+         </div>
+@@ -163,6 +177,26 @@ function SuccessContent() {
      )
    }
  
@@ -205,15 +464,64 @@ index b45596e..a01817e 100644
    return (
      <div style={caixa}>
        <div style={{ textAlign: 'center', maxWidth: 480 }}>
+diff --git a/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
+new file mode 100644
+index 0000000..345b306
+--- /dev/null
++++ b/honkponk-app/src/app/curso/baixar/[arquivo]/route.ts
+@@ -0,0 +1,27 @@
++import { NextRequest, NextResponse } from 'next/server'
++import { acessoAoCurso, lerCurso } from '@/lib/curso-acesso'
++
++export const dynamic = 'force-dynamic'
++
++const ARQUIVOS = [
++  'briefing.docx', 'proposta.docx', 'contrato.docx', 'planilha-contatos.xlsx',
++  'fotos-brasa27.zip', 'prototipo-volta-ja.html', 'logo-3d.py',
++  'frontend-design.zip', 'web-design-guidelines.zip', 'gsap-core.zip', 'gsap-scrolltrigger.zip', 'motion-design.zip',
++]
++const DAS_AULAS_GRATIS = ['briefing.docx', 'fotos-brasa27.zip']
++
++export async function GET(request: NextRequest, { params }: { params: { arquivo: string } }) {
++  if (!ARQUIVOS.includes(params.arquivo)) return new NextResponse('Arquivo não encontrado.', { status: 404 })
++  const { estado } = await acessoAoCurso()
++  if (estado === 'sem-login') return NextResponse.redirect(new URL('/login?next=/curso', request.url))
++  if (estado === 'instavel') return new NextResponse('Não foi possível confirmar o seu acesso agora. Tente de novo em instantes.', { status: 503 })
++  if (estado !== 'ativo' && !DAS_AULAS_GRATIS.includes(params.arquivo)) return NextResponse.redirect(new URL('/curso', request.url))
++  const arquivo = await lerCurso('baixar', params.arquivo)
++  return new Response(new Uint8Array(arquivo), {
++    headers: {
++      'Content-Type': 'application/octet-stream',
++      'Content-Disposition': `attachment; filename="${params.arquivo}"`,
++      'Cache-Control': 'private, no-store',
++    },
++  })
++}
+diff --git a/honkponk-app/src/app/curso/route.ts b/honkponk-app/src/app/curso/route.ts
+new file mode 100644
+index 0000000..00451ee
+--- /dev/null
++++ b/honkponk-app/src/app/curso/route.ts
+@@ -0,0 +1,14 @@
++import { acessoAoCurso, lerCurso } from '@/lib/curso-acesso'
++
++export const dynamic = 'force-dynamic'
++
++const PAGINA = { 'ativo': 'aulas.html', 'sem-acesso': 'amostra.html', 'sem-login': 'vitrine.html', 'instavel': 'instavel.html' }
++
++export async function GET() {
++  const { estado } = await acessoAoCurso(true)
++  const html = await lerCurso(PAGINA[estado])
++  return new Response(new Uint8Array(html), {
++    status: estado === 'instavel' ? 503 : 200,
++    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' },
++  })
++}
 diff --git a/honkponk-app/src/app/login/page.tsx b/honkponk-app/src/app/login/page.tsx
-index a6f2cde..fc1be9b 100644
+index 12f5cc3..4b79a39 100644
 --- a/honkponk-app/src/app/login/page.tsx
 +++ b/honkponk-app/src/app/login/page.tsx
-@@ -1,9 +1,10 @@
- 'use client'
--import { useState } from 'react'
-+import { useEffect, useState } from 'react'
- import Link from 'next/link'
+@@ -4,6 +4,7 @@ import Link from 'next/link'
  import Image from 'next/image'
  import { useRouter } from 'next/navigation'
  import { createClient } from '@/lib/supabase/client'
@@ -221,7 +529,7 @@ index a6f2cde..fc1be9b 100644
  
  export default function LoginPage() {
    const [email, setEmail] = useState('')
-@@ -12,9 +13,13 @@ export default function LoginPage() {
+@@ -12,6 +13,7 @@ export default function LoginPage() {
    const [loading, setLoading] = useState(false)
    const [resetSent, setResetSent] = useState(false)
    const [mode, setMode] = useState<'login' | 'reset'>('login')
@@ -229,13 +537,16 @@ index a6f2cde..fc1be9b 100644
    const router = useRouter()
    const supabase = createClient()
  
+@@ -21,6 +23,8 @@ export default function LoginPage() {
+       setError('Esse link venceu ou foi aberto em outro navegador. Peça um novo e abra no mesmo aparelho.')
+     }
+   }, [])
 +  useEffect(() => { setDestino(destinoSeguro(new URLSearchParams(window.location.search).get('next'))) }, [])
 +  const manterDestino = destino === '/dashboard' ? '' : `?next=${encodeURIComponent(destino)}`
-+
+ 
    async function handleLogin(e: React.FormEvent) {
      e.preventDefault()
-     setError('')
-@@ -27,7 +32,7 @@ export default function LoginPage() {
+@@ -34,7 +38,7 @@ export default function LoginPage() {
          setError('E-mail ou senha incorretos.')
        }
      } else {
@@ -244,7 +555,7 @@ index a6f2cde..fc1be9b 100644
      }
      setLoading(false)
    }
-@@ -92,7 +97,7 @@ export default function LoginPage() {
+@@ -99,7 +103,7 @@ export default function LoginPage() {
                <>
                  <button onClick={() => setMode('reset')} style={{ background: 'none', border: 'none', color: '#f8b6c8', cursor: 'pointer', fontFamily: 'inherit', fontSize: '.875rem' }}>Esqueci minha senha</button>
                  <span style={{ margin: '0 10px' }}>·</span>
@@ -253,6 +564,28 @@ index a6f2cde..fc1be9b 100644
                </>
              ) : (
                <button onClick={() => setMode('login')} style={{ background: 'none', border: 'none', color: '#f8b6c8', cursor: 'pointer', fontFamily: 'inherit', fontSize: '.875rem' }}>← Voltar ao login</button>
+diff --git a/honkponk-app/src/app/page.tsx b/honkponk-app/src/app/page.tsx
+index 158fb90..fe8792c 100644
+--- a/honkponk-app/src/app/page.tsx
++++ b/honkponk-app/src/app/page.tsx
+@@ -254,7 +254,7 @@ export default function HomePage() {
+         <p style={{ fontSize: '.75rem', color: 'rgba(255,255,255,.2)' }}>© {new Date().getFullYear()} Honk Ponk. Todos os direitos reservados.</p>
+       </footer>
+ 
+-      <style>{`
++      <style dangerouslySetInnerHTML={{ __html: `
+         @keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+         .reveal.visible { opacity: 1; transform: translateY(0); }
+@@ -385,7 +385,7 @@ export default function HomePage() {
+           .hp-bento{grid-template-columns:minmax(0,1fr)}
+           .hp-b1,.hp-b2,.hp-b3,.hp-b4,.hp-b5{grid-column:auto;grid-row:auto}
+         }
+-      `}</style>
++      ` }} />
+ 
+     </>
+   )
 diff --git a/honkponk-app/src/app/signup/page.tsx b/honkponk-app/src/app/signup/page.tsx
 index d2c5cef..61953c7 100644
 --- a/honkponk-app/src/app/signup/page.tsx
@@ -301,6 +634,204 @@ index d2c5cef..61953c7 100644
            </p>
          </div>
        </div>
+diff --git a/honkponk-app/src/lib/curso-acesso.ts b/honkponk-app/src/lib/curso-acesso.ts
+new file mode 100644
+index 0000000..a950cb5
+--- /dev/null
++++ b/honkponk-app/src/lib/curso-acesso.ts
+@@ -0,0 +1,27 @@
++import { readFile } from 'fs/promises'
++import path from 'path'
++import { createClient } from '@/lib/supabase/server'
++import { procuraCompra } from '@/lib/curso-pagamento'
++
++export type Acesso = { estado: 'ativo' | 'sem-acesso' | 'sem-login' | 'instavel'; userId?: string; email?: string }
++
++/** 'instavel' existe para quem já pagou nunca ver a tela de compra só porque o banco falhou. */
++export async function acessoAoCurso(procurar = false): Promise<Acesso> {
++  const supabase = createClient()
++  const { data: { user }, error: erroLogin } = await supabase.auth.getUser()
++  if (!user) return { estado: erroLogin?.name === 'AuthRetryableFetchError' ? 'instavel' : 'sem-login' }
++  const quem = { userId: user.id, email: user.email }
++  const consulta = () => supabase.from('course_access').select('id').eq('user_id', user.id).eq('status', 'ativo').limit(1)
++
++  let { data, error } = await consulta()
++  if (error) ({ data, error } = await consulta())
++  if (error) return { estado: 'instavel', ...quem }
++  if (data?.length) return { estado: 'ativo', ...quem }
++  if (procurar && await procuraCompra(user.id)) {
++    ({ data } = await consulta())
++    if (data?.length) return { estado: 'ativo', ...quem }
++  }
++  return { estado: 'sem-acesso', ...quem }
++}
++
++export const lerCurso = (...partes: string[]) => readFile(path.join(process.cwd(), 'conteudo', 'curso', ...partes))
+diff --git a/honkponk-app/src/lib/curso-pagamento.ts b/honkponk-app/src/lib/curso-pagamento.ts
+new file mode 100644
+index 0000000..2f87fca
+--- /dev/null
++++ b/honkponk-app/src/lib/curso-pagamento.ts
+@@ -0,0 +1,84 @@
++import { createClient } from '@supabase/supabase-js'
++import { CURSO } from '@/lib/curso'
++import type { OpcaoCurso } from '@/lib/curso'
++import { PLANS } from '@/lib/plans'
++
++const admin = createClient(
++  process.env.NEXT_PUBLIC_SUPABASE_URL!,
++  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
++  { auth: { persistSession: false } }
++)
++
++const PRECOS = Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, p.price]))
++const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
++
++export type PagamentoMP = {
++  id?: number | string
++  status?: string
++  transaction_amount?: number
++  currency_id?: string
++  external_reference?: string
++}
++
++/** Única porta de entrada para liberar ou fechar o curso. Erro de banco é lançado, para alguém tentar de novo. */
++export async function aplicaPagamento(id: string, pagamento: PagamentoMP): Promise<'liberado' | 'estornado' | 'ignorado'> {
++  if (pagamento.status === 'refunded' || pagamento.status === 'charged_back') {
++    const { error } = await admin.rpc('estorna_curso', { p_pagamento: id, p_precos: PRECOS })
++    if (error) throw error
++    return 'estornado'
++  }
++  if (pagamento.status !== 'approved') return 'ignorado'
++
++  // O valor pago precisa bater com o preço da opção: a referência sozinha não prova o que foi comprado.
++  const partes = (pagamento.external_reference || '').split('|')
++  const [userId, tipo, opcao] = partes
++  const item = opcao === 'curso' || opcao === 'kit' ? CURSO[opcao as OpcaoCurso] : null
++  const valor = Math.round((pagamento.transaction_amount || 0) * 100)
++  const moedaCerta = !pagamento.currency_id || pagamento.currency_id === 'BRL'
++  if (partes.length !== 3 || tipo !== 'curso' || !UUID.test(userId) || !item || !moedaCerta || valor < item.preco) {
++    console.error('Pagamento de curso recusado:', id, valor)
++    return 'ignorado'
++  }
++
++  const { error } = await admin.rpc('libera_curso', {
++    p_user: userId, p_opcao: opcao, p_pagamento: id, p_valor: valor, p_precos: PRECOS,
++  })
++  if (error) throw error
++  return 'liberado'
++}
++
++export async function registraPedido(userId: string) {
++  const { error } = await admin.from('course_pedidos').upsert({ user_id: userId, aberto_em: new Date().toISOString() }, { onConflict: 'user_id' })
++  if (error) console.error('Pedido do curso não registrado:', error.message)
++}
++
++/** Procura no Mercado Pago uma compra desta pessoa que o aviso automático não entregou. */
++export async function procuraCompra(userId: string): Promise<boolean> {
++  try {
++    const { data } = await admin.from('course_pedidos').select('aberto_em').eq('user_id', userId).maybeSingle()
++    if (!data || Date.now() - new Date(data.aberto_em).getTime() > 30 * 864e5) return false
++    const achou = await Promise.all((Object.keys(CURSO) as OpcaoCurso[]).map(async (opcao) => {
++      const referencia = `${userId}|curso|${opcao}`
++      const busca = new URLSearchParams({
++        external_reference: referencia, sort: 'date_created', criteria: 'desc',
++        range: 'date_created', begin_date: 'NOW-60DAYS', end_date: 'NOW', limit: '20',
++      })
++      const res = await fetch(`https://api.mercadopago.com/v1/payments/search?${busca}`, {
++        headers: { Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}` },
++        cache: 'no-store', signal: AbortSignal.timeout(5000),
++      })
++      if (!res.ok) return false
++      const { results = [] } = await res.json() as { results?: PagamentoMP[] }
++      let liberou = false
++      for (const p of results) {
++        if (p.status !== 'approved' || p.external_reference !== referencia || !p.id) continue
++        if (await aplicaPagamento(String(p.id), p) === 'liberado') liberou = true
++      }
++      return liberou
++    }))
++    return achou.includes(true)
++  } catch (err) {
++    console.error('Busca de compra do curso falhou:', err)
++    return false
++  }
++}
+diff --git a/honkponk-app/src/lib/curso-progresso.ts b/honkponk-app/src/lib/curso-progresso.ts
+new file mode 100644
+index 0000000..45a004c
+--- /dev/null
++++ b/honkponk-app/src/lib/curso-progresso.ts
+@@ -0,0 +1,22 @@
++export type Progresso = { fim: Record<string, 1>; ck: Record<string, number>; via?: 'gratis' | 'code'; viaEm?: number }
++
++const objeto = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {})
++
++/** Guarda só o que o curso usa. Nos itens marcados, o número é o horário: positivo marcado, negativo desmarcado. */
++export function limpa(bruto: unknown): Progresso {
++  const b = objeto(bruto)
++  const fim: Record<string, 1> = {}
++  const ck: Record<string, number> = {}
++  for (const k of Object.keys(objeto(b.fim)).slice(0, 50)) if (/^\d{1,2}$/.test(k)) fim[k] = 1
++  for (const [k, v] of Object.entries(objeto(b.ck)).slice(0, 400)) if (/^\d{1,2}\.\d{1,2}\.\d{1,2}$/.test(k) && Number.isFinite(v)) ck[k] = Number(v)
++  const via = b.via === 'code' || b.via === 'gratis' ? b.via : undefined
++  return { fim, ck, ...(via ? { via, viaEm: Number.isFinite(b.viaEm) ? Number(b.viaEm) : 0 } : {}) }
++}
++
++/** Junta dois aparelhos sem perder aula concluída. */
++export function junta(a: Progresso, b: Progresso): Progresso {
++  const ck = { ...a.ck }
++  for (const [k, v] of Object.entries(b.ck)) if (ck[k] === undefined || Math.abs(v) >= Math.abs(ck[k])) ck[k] = v
++  const v = (b.viaEm ?? -1) >= (a.viaEm ?? -1) ? b : a
++  return { fim: { ...a.fim, ...b.fim }, ck, ...(v.via ? { via: v.via, viaEm: v.viaEm } : {}) }
++}
+diff --git a/honkponk-app/src/lib/curso.ts b/honkponk-app/src/lib/curso.ts
+new file mode 100644
+index 0000000..7347741
+--- /dev/null
++++ b/honkponk-app/src/lib/curso.ts
+@@ -0,0 +1,41 @@
++import { PLANS } from '@/lib/plans'
++import type { Plan } from '@/lib/plans'
++
++export type OpcaoCurso = 'curso' | 'kit'
++
++export const CURSO: Record<OpcaoCurso, { nome: string; titulo: string; descricao: string; preco: number; itens: string[] }> = {
++  curso: {
++    nome: 'Curso',
++    titulo: 'Honk Ponk — Curso de criação e venda de sites',
++    descricao: 'Pagamento único',
++    preco: 990,
++    itens: ['10 aulas, da primeira página à venda', 'Prompts, proposta, contrato e planilha', 'Fotos, skills e modelos para baixar', 'Acesso sem mensalidade'],
++  },
++  kit: {
++    nome: 'Curso + Honk Ponk',
++    titulo: 'Honk Ponk — Curso + 1 mês do plano Freelancer',
++    descricao: 'Pagamento único, sem renovação automática',
++    preco: 1990,
++    itens: ['As 10 aulas e todos os modelos', '1 mês do plano Freelancer', '10 buscas de empresas por dia', 'WhatsApp, Instagram e telefone de cada empresa'],
++  },
++}
++
++export function planoAtivo(perfil: { plan?: string | null; plan_expires_at?: string | null } | null): Plan | null {
++  const plano = perfil?.plan as Plan | undefined
++  if (!plano || plano === 'free' || !PLANS[plano]) return null
++  const vence = perfil?.plan_expires_at
++  return !vence || new Date(vence).getTime() > Date.now() ? plano : null
++}
++
++/** O combo só é vendido a quem aproveita o mês de Honk Ponk. */
++export function comboBloqueado(perfil: { plan?: string | null; plan_expires_at?: string | null } | null): string | null {
++  const plano = planoAtivo(perfil)
++  if (!plano) return null
++  if (plano !== 'freelancer') return `Você já tem o plano ${PLANS[plano].name}, que inclui as buscas. Basta comprar o curso.`
++  return perfil?.plan_expires_at ? null : 'O seu plano não tem data de vencimento. Basta comprar o curso.'
++}
++
++/** Para onde ir depois do login. Só aceita as páginas do curso, para o link não levar a outro site. */
++export function destinoSeguro(next: string | null): string {
++  return next && /^\/(curso|checkout\/curso(\?opcao=(curso|kit))?)$/.test(next) ? next : '/dashboard'
++}
 diff --git a/honkponk-app/src/middleware.ts b/honkponk-app/src/middleware.ts
 index 10b45a7..8169639 100644
 --- a/honkponk-app/src/middleware.ts
